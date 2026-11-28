@@ -5065,7 +5065,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
                     <div class="grid grid-cols-12 gap-1.5 mt-2.5">
                       <button onclick="toggleKeToanNhan('${r.id}')" class="col-span-5 py-2 px-2 rounded-lg text-xs font-extrabold border shadow-sm transition ${r.ke_toan_nhan ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ Đã nhận' : '☐ Đã nhận'}
+                        ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ Đã nhận' : '☐ Chưa nhận'}
                       </button>
                       <button onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="col-span-4 py-2 px-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
