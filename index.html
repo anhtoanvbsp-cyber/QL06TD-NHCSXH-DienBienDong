@@ -344,6 +344,29 @@
     }
 
     @media (max-width: 1023px) {
+      html, body {
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        overscroll-behavior-x: none !important;
+        touch-action: pan-y;
+      }
+      body:not(.force-desktop-view) main,
+      body:not(.force-desktop-view) header,
+      body:not(.force-desktop-view) section,
+      body:not(.force-desktop-view) #mobileCardsContainer,
+      body:not(.force-desktop-view) #viewGrid {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+      }
+      body:not(.force-desktop-view) .m-card-loan,
+      body:not(.force-desktop-view) .m-xa-banner,
+      body:not(.force-desktop-view) .m-dgd-banner {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
       body:not(.force-desktop-view) .excel-table-container {
         display: none !important;
       }
@@ -459,32 +482,36 @@
     }
 
     /* Mobile Card styling */
+    body {
+      background-color: #f1f5f9 !important;
+      color: #0f172a;
+    }
     .m-card-loan {
       background: #ffffff;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 12px 13px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
     .m-card-loan.status-received {
-      border-left: 5px solid #059669;
-      background: #f0fdf4;
+      border-left: 4px solid #059669;
+      background: #ffffff;
     }
     .m-card-loan.status-overdue {
-      border-left: 5px solid #d97706;
-      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      background: #fffdf7;
     }
     .m-card-loan.status-error {
-      border-left: 5px solid #e11d48;
-      background: #fef2f2;
+      border-left: 4px solid #e11d48;
+      background: #fff5f6;
     }
     .m-xa-banner {
-      background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
-      color: #713f12;
-      border: 1px solid #ca8a04;
-      border-radius: 10px;
-      padding: 9px 12px;
+      background: linear-gradient(90deg, #0f766e 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid #047857;
+      border-radius: 14px;
+      padding: 10px 13px;
       margin: 10px 0 6px 0;
       font-weight: 800;
       font-size: 13.5px;
@@ -493,13 +520,14 @@
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
     }
     .m-dgd-banner {
-      background: #dbeafe;
-      color: #1e3a8a;
-      border: 1px solid #60a5fa;
-      border-radius: 10px;
-      padding: 8px 11px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 9px 12px;
       margin: 6px 0 8px 0;
       font-weight: 700;
       font-size: 13px;
@@ -516,7 +544,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ULTRA-COMPACT BAR SHOWN WHEN RED-BOXED AREA IS COLLAPSED -->
-  <div id="compactCollapsedBar" class="hidden sticky top-0 z-40 items-center justify-between gap-2 bg-teal-950 text-white px-3 py-1.5 shadow-md border-b border-teal-700 no-print">
+  <div id="compactCollapsedBar" class="hidden sticky top-0 z-40 items-center justify-between gap-2 bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3 py-1.5 shadow-md border-b border-emerald-700/60 no-print">
     <div class="flex items-center gap-2 flex-wrap">
       <button onclick="toggleCollapseTopRedBox()" class="px-2.5 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow flex items-center gap-1 cursor-pointer" title="Mở rộng lại phần tiêu đề, thống kê và bộ lọc">
         🔽 Mở rộng thanh công cụ
@@ -599,6 +627,18 @@
         <button id="navTabOnlineSites" onclick="switchMainView('onlinesites')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-900 shadow-sm transition">
           🌐 Đăng Online (sites.google.com) &amp; TK Cán Bộ
         </button>
+        <div id="headerSigAuthGuestBtns" class="inline-flex items-center gap-1.5">
+          <button type="button" onclick="openSigAuthGateModal('', 'login')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition cursor-pointer">
+            🔑 Đăng nhập
+          </button>
+          <button type="button" onclick="openSigAuthGateModal('', 'register')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/30 shadow-sm transition cursor-pointer">
+            📝 Đăng ký
+          </button>
+        </div>
+        <div id="headerSigAuthLoggedBox" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/50 text-xs font-bold text-emerald-100">
+          <span id="headerSigAuthUserText">👤 Đã đăng nhập</span>
+          <button type="button" onclick="logoutSigUserAccount()" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Thoát</button>
+        </div>
         <button id="navTabInternalChat" onclick="openInternalChatModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm border border-emerald-200 transition flex items-center gap-1">
           💬 Nhắn tin nội bộ <span id="desktopChatBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
         </button>
@@ -2056,7 +2096,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- ======================================== -->
   <div id="mobileSigCaptureModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-sky-800 via-teal-800 to-teal-900 text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
+      <div class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
         <div>
           <h3 class="text-sm font-extrabold flex items-center gap-1.5">📷 Chụp & Upload Chữ Ký Khách Hàng</h3>
           <p class="text-[11px] text-sky-100 mt-0.5">Chụp trực tiếp bằng camera hoặc chọn ảnh chữ ký đơn lẻ cho 1 khách hàng</p>
@@ -2154,9 +2194,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- ======================================== -->
   <!-- MODAL CỔNG BẢO MẬT ĐĂNG NHẬP / ĐĂNG KÝ CHỤP CHỮ KÝ -->
   <!-- ======================================== -->
-  <div id="sigAuthGateModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+  <div id="sigAuthGateModal" class="fixed inset-0 z-50 hidden bg-gradient-to-br from-teal-950/95 via-emerald-900/95 to-slate-900/95 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-slate-900 via-teal-900 to-sky-900 text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
+      <div class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
         <div>
           <h3 class="text-sm font-extrabold flex items-center gap-1.5">🔐 Bảo Mật Chụp & Upload Chữ Ký</h3>
           <p class="text-[11px] text-teal-100 mt-0.5">Chỉ tài khoản được Quản trị viên cấp quyền mới được chụp/tải chữ ký</p>
@@ -2393,7 +2433,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <div id="internalChatModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 h-[92vh] sm:h-[86vh] flex flex-col overflow-hidden">
       <!-- Header -->
-      <div class="bg-gradient-to-r from-teal-900 via-emerald-900 to-sky-900 text-white px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
+      <div class="bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
         <div class="min-w-0">
           <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5 truncate">💬 Trao Đổi &amp; Gửi Chữ Ký Nội Bộ</h3>
           <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px]">
@@ -2470,25 +2510,25 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     </div>
   </div>
 
-<nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-teal-950 text-white border-t border-teal-700 shadow-2xl items-center justify-around px-1 pt-1.5 no-print">
-    <button type="button" onclick="switchMainView('grid')" class="flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-bold text-teal-100 hover:text-amber-300">
+<nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md text-slate-600 border-t border-slate-200 shadow-lg items-center justify-around px-1 pt-1.5 no-print">
+    <button type="button" onclick="switchMainView('grid')" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-extrabold text-teal-700 hover:text-teal-900">
       <span class="text-base leading-none mb-0.5">📊</span>
       <span>Bảng 06</span>
     </button>
-    <button type="button" onclick="openMobileSigCaptureModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-bold text-sky-300 hover:text-white">
+    <button type="button" onclick="openMobileSigCaptureModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
       <span class="text-base leading-none mb-0.5">📷</span>
       <span>Chụp CK</span>
     </button>
-    <button type="button" onclick="switchMainView('signatures')" class="flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-bold text-rose-300 hover:text-white">
+    <button type="button" onclick="switchMainView('signatures')" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
       <span class="text-base leading-none mb-0.5">✍️</span>
       <span>Chữ ký</span>
     </button>
-    <button type="button" onclick="openInternalChatModal()" class="relative flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-bold text-emerald-300 hover:text-white">
+    <button type="button" onclick="openInternalChatModal()" class="relative flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
       <span class="text-base leading-none mb-0.5">💬</span>
       <span>Nhắn tin</span>
       <span id="mobileChatBadge" class="hidden absolute top-0.5 right-2 px-1.5 py-0 rounded-full bg-rose-600 text-white text-[9.5px] font-extrabold">0</span>
     </button>
-    <button type="button" onclick="openAdminAuthModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-bold text-emerald-300 hover:text-white">
+    <button type="button" onclick="openAdminAuthModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
       <span class="text-base leading-none mb-0.5">🔐</span>
       <span>Quản trị</span>
     </button>
@@ -3396,8 +3436,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                   <td>
                     ${ghiChuCellHtml}
                   </td>
-                  <td>
-                    <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono" />
+                  <td class="${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-50/70' : ''}">
+                    <div class="flex items-center justify-center gap-1 px-1">
+                      <input type="checkbox" ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'checked' : ''} onchange="toggleCbtdNhan('${r.id}')" title="Tích để tự điền & lưu ngày CBTD nhận hôm nay" class="w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0" />
+                      <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
+                    </div>
                   </td>
                   <td class="text-center">
                     <div class="flex items-center justify-center gap-1">
@@ -3469,6 +3512,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         if (sessRaw) currentSigUserSession = JSON.parse(sessRaw);
       } catch (e) {}
       updateAdminSigPendingBadge();
+      updateSigAuthHeaderUI();
     }
 
     function saveSigAccountsToStorage() {
@@ -3589,18 +3633,35 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       currentSigUserSession = null;
       try { localStorage.removeItem(SIG_SESSION_STORAGE_KEY); } catch (e) {}
       closeMobileSigCaptureModal();
-      showToast("🔒 Đã đăng xuất tài khoản chụp chữ ký!");
+      updateSigAuthHeaderUI();
+      renderCurrentSheet();
+      showToast("🔒 Đã đăng xuất tài khoản!");
     }
 
     // --- CỔNG ĐĂNG NHẬP & ĐĂNG KÝ ONLINE ---
-    function openSigAuthGateModal(pendingSoku) {
+    function updateSigAuthHeaderUI() {
+      const user = getEffectiveSigUser();
+      const guestEl = document.getElementById("headerSigAuthGuestBtns");
+      const loggedEl = document.getElementById("headerSigAuthLoggedBox");
+      const txtEl = document.getElementById("headerSigAuthUserText");
+      if (user && !user.isAdmin) {
+        if (guestEl) guestEl.classList.add("hidden");
+        if (loggedEl) loggedEl.classList.remove("hidden");
+        if (txtEl) txtEl.textContent = `${formatRoleLabel(user.role)}: ${user.fullName}`;
+      } else {
+        if (guestEl) guestEl.classList.remove("hidden");
+        if (loggedEl) loggedEl.classList.add("hidden");
+      }
+    }
+
+    function openSigAuthGateModal(pendingSoku, initialTab) {
       pendingSigCaptureSokuAfterLogin = pendingSoku || "";
       const modal = document.getElementById("sigAuthGateModal");
       if (!modal) return;
       const adminLbl = document.getElementById("sigRegAdminEmailLabel");
       if (adminLbl) adminLbl.textContent = savedAdminGoogleEmail || "anhtoanvbsp@gmail.com";
       populateSigRegXaSelect();
-      switchSigAuthTab("login");
+      switchSigAuthTab(initialTab === "register" ? "register" : "login");
       const errEl = document.getElementById("sigLoginErrorMsg");
       if (errEl) errEl.classList.add("hidden");
       const fbEl = document.getElementById("sigRegFeedbackBox");
@@ -3696,8 +3757,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       if (errEl) errEl.classList.add("hidden");
       document.getElementById("sigLoginPasswordInput").value = "";
       closeSigAuthGateModal();
-      showToast(`🔓 Xin chào ${acc.fullName}! Đã mở khóa chụp chữ ký (${formatScopeSummary(acc)})`);
-      openMobileSigCaptureModal(pendingSigCaptureSokuAfterLogin || "");
+      updateSigAuthHeaderUI();
+      renderCurrentSheet();
+      showToast(`🔓 Xin chào ${acc.fullName}! Đã đăng nhập (${formatScopeSummary(acc)})`);
+      if (pendingSigCaptureSokuAfterLogin) {
+        openMobileSigCaptureModal(pendingSigCaptureSokuAfterLogin);
+      }
     }
 
     async function submitSigUserRegistration() {
@@ -4951,8 +5016,27 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const recFilt = filteredRows.filter(r => r.ke_toan_nhan).length;
       const errFilt = filteredRows.filter(r => (r.ghi_chu && r.ghi_chu.trim() !== "") || (signatureBank[r.ma_mon_vay] && signatureBank[r.ma_mon_vay].status === "mismatch")).length;
 
+      const activeMobUser = getEffectiveSigUser();
+      const mobAuthBarHtml = activeMobUser
+        ? `<div class="bg-white rounded-2xl border border-emerald-200 px-3 py-2 mb-2.5 shadow-sm flex items-center justify-between gap-2">
+             <div class="min-w-0">
+               <div class="text-xs font-extrabold text-teal-900 truncate">${activeMobUser.isAdmin ? '🔓 Quản trị viên' : `${formatRoleLabel(activeMobUser.role)} ${escapeHtml(activeMobUser.fullName)}`}</div>
+               <div class="text-[10.5px] text-slate-500 truncate">${escapeHtml(formatScopeSummary(activeMobUser))}</div>
+             </div>
+             ${activeMobUser.isAdmin ? '' : `<button type="button" onclick="logoutSigUserAccount()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold flex-shrink-0">Đăng xuất</button>`}
+           </div>`
+        : `<div class="grid grid-cols-2 gap-2 mb-2.5">
+             <button type="button" onclick="openSigAuthGateModal('', 'login')" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+               <span>🔑</span><span>Đăng nhập</span>
+             </button>
+             <button type="button" onclick="openSigAuthGateModal('', 'register')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-teal-800 border-2 border-teal-600 text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+               <span>📝</span><span>Đăng ký tài khoản</span>
+             </button>
+           </div>`;
+
       let mHtml = `
-        <div class="bg-indigo-950 text-white rounded-xl p-3 mb-2.5 shadow-sm">
+        ${mobAuthBarHtml}
+        <div class="bg-gradient-to-r from-teal-800 via-emerald-700 to-teal-800 text-white rounded-2xl p-3.5 mb-3 shadow-md border border-emerald-500/30">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-extrabold uppercase tracking-wide">📊 ${escapeHtml(sheet.name)} (${filteredRows.length} món)</div>
             <button type="button" onclick="toggleMobileCardMode()" class="px-2 py-0.5 rounded bg-white/15 text-[11px] font-bold">💻 Xem Bảng</button>
@@ -5063,14 +5147,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-bold flex-shrink-0">Đổi ảnh</button>
                     </div>` : ""}
 
-                    <div class="grid grid-cols-12 gap-1.5 mt-2.5">
-                      <button onclick="toggleKeToanNhan('${r.id}')" class="col-span-5 py-2 px-2 rounded-lg text-xs font-extrabold border shadow-sm transition ${r.ke_toan_nhan ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ Đã nhận' : '☐ Chưa nhận'}
+                    <div class="grid grid-cols-2 gap-1.5 mt-2.5">
+                      <button type="button" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${r.ke_toan_nhan ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
+                        ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ KT đã nhận' : '☐ KT chưa nhận'}
                       </button>
-                      <button onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="col-span-4 py-2 px-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
+                      <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
+                        ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? `☑ CBTD nhận: ${escapeHtml(r.cbtd_nhan_ngay)}` : '☐ CBTD chưa nhận'}
+                      </button>
+                      <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
                       </button>
-                      <button onclick="openPdfCropperModal('${r.ma_mon_vay}')" class="col-span-3 py-2 px-2 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300">
+                      <button type="button" onclick="openPdfCropperModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300">
                         ✍️ Đối chiếu
                       </button>
                     </div>
@@ -5191,6 +5278,25 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       recordAndSaveChange("ke_toan_nhan", r, `${r.ke_toan_nhan ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${r.ngay_bg_kt || "Chưa ghi"})`);
       triggerAutoPublishGoogleSites("Cập nhật trạng thái Kế toán nhận");
       renderCurrentSheet();
+    }
+
+    function toggleCbtdNhan(rowId) {
+      const r = findRowById(rowId);
+      if (!r) return;
+      const hasDate = Boolean(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "");
+      if (hasDate) {
+        r.cbtd_nhan_ngay = "";
+      } else {
+        r.cbtd_nhan_ngay = getTodayDDMMYYYY();
+      }
+      recordAndSaveChange(
+        "cbtd_nhan",
+        r,
+        r.cbtd_nhan_ngay ? `☑ CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : "☐ Bỏ tích CBTD nhận"
+      );
+      triggerAutoPublishGoogleSites("Cập nhật ngày CBTD nhận");
+      renderCurrentSheet();
+      showToast(r.cbtd_nhan_ngay ? `☑ Đã lưu CBTD nhận ngày ${r.cbtd_nhan_ngay} (${r.ten_kh})` : `☐ Đã bỏ tích CBTD nhận (${r.ten_kh})`);
     }
 
     function markEntireDgdReceived(xaCode, dgdName) {
@@ -10136,7 +10242,7 @@ function loadStateForClient() {
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
       onFilterXaChange, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
-      toggleKeToanNhan, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
+      toggleKeToanNhan, toggleCbtdNhan, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
       syncErrorsToSummarySheet, clearRowGhiChuAndWrongSig, openAddLoanModal,
       closeAddLoanModal, autoFillDgdByToTruong, confirmAddLoanRecord,
       openSingleLoan06TD, printFiltered06TD, loadExactPdfSampleLoVanPhuong,
