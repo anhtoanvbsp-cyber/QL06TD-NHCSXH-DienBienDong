@@ -452,10 +452,24 @@
       #collapsibleRedBoxToolbar > div:last-child > * {
         flex-shrink: 0;
       }
-      /* Live history strip compact on mobile */
-      #liveHistoryStripBar {
-        padding: 6px 10px !important;
-        gap: 6px !important;
+      /* Tối giản khoa học cho Mobile: ẩn các khối dài dành riêng cho máy tính */
+      body:not(.force-desktop-view) #collapsibleRedBoxHeader .flex-wrap.items-center.gap-1\.5,
+      body:not(.force-desktop-view) #collapsibleRedBoxKpi,
+      body:not(.force-desktop-view) #collapsibleRedBoxToolbar > div:last-child,
+      body:not(.force-desktop-view) #liveHistoryStripBar,
+      body:not(.force-desktop-view) #sheetTabsBar,
+      body:not(.force-desktop-view) #filterProgram,
+      body:not(.force-desktop-view) #btnToggleCompactTop {
+        display: none !important;
+      }
+      body:not(.force-desktop-view) #collapsibleRedBoxToolbar {
+        border-radius: 16px !important;
+        border: 1px solid #e2e8f0 !important;
+        margin-bottom: 10px !important;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+      }
+      body:not(.force-desktop-view) #collapsibleRedBoxToolbar > div:first-child button {
+        font-size: 11.5px !important;
       }
       /* Bottom sheet tabs touch-friendly */
       .sheet-tabs-bar {
@@ -3439,7 +3453,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                   <td class="${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-50/70' : ''}">
                     <div class="flex items-center justify-center gap-1 px-1">
                       <input type="checkbox" ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'checked' : ''} onchange="toggleCbtdNhan('${r.id}')" title="Tích để tự điền & lưu ngày CBTD nhận hôm nay" class="w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0" />
-                      <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
+                      <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" ${!canUserToggleCbtdForRow(r).ok ? 'readonly' : ''} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
                     </div>
                   </td>
                   <td class="text-center">
@@ -5038,8 +5052,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         ${mobAuthBarHtml}
         <div class="bg-gradient-to-r from-teal-800 via-emerald-700 to-teal-800 text-white rounded-2xl p-3.5 mb-3 shadow-md border border-emerald-500/30">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-extrabold uppercase tracking-wide">📊 ${escapeHtml(sheet.name)} (${filteredRows.length} món)</div>
-            <button type="button" onclick="toggleMobileCardMode()" class="px-2 py-0.5 rounded bg-white/15 text-[11px] font-bold">💻 Xem Bảng</button>
+            <select onchange="selectSheet(Number(this.value))" aria-label="Chọn tháng" class="bg-white/15 text-white border border-white/30 rounded-lg px-2 py-1 text-xs font-extrabold max-w-[65%] focus:outline-none">
+              ${appSheets.map((s, idx) => `<option value="${idx}" class="text-slate-900" ${idx === currentSheetIdx ? 'selected' : ''}>📅 ${escapeHtml(s.name)} (${s.rows.length})</option>`).join("")}
+            </select>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="pullStateFromCloudSync(false)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold" title="Tải dữ liệu mới nhất từ Cloud">🔄 Cloud</button>
+              <button type="button" onclick="toggleMobileCardMode()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">💻 Bảng</button>
+            </div>
           </div>
           <div class="text-base font-extrabold text-amber-300 font-mono mt-0.5">${formatCurrencyVND(filtAmt)} đ</div>
           <div class="flex flex-wrap items-center gap-3 text-[11.5px] mt-1 text-indigo-100">
@@ -5152,7 +5171,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                         ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ KT đã nhận' : '☐ KT chưa nhận'}
                       </button>
                       <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? `☑ CBTD nhận: ${escapeHtml(r.cbtd_nhan_ngay)}` : '☐ CBTD chưa nhận'}
+                        ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? `☑ CBTD nhận: ${escapeHtml(r.cbtd_nhan_ngay)}` : '☐ CBTD chưa nhận'}
                       </button>
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
@@ -5206,6 +5225,15 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       const r = findRowById(rowId);
       if (!r) return;
+      if (field === "cbtd_nhan_ngay") {
+        const perm = canUserToggleCbtdForRow(r);
+        if (!perm.ok) {
+          renderCurrentSheet();
+          if (perm.reason === "not_logged_in") openSigAuthGateModal("", "login");
+          showToast(perm.msg || "🔒 Chỉ CBTD được phân quyền mới được sửa ngày CBTD nhận!");
+          return;
+        }
+      }
       const oldVal = r[field] || "";
       r[field] = value.trim();
       recordAndSaveChange("edit", r, `Cập nhật cột [${field}]: "${oldVal}" → "${r[field]}"`);
@@ -5280,19 +5308,49 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       renderCurrentSheet();
     }
 
+    function canUserToggleCbtdForRow(row) {
+      if (isAdminMode) return { ok: true, user: getEffectiveSigUser() };
+      const user = getEffectiveSigUser();
+      if (!user) {
+        return {
+          ok: false,
+          reason: "not_logged_in",
+          msg: "🔒 Chỉ Cán bộ tín dụng được phân quyền (hoặc Quản trị viên) mới được tích CBTD nhận!"
+        };
+      }
+      if (user.role !== "cbtd") {
+        return {
+          ok: false,
+          reason: "wrong_role",
+          msg: "🔒 Tài khoản của bạn không thuộc vai trò Cán bộ tín dụng (CBTD) nên không thể tích mục này!"
+        };
+      }
+      return canUserUploadSigForRow(row);
+    }
+
     function toggleCbtdNhan(rowId) {
       const r = findRowById(rowId);
       if (!r) return;
+      const perm = canUserToggleCbtdForRow(r);
+      if (!perm.ok) {
+        renderCurrentSheet();
+        if (perm.reason === "not_logged_in") {
+          openSigAuthGateModal("", "login");
+        }
+        showToast(perm.msg || "🔒 Bạn không có quyền tích CBTD nhận cho khách hàng này!");
+        return;
+      }
       const hasDate = Boolean(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "");
       if (hasDate) {
         r.cbtd_nhan_ngay = "";
       } else {
         r.cbtd_nhan_ngay = getTodayDDMMYYYY();
       }
+      const actor = perm.user ? `${perm.user.fullName} (${perm.user.username || perm.user.email || 'Admin'})` : "CBTD";
       recordAndSaveChange(
         "cbtd_nhan",
         r,
-        r.cbtd_nhan_ngay ? `☑ CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : "☐ Bỏ tích CBTD nhận"
+        r.cbtd_nhan_ngay ? `☑ ${actor} tích CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : `☐ ${actor} bỏ tích CBTD nhận`
       );
       triggerAutoPublishGoogleSites("Cập nhật ngày CBTD nhận");
       renderCurrentSheet();
