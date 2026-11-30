@@ -2430,7 +2430,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="pullSigAccountsFromCloud(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔄 Tải DS từ Cloud</button>
           <button type="button" onclick="toggleAdminCreateAccForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ Tạo TK &amp; Cấp quyền</button>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v21</button>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v23</button>
         </div>
       </div>
 
@@ -3925,7 +3925,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         return;
       }
       if (acc.status === "pending") {
-        showErr(`⏳ Tài khoản (${email}) đang CHỜ QUẢN TRỊ VIÊN (${savedAdminGoogleEmail || 'anhtoanvbsp@gmail.com'}) duyệt và phân quyền!`);
+        showErr(`⏳ Tài khoản (${email}) đang CHỜ QUẢN TRỊ VIÊN (${savedAdminGoogleEmail || 'anhtoanvbsp@gmail.com'}) duyệt và phân quyền! Khi được duyệt, hệ thống sẽ gửi email kích hoạt về hộp thư của bạn để vào App.`);
         return;
       }
       if (acc.status === "locked") {
@@ -4001,8 +4001,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       sigUserAccounts.unshift(newAcc);
       saveSigAccountsToStorage();
 
-      // Push registration to Apps Script v18 to save to Google Sheet + email Admin automatically
+      // Push registration to Apps Script v23: save to Google Sheet + send email to BOTH Admin and Registrant
       let cloudNotified = false;
+      let userMailSent = false;
       const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       const adminEmail = savedAdminGoogleEmail || "anhtoanvbsp@gmail.com";
       if (url && url.startsWith("https://")) {
@@ -4011,10 +4012,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             api: "register_sig_user",
             acc: JSON.stringify(newAcc),
             adminEmail: adminEmail
-          }, 12000);
-          if (res && res.status === "ok") cloudNotified = true;
+          }, 15000);
+          if (res && res.status === "ok") {
+            cloudNotified = true;
+            userMailSent = !!res.mailToUserOk;
+          }
         } catch (e) {
-          // Fallback POST no-cors
           try {
             await fetch(url, {
               method: "POST",
@@ -4044,8 +4047,8 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
       showFb(true, `
         <div>✅ <strong>Đăng ký online thành công!</strong></div>
         <div class="mt-1">${cloudNotified
-          ? `Hệ thống đã lưu hồ sơ lên Google Sheet và <strong>tự động gửi email thông báo tới Quản trị viên (${escapeHtml(adminEmail)})</strong>.`
-          : `Hồ sơ đang ở trạng thái <strong>Chờ Quản trị viên (${escapeHtml(adminEmail)}) duyệt &amp; phân quyền</strong>.`
+          ? `Hệ thống đã lưu hồ sơ lên Google Sheet, ${userMailSent ? `<strong>gửi email xác nhận tiếp nhận về hộp thư của bạn (${escapeHtml(email)})</strong> và ` : ""}<strong>báo về email Quản trị viên (${escapeHtml(adminEmail)})</strong>. Vui lòng đợi Quản trị viên duyệt &amp; phân quyền — ngay khi được duyệt bạn sẽ nhận email kích hoạt để đăng nhập vào App.`
+          : `Hồ sơ đang ở trạng thái <strong>Chờ Quản trị viên (${escapeHtml(adminEmail)}) duyệt &amp; phân quyền</strong>. Sau khi được duyệt, bạn sẽ nhận email kích hoạt để vào App.`
         }</div>
         <div class="mt-2 flex flex-wrap items-center gap-2">
           <a href="${mailtoHref}" class="px-2.5 py-1 rounded bg-sky-700 text-white text-[11px] font-bold no-underline">📧 Gửi email nhắc Admin</a>
@@ -4086,24 +4089,30 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
       if (!accObj || !accObj.email || !accObj.email.includes("@")) return { ok: false, message: "Tài khoản chưa có email hợp lệ." };
       const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       if (!url || !url.startsWith("https://")) return { ok: false, message: "Chưa cấu hình URL Google Apps Script." };
+      const rawScope = accObj.scopeText || formatScopeSummary(accObj);
+      const safeScope = rawScope.length > 180 ? (rawScope.slice(0, 177) + "...") : rawScope;
       try {
         const res = await jsonpCallAppsScript(url, {
           api: "send_activation_email",
-          to: accObj.email,
-          fullName: accObj.fullName || "",
-          username: accObj.username || accObj.email,
-          scopeText: accObj.scopeText || formatScopeSummary(accObj),
+          to: accObj.email.trim(),
+          fullName: (accObj.fullName || "").slice(0, 80),
+          username: (accObj.username || accObj.email).slice(0, 80),
+          scopeText: safeScope,
           adminEmail: savedAdminGoogleEmail || "anhtoanvbsp@gmail.com"
-        }, 15000);
+        }, 18000);
         if (res && res.status === "ok") {
-          showToast(`📧 Đã gửi email kích hoạt thành công tới ${accObj.email}!`);
+          showToast(`✅ Đã gửi email kích hoạt thành công tới ${accObj.email}!`);
           return { ok: true };
         }
-        const errMsg = (res && res.message) || "Apps Script chưa trả về ok — hãy cập nhật 06TD.gs v21 và cấp quyền gửi Gmail.";
-        showToast("⚠️ Lỗi gửi mail kích hoạt: " + errMsg);
+        const errMsg = (res && res.message) || "Apps Script chưa được cấp quyền MailApp.";
+        if (errMsg.toLowerCase().includes("permission") || errMsg.toLowerCase().includes("mailapp")) {
+          showToast("⚠️ Cần vào Apps Script chọn hàm capQuyenGuiEmail() bấm ▶ Chạy và chọn Cho phép 1 lần duy nhất!");
+        } else {
+          showToast("⚠️ Lỗi gửi mail: " + errMsg);
+        }
         return { ok: false, message: errMsg };
       } catch (e) {
-        showToast("⚠️ Chưa gửi được mail kích hoạt (hãy cập nhật 06TD.gs v21 trên Apps Script & Triển khai bản mới).");
+        showToast("⚠️ Chưa kết nối được API gửi mail v22 — hãy dán 06TD_AppsScript_v22.gs, chạy capQuyenGuiEmail() rồi Triển khai bản mới!");
         return { ok: false, message: e.message };
       }
     }
@@ -9850,7 +9859,7 @@ function openHistoryReviewModal() {
 
     function copyAppsScriptBackendCode() {
       const gsCode = `// =========================================================================
-// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v21 - GIỮ NGUYÊN v20 + CỜ HỘI ĐÃ GIAO CBTD & SỬA GỬI EMAIL KÍCH HOẠT JSONP
+// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v23 - GIỮ NGUYÊN v22 + ĐĂNG KÝ ONLINE TỰ GỬI EMAIL XÁC NHẬN CHO NGƯỜI ĐĂNG KÝ & QUẢN TRỊ VIÊN
 // Lưu đồng thời vào: (1) PropertiesService (từng dòng riêng T_..., không mất dữ liệu tháng 10)
 //                    (2) Google Sheet gốc THEO DÕI 06 HÀNG THÁNG (tự động cập nhật cột L, M, N, O)
 // Đồng bộ mới v17:   (3) doPost syncFromOracle từ app HTNV (chỉ PGD Điện Biên Đông) -> tự tạo sheet tháng mới
@@ -10371,21 +10380,45 @@ function registerSigUserServer(accJson, adminEmail) {
     list.unshift(acc);
     PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(list));
     syncSigAccountsToSheet(list);
+    var mailToAdminOk = false;
+    var mailToUserOk = false;
+    var mailErrTxt = "";
+    var adm = adminEmail || "anhtoanvbsp@gmail.com";
     try {
       MailApp.sendEmail({
-        to: adminEmail || "anhtoanvbsp@gmail.com",
-        subject: "[06/TD NHCSXH] Yêu cầu duyệt tài khoản chụp chữ ký: " + (acc.fullName || emailLow),
-        body: "Có yêu cầu đăng ký tài khoản chụp & upload chữ ký mới:\\n\\n"
+        to: adm,
+        subject: "[06/TD NHCSXH] Yêu cầu duyệt tài khoản đăng ký online: " + (acc.fullName || emailLow),
+        body: "Có yêu cầu đăng ký tài khoản online mới đang CHỜ DUYỆT:\\n\\n"
           + "- Họ tên: " + (acc.fullName || "") + "\\n"
-          + "- Email: " + emailLow + "\\n"
+          + "- Email đăng ký: " + emailLow + "\\n"
           + "- SĐT: " + (acc.phone || "") + "\\n"
           + "- Xã đề xuất: " + ((acc.allowedXaCodes || []).join(", ")) + "\\n"
           + "- Điểm GD đề xuất: " + ((acc.allowedDgdNames || []).join(", ")) + "\\n"
           + "- Tổ chức Hội: " + ((acc.allowedHdts || []).join(", ")) + "\\n\\n"
-          + "Vui lòng mở phần mềm Quản lý Mẫu 06/TD -> Quản trị -> Phân quyền TK Chụp Chữ Ký để duyệt và cấp phạm vi phân quyền."
+          + "Vui lòng mở phần mềm Quản lý Mẫu 06/TD -> Quản trị -> Phân quyền TK để bấm Duyệt, phân quyền và gửi email kích hoạt cho người dùng."
       });
-    } catch (mailErr) {}
-    return { status: "ok", version: "v18", count: list.length };
+      mailToAdminOk = true;
+    } catch (mailErr1) {
+      mailErrTxt += String(mailErr1);
+    }
+    if (emailLow && emailLow.indexOf("@") > 0) {
+      try {
+        MailApp.sendEmail({
+          to: emailLow,
+          subject: "[06/TD NHCSXH] Đã tiếp nhận đăng ký online — Đang chờ Quản trị viên duyệt",
+          body: "Chào " + (acc.fullName || emailLow) + ",\\n\\n"
+            + "Hệ thống App Quản lý Mẫu 06/TD (PGD NHCSXH Điện Biên Đông) đã tiếp nhận yêu cầu đăng ký tài khoản online của bạn:\\n"
+            + "- Email đăng nhập: " + emailLow + "\\n"
+            + "- Phạm vi đề xuất: " + ((acc.allowedXaCodes || []).join(", ")) + " / " + ((acc.allowedDgdNames || []).join(", ")) + " / " + ((acc.allowedHdts || []).join(", ")) + "\\n\\n"
+            + "Hiện tại tài khoản đang ở trạng thái CHỜ QUẢN TRỊ VIÊN (" + adm + ") xác nhận duyệt và phân quyền.\\n"
+            + "Ngay sau khi Quản trị viên duyệt, hệ thống sẽ gửi email kích hoạt về hộp thư này để bạn đăng nhập vào App."
+        });
+        mailToUserOk = true;
+      } catch (mailErr2) {
+        mailErrTxt += " | " + String(mailErr2);
+      }
+    }
+    return { status: "ok", version: "v23", count: list.length, mailToAdminOk: mailToAdminOk, mailToUserOk: mailToUserOk, mailError: mailErrTxt };
   } catch (err) {
     return { status: "error", message: String(err) };
   } finally {
@@ -10535,7 +10568,18 @@ function sendAdminPasswordRecoveryServer(adminEmail) {
   }
 }
 
-// --- v21: GỬI EMAIL KÍCH HOẠT TÀI KHOẢN QUA JSONP (TRẢ KẾT QUẢ THẬT) ---
+// --- v22: CHỌN HÀM NÀY TRÊN APPS SCRIPT VÀ BẤM ▶ CHẠY (RUN) 1 LẦN ĐỂ CẤP QUYỀN GỬI GMAIL ---
+function capQuyenGuiEmail() {
+  var admin = "anhtoanvbsp@gmail.com";
+  MailApp.sendEmail({
+    to: admin,
+    subject: "[06/TD NHCSXH] Đã cấp quyền gửi Email kích hoạt thành công (v22)",
+    body: "Chúc mừng! Google Apps Script của bạn đã được cấp quyền MailApp thành công. Từ giờ App 06/TD có thể gửi email kích hoạt tài khoản và khôi phục mật khẩu tự động."
+  });
+  Logger.log("OK! Remaining daily mail quota: " + MailApp.getRemainingDailyQuota());
+}
+
+// --- v21/v22: GỬI EMAIL KÍCH HOẠT TÀI KHOẢN QUA JSONP (TRẢ KẾT QUẢ THẬT) ---
 function sendActivationEmailServer(toEmail, fullName, username, scopeText, adminEmail) {
   try {
     var target = String(toEmail || "").trim();
@@ -10561,7 +10605,7 @@ function doGet(e) {
   var cb = p.callback || "";
 
   if (p.api === "ping") {
-    return outputJsonOrJsonp({ status: "ok", version: "v17", savedCount: countSavedTickKeys() }, cb);
+    return outputJsonOrJsonp({ status: "ok", version: "v22", savedCount: countSavedTickKeys() }, cb);
   }
 
   if (p.api === "save_tick" && p.k) {
