@@ -546,6 +546,8 @@
       font-weight: 700;
       font-size: 13px;
     }
+  
+    #navTabPrint06, #navTabHtnvSql { display: none !important; }
   </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f766e">
@@ -585,9 +587,9 @@
         🟢 <strong id="lblCompactAdminEmail">anhtoanvbsp@gmail.com</strong>
       </span>
       <button onclick="switchMainView('grid')" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">📊 Bảng</button>
-      <button onclick="switchMainView('print06')" class="hide-on-mobile-06td px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">🖨️ 06/TD</button>
+      
       <button onclick="switchMainView('signatures')" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-[11px] font-semibold cursor-pointer">✍️ Chữ ký</button>
-      <button onclick="switchMainView('htnv')" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">📥 HTNV</button>
+      
       <button onclick="switchMainView('onlinesites')" class="px-2 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-bold cursor-pointer">🌐 Sites Online</button>
       <button onclick="exportCurrentSheetXlsx()" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">⬇ Excel</button>
     </div>
@@ -629,13 +631,13 @@
         <button id="navTabGrid" onclick="switchMainView('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           📊 Bảng Theo Dõi 06 Hàng Tháng (Chuẩn Excel)
         </button>
-        <button id="navTabPrint06" onclick="switchMainView('print06')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+        <button id="navTabPrint06" onclick="switchMainView('print06')" style="display:none !important;" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           🖨️ Mẫu 06/TD Chuẩn Gốc (<span id="badgePrintCount">1</span> phiếu)
         </button>
         <button id="navTabSignatures" onclick="switchMainView('signatures')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/90 hover:bg-rose-500 text-white shadow-sm border border-rose-300/40 transition">
           ✍️ Đối Chiếu Chữ Ký Theo Điểm GD (<span id="badgeSigCount">14</span>)
         </button>
-        <button id="navTabHtnvSql" onclick="switchMainView('htnv')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+        <button id="navTabHtnvSql" onclick="switchMainView('htnv')" style="display:none !important;" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           📥 Nạp từ HTNV.exe &amp; SQL Gốc
         </button>
         <button id="navTabOnlineSites" onclick="switchMainView('onlinesites')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-900 shadow-sm transition">
@@ -2341,7 +2343,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="pullSigAccountsFromCloud(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔄 Tải DS từ Cloud</button>
           <button type="button" onclick="toggleAdminCreateAccForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ Tạo TK &amp; Cấp quyền</button>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v20</button>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v21</button>
         </div>
       </div>
 
@@ -3450,7 +3452,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                   <td>
                     ${ghiChuCellHtml}
                   </td>
-                  <td class="${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-50/70' : ''}">
+                  <td class="${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-50/70' : (r.hdt_da_giao_cbtd ? 'bg-rose-100 border-rose-400' : '')}" title="${r.hdt_da_giao_cbtd && !r.cbtd_nhan_ngay ? '🔴 Hội ĐT báo đã giao ngày ' + escapeHtml(r.hdt_da_giao_cbtd) + ' — CBTD chưa tích!' : ''}">
                     <div class="flex items-center justify-center gap-1 px-1">
                       <input type="checkbox" ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'checked' : ''} onchange="toggleCbtdNhan('${r.id}')" title="Tích để tự điền & lưu ngày CBTD nhận hôm nay" class="w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0" />
                       <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" ${!canUserToggleCbtdForRow(r).ok ? 'readonly' : ''} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
@@ -3910,9 +3912,52 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
       }
     }
 
+    async function sendActivationEmailViaAppsScript(accObj) {
+      if (!accObj || !accObj.email || !accObj.email.includes("@")) return { ok: false, message: "Tài khoản chưa có email hợp lệ." };
+      const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+      if (!url || !url.startsWith("https://")) return { ok: false, message: "Chưa cấu hình URL Google Apps Script." };
+      try {
+        const res = await jsonpCallAppsScript(url, {
+          api: "send_activation_email",
+          to: accObj.email,
+          fullName: accObj.fullName || "",
+          username: accObj.username || accObj.email,
+          scopeText: accObj.scopeText || formatScopeSummary(accObj),
+          adminEmail: savedAdminGoogleEmail || "anhtoanvbsp@gmail.com"
+        }, 15000);
+        if (res && res.status === "ok") {
+          showToast(`📧 Đã gửi email kích hoạt thành công tới ${accObj.email}!`);
+          return { ok: true };
+        }
+        const errMsg = (res && res.message) || "Apps Script chưa trả về ok — hãy cập nhật 06TD.gs v21 và cấp quyền gửi Gmail.";
+        showToast("⚠️ Lỗi gửi mail kích hoạt: " + errMsg);
+        return { ok: false, message: errMsg };
+      } catch (e) {
+        showToast("⚠️ Chưa gửi được mail kích hoạt (hãy cập nhật 06TD.gs v21 trên Apps Script & Triển khai bản mới).");
+        return { ok: false, message: e.message };
+      }
+    }
+
+    async function resendActivationEmailById(accountId) {
+      const acc = sigUserAccounts.find(a => a.id === accountId);
+      if (!acc) return;
+      if (!acc.email || !acc.email.includes("@")) {
+        showToast("⚠️ Tài khoản này chưa nhập Email để gửi thông báo kích hoạt!");
+        return;
+      }
+      showToast(`⏳ Đang gửi email kích hoạt tới ${acc.email}...`);
+      await sendActivationEmailViaAppsScript({
+        email: acc.email,
+        username: acc.username || acc.email,
+        fullName: acc.fullName,
+        scopeText: formatScopeSummary(acc)
+      });
+    }
+
     async function pushSigAccountsToCloud(notifyApprovedAccount) {
       const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       if (!url || !url.startsWith("https://")) return;
+      // 1. Lưu danh sách tài khoản lên Apps Script (POST không gửi mail trùng lặp)
       try {
         await fetch(url, {
           method: "POST",
@@ -3922,10 +3967,15 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
             action: "saveSigAccounts",
             adminEmail: savedAdminGoogleEmail || "anhtoanvbsp@gmail.com",
             accounts: sigUserAccounts,
-            notifyApprovedAccount: notifyApprovedAccount || null
+            notifyApprovedAccount: null
           })
         });
       } catch (e) {}
+
+      // 2. Gửi email kích hoạt qua kênh JSONP trực tiếp (vượt lỗi CORS/302 và báo trạng thái thật)
+      if (notifyApprovedAccount && notifyApprovedAccount.email && notifyApprovedAccount.email.includes("@")) {
+        await sendActivationEmailViaAppsScript(notifyApprovedAccount);
+      }
     }
 
     // --- QUẢN TRỊ VIÊN: DUYỆT & PHÂN QUYỀN TÀI KHOẢN ---
@@ -4262,7 +4312,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <button type="button" onclick="openAdminAccEditor('${acc.id}')" class="px-2.5 py-1.5 rounded-lg ${acc.status === 'pending' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'} text-xs font-bold shadow-sm">
                 ${acc.status === 'pending' ? '✅ Duyệt &amp; Phân quyền' : '✏️ Sửa quyền'}
               </button>
-              <a href="mailto:${encodeURIComponent(acc.email)}?subject=${mailSub}&body=${mailBod}" class="px-2.5 py-1.5 rounded-lg bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold no-underline">📧 Gửi mail</a>
+              <button type="button" onclick="resendActivationEmailById('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">📧 Gửi mail kích hoạt</button>
               <button type="button" onclick="toggleLockSigAccount('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold">
                 ${acc.status === 'locked' ? '🔓 Mở' : '🔒 Khóa'}
               </button>
@@ -5156,22 +5206,16 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
                     ${wrongSigBlock}
 
-                    ${(!isWrongSig && sigInfo && sigInfo.actualSigDataUrl && sigInfo.fileName) ? `
-                    <div class="mt-2 px-2 py-1.5 rounded-lg bg-sky-50 border border-sky-200 flex items-center gap-2">
-                      <img src="${sigInfo.actualSigDataUrl}" alt="Ảnh chữ ký" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="h-10 w-20 object-contain bg-white border border-sky-300 rounded cursor-pointer flex-shrink-0" />
-                      <div class="flex-1 min-w-0">
-                        <div class="text-[11px] font-bold text-sky-900 truncate">📸 Đã lưu ảnh chữ ký</div>
-                        <div class="text-[10.5px] text-slate-500 truncate">${escapeHtml(sigInfo.fileName)}</div>
-                      </div>
-                      <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-bold flex-shrink-0">Đổi ảnh</button>
-                    </div>` : ""}
+
+
+                    ${(!r.cbtd_nhan_ngay && r.hdt_da_giao_cbtd) ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] font-extrabold text-rose-700">🔴 Hội ĐT đã giao ngày ${escapeHtml(r.hdt_da_giao_cbtd)} — CBTD chưa tích nhận!</div>` : ""}
 
                     <div class="grid grid-cols-2 gap-1.5 mt-2.5">
                       <button type="button" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${r.ke_toan_nhan ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ KT đã nhận' : '☐ KT chưa nhận'}
+                        ${!canUserToggleKtForRow(r).ok ? '🔒 ' : ''}${r.ke_toan_nhan ? '☑ KT đã nhận' : '☐ KT chưa nhận'}
                       </button>
-                      <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? `☑ CBTD nhận: ${escapeHtml(r.cbtd_nhan_ngay)}` : '☐ CBTD chưa nhận'}
+                      <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-600 text-white border-emerald-700' : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
+                        ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? `☑ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)}` : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}
                       </button>
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
@@ -5288,14 +5332,37 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       return `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
     }
 
-    function toggleKeToanNhan(rowId) {
-      if (!isAdminMode) {
-        openAdminAuthModal();
-        showToast("🔒 Chỉ Người Quản Trị mới được phép tích chọn Kế Toán Đã Nhận!");
-        return;
+    function canUserToggleKtForRow(row) {
+      if (isAdminMode) return { ok: true, user: getEffectiveSigUser() };
+      const user = getEffectiveSigUser();
+      if (!user) {
+        return {
+          ok: false,
+          reason: "not_logged_in",
+          msg: "🔒 Vui lòng đăng nhập tài khoản Kế toán (hoặc Quản trị viên) để tích Kế toán đã nhận!"
+        };
       }
+      if (user.role !== "kt") {
+        return {
+          ok: false,
+          reason: "wrong_role",
+          msg: "🔒 Chỉ tài khoản Kế toán (hoặc Quản trị viên) mới được tích mục Kế toán nhận!"
+        };
+      }
+      return canUserUploadSigForRow(row);
+    }
+
+    function toggleKeToanNhan(rowId) {
       const r = findRowById(rowId);
       if (!r) return;
+      const perm = canUserToggleKtForRow(r);
+      if (!perm.ok) {
+        if (perm.reason === "not_logged_in") {
+          openSigAuthGateModal("", "login");
+        }
+        showToast(perm.msg || "🔒 Vui lòng đăng nhập tài khoản Kế toán để tích nhận!");
+        return;
+      }
       r.ke_toan_nhan = !r.ke_toan_nhan;
       if (r.ke_toan_nhan) {
         const todayStr = getTodayDDMMYYYY();
@@ -5309,23 +5376,24 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function canUserToggleCbtdForRow(row) {
-      if (isAdminMode) return { ok: true, user: getEffectiveSigUser() };
+      if (isAdminMode) return { ok: true, mode: "cbtd", user: getEffectiveSigUser() };
       const user = getEffectiveSigUser();
       if (!user) {
         return {
           ok: false,
           reason: "not_logged_in",
-          msg: "🔒 Chỉ Cán bộ tín dụng được phân quyền (hoặc Quản trị viên) mới được tích CBTD nhận!"
+          msg: "🔒 Vui lòng đăng nhập tài khoản CBTD hoặc Tổ chức Hội được phân quyền!"
         };
       }
-      if (user.role !== "cbtd") {
-        return {
-          ok: false,
-          reason: "wrong_role",
-          msg: "🔒 Tài khoản của bạn không thuộc vai trò Cán bộ tín dụng (CBTD) nên không thể tích mục này!"
-        };
-      }
-      return canUserUploadSigForRow(row);
+      const scope = canUserUploadSigForRow(row);
+      if (!scope.ok) return scope;
+      if (user.role === "cbtd") return { ok: true, mode: "cbtd", user };
+      if (user.role === "hoi") return { ok: true, mode: "hoi_flag", user };
+      return {
+        ok: false,
+        reason: "wrong_role",
+        msg: "🔒 Chỉ Cán bộ tín dụng hoặc Tổ chức Hội phụ trách mới được thao tác mục CBTD nhận!"
+      };
     }
 
     function toggleCbtdNhan(rowId) {
@@ -5337,16 +5405,44 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         if (perm.reason === "not_logged_in") {
           openSigAuthGateModal("", "login");
         }
-        showToast(perm.msg || "🔒 Bạn không có quyền tích CBTD nhận cho khách hàng này!");
+        showToast(perm.msg || "🔒 Bạn không có quyền thao tác mục CBTD nhận cho khách hàng này!");
         return;
       }
+
+      const actor = perm.user ? `${perm.user.fullName} (${perm.user.username || perm.user.email || 'Admin'})` : "Cán bộ";
+
+      // Nếu là Tổ chức Hội bấm vào ô CBTD nhận khi CBTD chưa tích -> bật/tắt cảnh báo ĐỎ "Hội đã giao - CBTD chưa tích"
+      if (perm.mode === "hoi_flag") {
+        if (r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "") {
+          showToast(`✅ CBTD đã tích nhận ngày ${r.cbtd_nhan_ngay} rồi!`);
+          renderCurrentSheet();
+          return;
+        }
+        const alreadyFlagged = Boolean(r.hdt_da_giao_cbtd && r.hdt_da_giao_cbtd.trim() !== "");
+        r.hdt_da_giao_cbtd = alreadyFlagged ? "" : getTodayDDMMYYYY();
+        recordAndSaveChange(
+          "cbtd_nhan",
+          r,
+          r.hdt_da_giao_cbtd
+            ? `🔴 ${actor} (Hội ĐT) báo ĐÃ GIAO 06/TD ngày ${r.hdt_da_giao_cbtd} — CBTD chưa tích nhận`
+            : `⚪ ${actor} (Hội ĐT) hủy báo đã giao CBTD`
+        );
+        triggerAutoPublishGoogleSites("Hội ĐT cập nhật bàn giao CBTD");
+        renderCurrentSheet();
+        showToast(r.hdt_da_giao_cbtd
+          ? `🔴 Đã báo đỏ: Hội đã giao 06/TD (${r.ten_kh}) ngày ${r.hdt_da_giao_cbtd} để CBTD kiểm tra & tích nhận!`
+          : `⚪ Đã bỏ đánh dấu Hội đã giao (${r.ten_kh})`);
+        return;
+      }
+
+      // Nếu là CBTD hoặc Admin: tích nhận -> xanh lá & tự xóa cờ đỏ chờ tích
       const hasDate = Boolean(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "");
       if (hasDate) {
         r.cbtd_nhan_ngay = "";
       } else {
         r.cbtd_nhan_ngay = getTodayDDMMYYYY();
+        r.hdt_da_giao_cbtd = "";
       }
-      const actor = perm.user ? `${perm.user.fullName} (${perm.user.username || perm.user.email || 'Admin'})` : "CBTD";
       recordAndSaveChange(
         "cbtd_nhan",
         r,
@@ -5358,9 +5454,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function markEntireDgdReceived(xaCode, dgdName) {
-      if (!isAdminMode) {
-        openAdminAuthModal();
-        showToast("🔒 Chỉ Người Quản Trị mới được phép tích chọn Kế Toán Đã Nhận!");
+      const u = getEffectiveSigUser();
+      if (!isAdminMode && (!u || u.role !== "kt")) {
+        if (!u) openSigAuthGateModal("", "login");
+        showToast("🔒 Vui lòng đăng nhập tài khoản Kế toán (hoặc Quản trị viên) để tích nhận cả ĐGD!");
         return;
       }
       const sheet = appSheets[currentSheetIdx];
@@ -8331,7 +8428,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         kt: rowObj.ke_toan_nhan ? "1" : "0",
         bg: rowObj.ngay_bg_kt || "",
         gc: rowObj.ghi_chu || "",
-        cb: rowObj.cbtd_nhan_ngay || ""
+        cb: rowObj.cbtd_nhan_ngay || "",
+        hg: rowObj.hdt_da_giao_cbtd || ""
       }, 12000)
         .then(res => {
           if (badge) {
@@ -8670,8 +8768,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const tinyMap = {};
       appSheets.forEach((sh, sIdx) => {
         sh.rows.forEach(r => {
-          if (r.ke_toan_nhan || r.ngay_bg_kt || r.ghi_chu || r.cbtd_nhan_ngay) {
-            tinyMap[`${sIdx}_${r.ma_mon_vay}`] = [r.ke_toan_nhan ? 1 : 0, r.ngay_bg_kt || "", r.ghi_chu || "", r.cbtd_nhan_ngay || ""];
+          if (r.ke_toan_nhan || r.ngay_bg_kt || r.ghi_chu || r.cbtd_nhan_ngay || r.hdt_da_giao_cbtd) {
+            tinyMap[`${sIdx}_${r.ma_mon_vay}`] = [r.ke_toan_nhan ? 1 : 0, r.ngay_bg_kt || "", r.ghi_chu || "", r.cbtd_nhan_ngay || "", r.hdt_da_giao_cbtd || ""];
           }
         });
       });
@@ -8708,6 +8806,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               }
             }
             if (hit[3] !== undefined) r.cbtd_nhan_ngay = hit[3];
+            if (hit[4] !== undefined) r.hdt_da_giao_cbtd = hit[4];
             applied = true;
           }
         });
@@ -9367,7 +9466,7 @@ function openHistoryReviewModal() {
 
     function copyAppsScriptBackendCode() {
       const gsCode = `// =========================================================================
-// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v20 - GIỮ NGUYÊN v19 + ĐỔI MẬT KHẨU QUẢN TRỊ & KHÔI PHỤC MẬT KHẨU QUA EMAIL QUẢN TRỊ
+// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v21 - GIỮ NGUYÊN v20 + CỜ HỘI ĐÃ GIAO CBTD & SỬA GỬI EMAIL KÍCH HOẠT JSONP
 // Lưu đồng thời vào: (1) PropertiesService (từng dòng riêng T_..., không mất dữ liệu tháng 10)
 //                    (2) Google Sheet gốc THEO DÕI 06 HÀNG THÁNG (tự động cập nhật cột L, M, N, O)
 // Đồng bộ mới v17:   (3) doPost syncFromOracle từ app HTNV (chỉ PGD Điện Biên Đông) -> tự tạo sheet tháng mới
@@ -10052,6 +10151,27 @@ function sendAdminPasswordRecoveryServer(adminEmail) {
   }
 }
 
+// --- v21: GỬI EMAIL KÍCH HOẠT TÀI KHOẢN QUA JSONP (TRẢ KẾT QUẢ THẬT) ---
+function sendActivationEmailServer(toEmail, fullName, username, scopeText, adminEmail) {
+  try {
+    var target = String(toEmail || "").trim();
+    if (!target || target.indexOf("@") < 1) {
+      return { status: "error", message: "Địa chỉ email nhận không hợp lệ: " + target };
+    }
+    var subj = "[06/TD NHCSXH] Tài khoản App Quản lý 06/TD của bạn đã được kích hoạt";
+    var body = "Chào " + (fullName || target) + ",\\n\\n"
+      + "Quản trị viên (" + (adminEmail || "anhtoanvbsp@gmail.com") + ") đã duyệt và kích hoạt tài khoản sử dụng App Quản lý Mẫu 06/TD cho bạn.\\n"
+      + "- Tên đăng nhập: " + (username || target) + "\\n"
+      + "- Email: " + target + "\\n"
+      + "- Phạm vi phân quyền: " + (scopeText || "Theo địa bàn được giao") + "\\n\\n"
+      + "Bạn hãy mở App trên điện thoại -> bấm Đăng nhập để sử dụng ngay.";
+    MailApp.sendEmail({ to: target, subject: subj, body: body });
+    return { status: "ok", version: "v21", sentTo: target };
+  } catch (err) {
+    return { status: "error", message: "Lỗi MailApp: " + String(err) };
+  }
+}
+
 function doGet(e) {
   var p = (e && e.parameter) ? e.parameter : {};
   var cb = p.callback || "";
@@ -10063,7 +10183,7 @@ function doGet(e) {
   if (p.api === "save_tick" && p.k) {
     var props = PropertiesService.getScriptProperties();
     var ktNum = p.kt === "1" ? 1 : 0;
-    var val = JSON.stringify([ktNum, p.bg || "", p.gc || "", p.cb || ""]);
+    var val = JSON.stringify([ktNum, p.bg || "", p.gc || "", p.cb || "", p.hg || ""]);
     props.setProperty("T_" + p.k, val);
     if (p.sh && p.soku) {
       writeTickToGoogleSheet(p.sh, p.soku, ktNum, p.bg || "", p.gc || "", p.cb || "");
@@ -10123,6 +10243,10 @@ function doGet(e) {
 
   if (p.api === "recover_admin_password") {
     return outputJsonOrJsonp(sendAdminPasswordRecoveryServer(p.adminEmail || "anhtoanvbsp@gmail.com"), cb);
+  }
+
+  if (p.api === "send_activation_email") {
+    return outputJsonOrJsonp(sendActivationEmailServer(p.to || "", p.fullName || "", p.username || "", p.scopeText || "", p.adminEmail || "anhtoanvbsp@gmail.com"), cb);
   }
 
   return HtmlService.createHtmlOutputFromFile("Index")
@@ -10300,7 +10424,7 @@ function loadStateForClient() {
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
       onFilterXaChange, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
-      toggleKeToanNhan, toggleCbtdNhan, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
+      toggleKeToanNhan, toggleCbtdNhan, resendActivationEmailById, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
       syncErrorsToSummarySheet, clearRowGhiChuAndWrongSig, openAddLoanModal,
       closeAddLoanModal, autoFillDgdByToTruong, confirmAddLoanRecord,
       openSingleLoan06TD, printFiltered06TD, loadExactPdfSampleLoVanPhuong,
