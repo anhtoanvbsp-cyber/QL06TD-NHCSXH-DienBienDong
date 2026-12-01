@@ -320,7 +320,7 @@
 
     @page {
       size: A4 landscape;
-      margin: 8mm;
+      margin: 0;
     }
     @media print {
       body * {
@@ -340,9 +340,9 @@
       .a4-page-06td {
         box-shadow: none !important;
         margin: 0 !important;
-        width: 281mm !important;
-        min-height: 194mm !important;
-        padding: 4mm 6mm !important;
+        width: 297mm !important;
+        min-height: 209mm !important;
+        padding: 8mm 10mm !important;
         page-break-after: always;
       }
       .chk-box-06.checked {
@@ -727,8 +727,8 @@
         <button id="navTabHtnvSql" onclick="switchMainView('htnv')" style="display:none !important;" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           📥 Nạp từ HTNV.exe &amp; SQL Gốc
         </button>
-        <button id="navTabOnlineSites" onclick="switchMainView('onlinesites')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-900 shadow-sm transition">
-          🌐 Đăng Online (sites.google.com) &amp; TK Cán Bộ
+        <button id="navTabOnlineSites" onclick="switchMainView('onlinesites')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-900 shadow-sm transition" title="Quản trị hệ thống, sao lưu hàng ngày, xuất cả sổ 15 sheet & phân quyền">
+          ⚙️ Quản trị
         </button>
         <div id="headerSigAuthGuestBtns" class="inline-flex items-center gap-1.5">
           <button type="button" onclick="openSigAuthGateModal('', 'login')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition cursor-pointer">
@@ -751,9 +751,7 @@
         <button onclick="exportCurrentSheetXlsx()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">
           ⬇ Xuất Excel Tháng Này (.xlsx)
         </button>
-        <button onclick="exportAllSheetsXlsx()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-sm transition">
-          📚 Xuất Cả Sổ 15 Sheet (.xlsx)
-        </button>
+
       </div>
     </div>
   </header>
@@ -960,7 +958,7 @@
             <th style="width: 52px;">HĐT<br><span class="text-[10px] font-normal text-slate-600">(K)</span></th>
             <th style="width: 88px;">Ngày BG Kế Toán<br><span class="text-[10px] font-normal text-slate-600">(L - dd/mm/yyyy)</span></th>
             <th style="width: 90px;">Kế Toán đã nhận<br><span class="text-[10px] font-normal text-slate-600">(M - Tích chọn)</span></th>
-            <th style="width: 255px;">GHI CHÚ (Kèm Ảnh Chữ Ký Sai)<br><span class="text-[10px] font-normal text-rose-700">(N - Hiển thị ảnh chữ ký sai nếu có)</span></th>
+            <th style="width: 112px;" title="Ghi chú kèm ảnh chữ ký sai — Di chuột vào (có ghi chú) để xem nội dung">GHI CHÚ<br><span class="text-[10px] font-normal text-rose-700">(N - Di chuột xem)</span></th>
             <th style="width: 84px;">CBTD nhận ngày<br><span class="text-[10px] font-normal text-slate-600">(O - dd/mm/yyyy)</span></th>
             <th style="width: 114px;">Thao tác<br><span class="text-[10px] font-normal text-slate-600">06/TD &amp; Chữ ký</span></th>
           </tr>
@@ -1744,12 +1742,58 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           🌐 Mở Trang 06tdvbspdien-bien-dong
         </a>
         <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
-          🔑 Mở Khóa Quyền Quản Trị Để Đăng Online
+          🔑 Mở Khóa Quyền Quản Trị
         </button>
       </div>
     </div>
 
     <div id="onlineSitesAdminContent" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Full-width Admin Card: Daily Auto-Backup to Local Drive + Export All 15 Sheets -->
+      <div class="lg:col-span-12 bg-white rounded-xl border-2 border-emerald-500 shadow-sm p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-900 rounded">QUẢN TRỊ DỮ LIỆU &amp; AN TOÀN HỆ THỐNG</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">💾 Tự động sao lưu về máy hàng ngày &amp; Xuất toàn bộ sổ 15 Sheet</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportAllSheetsXlsx()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+              📚 Xuất Cả Sổ 15 Sheet (.xlsx)
+            </button>
+            <button type="button" onclick="triggerRestoreFromBackupJson()" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 shadow-sm transition cursor-pointer">
+              ♻️ Khôi phục từ file sao lưu (.json)
+            </button>
+            <input id="inputRestoreBackupJson" type="file" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupJsonFile(this)" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+          <div class="md:col-span-5 text-xs text-slate-700 space-y-1">
+            <div><strong>Ổ đĩa / Thư mục sao lưu:</strong> <span id="lblDailyBackupFolder" class="font-mono font-bold text-emerald-800">Chưa chọn thư mục (bấm chọn bên cạnh)</span></div>
+            <div><strong>Lần sao lưu gần nhất:</strong> <span id="lblDailyBackupLastDate" class="font-mono font-semibold text-slate-800">Chưa có</span></div>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-1.5 text-xs">
+            <label class="inline-flex items-center gap-2 font-bold text-emerald-950 cursor-pointer">
+              <input id="chkDailyAutoBackupEnabled" type="checkbox" checked onchange="saveDailyBackupSettings()" class="w-4 h-4 rounded text-emerald-600" />
+              <span>Tự động sao lưu mỗi ngày</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-600">Giờ tự xuất:</span>
+              <input id="inputDailyBackupTime" type="time" value="17:00" onchange="saveDailyBackupSettings()" class="px-2 py-0.5 border border-emerald-300 rounded bg-white text-xs font-mono font-bold" />
+            </div>
+          </div>
+          <div class="md:col-span-4 flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="pickDailyBackupDirectory()" class="px-3 py-2 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm cursor-pointer">
+              📂 Chọn ổ đĩa / Thư mục lưu
+            </button>
+            <button type="button" onclick="runDailyBackupNow(true)" class="px-3 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer">
+              💾 Sao lưu ngay hôm nay
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">
+          💡 Mỗi ngày 1 lần (khi Quản trị mở phần mềm hoặc đến giờ đã đặt), hệ thống tự động xuất tệp <code>SaoLuu_06TD_YYYY-MM-DD.json</code> (gồm toàn bộ các tháng, tích chọn, ghi chú, chữ ký và tài khoản) vào đúng thư mục đã chọn để phòng trường hợp mất hoặc hỏng dữ liệu.
+        </p>
+      </div>
+
       <!-- Left 7 Cols: Google Sites Embed & Cloud Sync -->
       <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
         <div>
@@ -3654,31 +3698,29 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                   ? (sigInfo.status === "matched" ? "☑" : (sigInfo.status === "mismatch" ? "⚠️" : "✍️"))
                   : "✍️";
 
-                // Render GHI CHÚ cell: khóa chỉnh sửa / đánh dấu / xóa Sai CK theo quyền Quản trị
+                // Render GHI CHÚ cell co gọn: hiện màu đỏ "(có ghi chú)", di chuột hiện nội dung, bấm để Kế toán/Quản trị sửa
+                const canEditNoteCell = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
+                const hasTextNote = !!(r.ghi_chu && String(r.ghi_chu).trim() !== "");
                 let ghiChuCellHtml = "";
-                if (isWrongSig || wrongSigImg) {
-                  const displayImg = wrongSigImg || generateHandwrittenSigDataUrl(r.ten_kh, "mismatch");
+                if (hasTextNote || isWrongSig || wrongSigImg) {
                   ghiChuCellHtml = `
-                    <div class="flex items-center gap-1.5 py-0.5">
-                      <img src="${displayImg}" alt="Chữ ký sai" onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="h-8 w-14 object-contain bg-white border border-rose-500 rounded cursor-pointer hover:scale-105 transition flex-shrink-0" title="Bấm để phóng to hình ảnh chữ ký sai của hộ vay này" />
-                      <div class="flex-1 min-w-0">
-                        <input type="text" value="${escapeHtml(r.ghi_chu || 'Sai chữ ký')}" ${isAdminMode ? `onchange="updateCell('${r.id}', 'ghi_chu', this.value)"` : `readonly title="🔒 Ô Ghi chú đã khóa chỉ cho xem"`} class="cell-input text-rose-700 font-bold text-xs ${isAdminMode ? 'bg-white' : 'cursor-not-allowed bg-slate-50/70'}" />
-                        <div class="flex items-center gap-2 text-[10px]">
-                          <button onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="text-rose-700 underline font-semibold">🔍 Xem ảnh</button>
-                          ${isAdminMode
-                            ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="px-1.5 py-0.2 bg-slate-200 hover:bg-rose-600 hover:text-white text-slate-800 rounded font-bold transition" title="Xóa đánh dấu Sai chữ ký và lưu lên Cloud">✕ Xóa sai CK</button>`
-                            : `<span class="text-slate-400 font-semibold" title="Mở khóa Quản trị để sửa/xóa mục Sai CK">🔒 Khóa</span>`}
-                        </div>
-                      </div>
+                    <div class="flex items-center justify-center gap-1 py-0.5">
+                      <button type="button"
+                        onmouseenter="showGhiChuFloatingTooltip(event, '${r.id}')"
+                        onmousemove="moveGhiChuFloatingTooltip(event)"
+                        onmouseleave="hideGhiChuFloatingTooltip()"
+                        onclick="openRowNoteEditorModal('${r.id}')"
+                        class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-300 text-red-600 font-extrabold text-[11px] leading-tight whitespace-nowrap cursor-pointer transition">
+                        (có ghi chú)
+                      </button>
+                      ${(isWrongSig || wrongSigImg) ? `<button type="button" onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="px-1 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex-shrink-0 cursor-pointer" title="Xem ảnh chữ ký sai">🖼️</button>` : ""}
                     </div>`;
                 } else {
                   ghiChuCellHtml = `
-                    <div class="flex items-center gap-1">
-                      <input type="text" value="${escapeHtml(r.ghi_chu)}" ${isAdminMode ? `onchange="updateCell('${r.id}', 'ghi_chu', this.value)" placeholder="Nhập ghi chú..."` : `readonly title="🔒 Mục Ghi chú & Sai CK đã khóa (Mở Quản trị để sửa)" placeholder="🔒 Chỉ xem (Mở Quản trị để sửa)"`} class="cell-input flex-1 ${isAdminMode ? 'bg-white' : 'cursor-not-allowed bg-slate-50/60'} ${hasErr ? 'text-rose-700 font-bold' : 'text-slate-600'}" />
-                      ${isAdminMode && r.ghi_chu ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="px-1 py-0.5 text-[10px] bg-slate-200 hover:bg-rose-600 hover:text-white text-slate-700 rounded font-bold flex-shrink-0" title="Xóa dòng ghi chú này và lưu lên Cloud">✕</button>` : ""}
-                      ${isAdminMode
-                        ? `<button onclick="quickSetSigVerdict('${r.ma_mon_vay}', 'mismatch')" class="px-1 py-0.5 text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-700 rounded border border-rose-200 flex-shrink-0" title="Đánh dấu hộ này Sai chữ ký & lưu lên Cloud">⚠️ Sai CK</button>`
-                        : `<button onclick="openAdminAuthModal(); showToast('🔒 Mục Sai CK đã khóa! Vui lòng mở khóa Quản trị để thao tác.');" class="px-1 py-0.5 text-[10px] bg-slate-100 text-slate-400 rounded border border-slate-200 flex-shrink-0 cursor-not-allowed" title="🔒 Đã khóa — Mở Quản trị để đánh dấu Sai CK">🔒</button>`}
+                    <div class="flex items-center justify-center">
+                      ${canEditNoteCell
+                        ? `<button type="button" onclick="openRowNoteEditorModal('${r.id}')" class="px-2 py-0.5 rounded text-[11px] text-slate-400 hover:text-teal-800 hover:bg-teal-50 border border-transparent hover:border-teal-200 transition cursor-pointer whitespace-nowrap" title="Bấm để viết ghi chú hoặc đánh dấu Sai chữ ký">+ Ghi chú</button>`
+                        : `<span class="text-[11px] text-slate-300 select-none">—</span>`}
                     </div>`;
                 }
 
@@ -6215,7 +6257,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
         badge.classList.remove("hidden");
       }
-      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v32.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
+      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v33.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
       return false;
     }
 
@@ -7408,7 +7450,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <div class="flex flex-wrap items-baseline justify-between mt-0.5">
                 <div>
                   <span>Thời điểm kiểm tra:</span>
-                  <input type="text" maxlength="10" value="${escapeHtml(first.ngay_bg_kt || '')}" placeholder="......../........./20........" oninput="autoSlashDateInput(this)" class="date-slash-input" style="width: 118px;" />
+                  <input type="text" maxlength="10" value="" placeholder="......../........./20........" oninput="autoSlashDateInput(this)" class="date-slash-input" style="width: 118px;" />
                   <span>, Địa bàn kiểm tra: </span>
                   <span contenteditable="true">${escapeHtml(meta.ban)} - ${escapeHtml(first.xa_name)} - Tỉnh Điện Biên</span>,
                   <span>Tổ TK&amp;VV: </span>
@@ -7526,9 +7568,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                 <div style="height: 56px;"></div>
               </div>
               <div>
-                <div class="italic text-[11pt]" contenteditable="true">
-                  Ngày ........ tháng ........... năm 20........
-                </div>
+                <div class="h-4"></div>
                 <div class="font-bold" contenteditable="true">CÁN BỘ KIỂM TRA</div>
                 <div class="italic text-[10pt]" contenteditable="true">(ký, ghi rõ họ tên)</div>
                 <div style="height: 56px;"></div>
@@ -7662,9 +7702,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>In Phiếu Kiểm Tra Sử Dụng Vốn Vay - Mẫu 06/TD</title>
+  <title> </title>
   <style>
-    @page { size: A4 landscape; margin: 8mm 10mm; }
+    @page { size: A4 landscape; margin: 0; }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -7782,9 +7822,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       .print-toolbar { display: none !important; }
       .pages-wrap { padding: 0 !important; gap: 0 !important; display: block !important; }
       .a4-page-06td {
-        width: 100% !important;
-        min-height: auto !important;
-        padding: 0 !important;
+        width: 297mm !important;
+        min-height: 209mm !important;
+        padding: 8mm 10mm !important;
         box-shadow: none !important;
         margin: 0 !important;
       }
@@ -7801,6 +7841,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
   </div>
   <div class="pages-wrap">${pagesHtml}</div>
   <script>
+    window.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") window.close();
+    });
     window.addEventListener("load", function() {
       setTimeout(function() {
         try { window.focus(); window.print(); } catch (e) {}
@@ -9806,7 +9849,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function saveAndLinkGoogleAdminAccount() {
-      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Đăng Online chỉ dành cho Người Quản Trị!"); return; }
+      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Quản trị chỉ dành cho Người Quản Trị!"); return; }
       const inp = document.getElementById("onlineAdminEmailInput");
       const val = (inp ? inp.value : "").trim();
       if (!val || !val.includes("@")) {
@@ -10071,7 +10114,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function triggerImmediateGoogleSitesPublish() {
-      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Đăng Online chỉ dành cho Người Quản Trị!"); return; }
+      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Quản trị chỉ dành cho Người Quản Trị!"); return; }
       triggerAutoPublishGoogleSites("Đăng & cập nhật trực tiếp lên sites.google.com");
       copyFullHtmlForGoogleSites();
       logOfficerAction(`Đăng & cập nhật trực tuyến lên sites.google.com qua TK Google ${savedAdminGoogleEmail}`);
@@ -10628,7 +10671,7 @@ function openHistoryReviewModal() {
     }
 
     function copyFullHtmlForGoogleSites() {
-      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Đăng Online chỉ dành cho Người Quản Trị!"); return; }
+      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Quản trị chỉ dành cho Người Quản Trị!"); return; }
       const htmlStr = "<!DOCTYPE html>\n" + getSerializedStandaloneHtml();
       const ta = document.createElement("textarea");
       ta.value = htmlStr;
@@ -10645,7 +10688,7 @@ function openHistoryReviewModal() {
     }
 
     function downloadStandaloneUpdatedHtml() {
-      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Đăng Online chỉ dành cho Người Quản Trị!"); return; }
+      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Quản trị chỉ dành cho Người Quản Trị!"); return; }
       const htmlStr = "<!DOCTYPE html>\n" + getSerializedStandaloneHtml();
       const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -10760,7 +10803,7 @@ function openHistoryReviewModal() {
     }
 
     async function pushStateToCloudSync() {
-      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Đăng Online chỉ dành cho Người Quản Trị!"); return; }
+      if (!isAdminMode) { openAdminAuthModal(); showToast("🔒 Phần Quản trị chỉ dành cho Người Quản Trị!"); return; }
       const url = (document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       saveWebhookUrlPreference(url);
       if (!url || !url.startsWith("https://")) {
@@ -11341,7 +11384,7 @@ function getExtraMonthSheetsObject() {
   } catch (err) {
     return { status: "error", message: String(err), sheets: [], purposeMap: {} };
   }
-  return { status: "ok", version: "v32", sheets: sheetsOut, purposeMap: purposeMap };
+  return { status: "ok", version: "v33", sheets: sheetsOut, purposeMap: purposeMap };
 }
 
 function getExtraMonthSheetsForClient() {
@@ -11907,7 +11950,7 @@ function saveSigAssetToDriveServer(parsed) {
     };
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
     PropertiesService.getScriptProperties().deleteProperty("LAST_SIG_UPLOAD_ERR");
-    return { status: "ok", version: "v32", assetId: assetId, rowNum: targetRow };
+    return { status: "ok", version: "v33", assetId: assetId, rowNum: targetRow };
   } catch (err) {
     try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
     return { status: "error", message: String(err) };
@@ -11943,7 +11986,7 @@ function getSigAssetChunkServer(assetId, chunkIdx) {
     var start = c * SIG_ASSET_CHUNK_SIZE;
     return {
       status: "ok",
-      version: "v32",
+      version: "v33",
       chunk: c,
       totalChunks: totalChunks,
       data: content.substring(start, start + SIG_ASSET_CHUNK_SIZE)
@@ -11972,7 +12015,7 @@ function deleteSigAssetFromDriveServer(assetId) {
     var idx = loadSigAssetIndexServer();
     delete idx[id];
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
-    return { status: "ok", version: "v32", deleted: id };
+    return { status: "ok", version: "v33", deleted: id };
   } catch (err) {
     return { status: "error", message: String(err) };
   } finally {
@@ -12370,7 +12413,465 @@ function loadStateForClient() {
 
 
       
-  <!-- PWA Install App Banner (Android 1-Tap & iPhone/iPad Safari Hint) -->
+  <!-- Floating Tooltip for GHI CHÚ hover -->
+  <div id="ghiChuFloatingTooltip" class="hidden fixed z-[9999] max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-rose-400/70 p-2.5 pointer-events-none leading-relaxed"></div>
+
+  <!-- Daily Auto-Backup 1-Click Reminder Banner -->
+  <div id="dailyBackupPromptBanner" class="hidden fixed bottom-4 right-4 z-[9990] max-w-sm bg-emerald-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-3 flex items-center gap-3 no-print">
+    <div class="text-xl">💾</div>
+    <div class="flex-1 min-w-0">
+      <div class="text-xs font-extrabold text-emerald-300">Chưa sao lưu dữ liệu hôm nay</div>
+      <div id="dailyBackupPromptDesc" class="text-[11px] text-emerald-100 leading-snug">Bấm để lưu tự động vào ổ đĩa đã chọn</div>
+    </div>
+    <button type="button" onclick="runDailyBackupNow(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold flex-shrink-0 cursor-pointer">Lưu ngay</button>
+    <button type="button" onclick="document.getElementById('dailyBackupPromptBanner').classList.add('hidden')" class="text-white/70 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+  </div>
+
+  <!-- Modal chỉnh sửa Ghi chú (Kế toán / Quản trị) -->
+  <div id="rowNoteEditorModal" class="hidden fixed inset-0 z-[9950] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-900 to-emerald-800 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wide text-amber-300">📝 Ghi chú hồ sơ 06/TD</div>
+          <div id="rowNoteEditorSubtitle" class="text-xs text-teal-100 mt-0.5 truncate"></div>
+        </div>
+        <button type="button" onclick="closeRowNoteEditorModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center justify-center cursor-pointer" title="Đóng (Esc)">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung ghi chú (Kế toán / Quản trị):</label>
+          <textarea id="rowNoteEditorTextarea" rows="4" placeholder="Nhập nội dung ghi chú cho hộ vay này..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+        <div id="rowNoteEditorSigActions" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <button type="button" id="btnRowNoteMarkWrongSig" onclick="markWrongSigFromNoteModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold cursor-pointer">⚠️ Đánh dấu Sai chữ ký</button>
+          <button type="button" id="btnRowNoteClear" onclick="clearNoteFromNoteModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 text-xs font-bold cursor-pointer">🗑️ Xóa ghi chú</button>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeRowNoteEditorModal()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Đóng (Esc)</button>
+          <button type="button" id="btnRowNoteSave" onclick="saveNoteFromNoteModal()" class="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">💾 Lưu ghi chú</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let activeNoteEditorRowId = null;
+
+      function findRowByIdGlobal(rowId) {
+        if (!Array.isArray(appSheets)) return null;
+        for (let i = 0; i < appSheets.length; i++) {
+          const rows = appSheets[i] && appSheets[i].rows ? appSheets[i].rows : [];
+          for (let j = 0; j < rows.length; j++) {
+            if (rows[j].id === rowId) return rows[j];
+          }
+        }
+        return null;
+      }
+
+      window.showGhiChuFloatingTooltip = function(ev, rowId) {
+        const tip = document.getElementById("ghiChuFloatingTooltip");
+        const r = findRowByIdGlobal(rowId);
+        if (!tip || !r) return;
+        const sig = signatureBank[r.ma_mon_vay];
+        const isWrong = sig && sig.status === "mismatch";
+        const noteText = String(r.ghi_chu || "").trim() || (isWrong ? "Sai chữ ký trên bảng chữ ký Điểm giao dịch" : "");
+        if (!noteText) return;
+        const imgSrc = (sig && sig.wrongImg) ? sig.wrongImg : "";
+        tip.innerHTML =
+          '<div class="font-extrabold text-rose-300 mb-1">📝 Nội dung ghi chú (' + escapeHtml(r.ten_kh) + '):</div>' +
+          '<div class="text-white whitespace-pre-wrap break-words">' + escapeHtml(noteText) + '</div>' +
+          (imgSrc ? '<img src="' + imgSrc + '" class="mt-2 max-h-20 w-auto bg-white rounded border border-rose-400 p-0.5" />' : '');
+        tip.classList.remove("hidden");
+        window.moveGhiChuFloatingTooltip(ev);
+      };
+
+      window.moveGhiChuFloatingTooltip = function(ev) {
+        const tip = document.getElementById("ghiChuFloatingTooltip");
+        if (!tip || tip.classList.contains("hidden")) return;
+        const pad = 14;
+        let x = ev.clientX + pad;
+        let y = ev.clientY + pad;
+        const rect = tip.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = Math.max(10, ev.clientX - rect.width - pad);
+        if (y + rect.height > window.innerHeight - 10) y = Math.max(10, ev.clientY - rect.height - pad);
+        tip.style.left = x + "px";
+        tip.style.top = y + "px";
+      };
+
+      window.hideGhiChuFloatingTooltip = function() {
+        const tip = document.getElementById("ghiChuFloatingTooltip");
+        if (tip) tip.classList.add("hidden");
+      };
+
+      window.openRowNoteEditorModal = function(rowId) {
+        window.hideGhiChuFloatingTooltip();
+        const r = findRowByIdGlobal(rowId);
+        if (!r) return;
+        activeNoteEditorRowId = rowId;
+        const canEdit = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
+        const modal = document.getElementById("rowNoteEditorModal");
+        const sub = document.getElementById("rowNoteEditorSubtitle");
+        const ta = document.getElementById("rowNoteEditorTextarea");
+        const btnSave = document.getElementById("btnRowNoteSave");
+        const actRow = document.getElementById("rowNoteEditorSigActions");
+        if (sub) sub.textContent = `${r.ten_kh} • Món vay: ${r.ma_mon_vay} • ${r.dgd_name}`;
+        if (ta) {
+          ta.value = r.ghi_chu || "";
+          ta.readOnly = !canEdit;
+          ta.classList.toggle("bg-slate-100", !canEdit);
+        }
+        if (btnSave) btnSave.classList.toggle("hidden", !canEdit);
+        if (actRow) actRow.classList.toggle("hidden", !canEdit);
+        if (modal) modal.classList.remove("hidden");
+        if (canEdit && ta) setTimeout(() => ta.focus(), 60);
+      };
+
+      window.closeRowNoteEditorModal = function() {
+        const modal = document.getElementById("rowNoteEditorModal");
+        if (modal) modal.classList.add("hidden");
+        activeNoteEditorRowId = null;
+      };
+
+      window.saveNoteFromNoteModal = function() {
+        if (!activeNoteEditorRowId) return;
+        const canEdit = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
+        if (!canEdit) { showToast("🔒 Chỉ Kế toán hoặc Quản trị mới được sửa ghi chú!"); return; }
+        const ta = document.getElementById("rowNoteEditorTextarea");
+        const val = ta ? ta.value.trim() : "";
+        const r = findRowByIdGlobal(activeNoteEditorRowId);
+        if (!r) return;
+        r.ghi_chu = val;
+        if (typeof recordAndSaveChange === "function") {
+          recordAndSaveChange("ghi_chu", r, val ? ("Cập nhật ghi chú: " + val) : "Đã xóa ghi chú");
+        }
+        window.closeRowNoteEditorModal();
+        renderCurrentSheet();
+        showToast(val ? "✅ Đã lưu ghi chú!" : "✅ Đã xóa nội dung ghi chú!");
+      };
+
+      window.clearNoteFromNoteModal = function() {
+        if (!activeNoteEditorRowId) return;
+        const r = findRowByIdGlobal(activeNoteEditorRowId);
+        if (!r) return;
+        if (typeof clearRowGhiChuAndWrongSig === "function") {
+          clearRowGhiChuAndWrongSig(r.id, r.ma_mon_vay);
+        } else {
+          r.ghi_chu = "";
+          renderCurrentSheet();
+        }
+        window.closeRowNoteEditorModal();
+      };
+
+      window.markWrongSigFromNoteModal = function() {
+        if (!activeNoteEditorRowId) return;
+        const r = findRowByIdGlobal(activeNoteEditorRowId);
+        if (!r) return;
+        if (typeof quickSetSigVerdict === "function") {
+          quickSetSigVerdict(r.ma_mon_vay, "mismatch");
+        }
+        window.closeRowNoteEditorModal();
+      };
+
+      // PHÍM ESC THOÁT BIỂU / HỘP THOẠI NHANH
+      document.addEventListener("keydown", function(e) {
+        if (e.key !== "Escape") return;
+        window.hideGhiChuFloatingTooltip();
+        const modalChecks = [
+          ["dgdMasterZoomModal", "closeDgdMasterZoomModal"],
+          ["modalWrongSigZoom", "closeWrongSigZoomModal"],
+          ["rowNoteEditorModal", "closeRowNoteEditorModal"],
+          ["quickRowSigReviewModal", "closeQuickRowSigReviewModal"],
+          ["modalPdfCropper", "closePdfCropperModal"],
+          ["mobileSigCaptureModal", "closeMobileSigCaptureModal"],
+          ["internalChatModal", "closeInternalChatModal"],
+          ["adminSigAccountsModal", "closeAdminSigAccountsModal"],
+          ["sigAuthGateModal", "closeSigAuthGateModal"],
+          ["modalAdminAuth", "closeAdminAuthModal"],
+          ["modalAddLoan", "closeAddLoanModal"],
+          ["modalDeleteSheetConfirm", "closeDeleteSheetModal"],
+          ["modalHistoryReview", "closeHistoryReviewModal"],
+          ["modalMultiCustomer06", "closeMultiCustomerPicker06Modal"],
+          ["modalOfficerLogin", "closeOfficerLoginModal"]
+        ];
+        for (let i = 0; i < modalChecks.length; i++) {
+          const el = document.getElementById(modalChecks[i][0]);
+          if (el && !el.classList.contains("hidden")) {
+            const fn = window[modalChecks[i][1]];
+            if (typeof fn === "function") fn();
+            else el.classList.add("hidden");
+            e.preventDefault();
+            return;
+          }
+        }
+        const viewGrid = document.getElementById("viewGrid");
+        if (viewGrid && viewGrid.classList.contains("hidden")) {
+          if (typeof switchMainView === "function") {
+            switchMainView("grid");
+            e.preventDefault();
+          }
+        }
+      });
+
+      // TỰ ĐỘNG SAO LƯU HÀNG NGÀY VỀ Ổ ĐĨA MÁY TÍNH & KHÔI PHỤC DỮ LIỆU
+      const BACKUP_CFG_KEY = "nhcsxh_06td_daily_backup_cfg_v1";
+      const BACKUP_IDB_NAME = "nhcsxh_06td_backup_dir_v1";
+      const BACKUP_IDB_STORE = "handles";
+      let cachedBackupDirHandle = null;
+
+      function getTodayYMD() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadDailyBackupConfig() {
+        try {
+          const raw = localStorage.getItem(BACKUP_CFG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { enabled: true, folderName: "", lastBackupDate: "", autoTime: "17:00" };
+      }
+
+      function persistDailyBackupConfig(cfg) {
+        try { localStorage.setItem(BACKUP_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        renderDailyBackupUI();
+      }
+
+      function openBackupHandleDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+          const req = indexedDB.open(BACKUP_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(BACKUP_IDB_STORE)) {
+              req.result.createObjectStore(BACKUP_IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveBackupDirHandleToIDB(handle) {
+        cachedBackupDirHandle = handle;
+        const db = await openBackupHandleDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(BACKUP_IDB_STORE, "readwrite");
+          tx.objectStore(BACKUP_IDB_STORE).put(handle, "dailyBackupDir");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadBackupDirHandleFromIDB() {
+        if (cachedBackupDirHandle) return cachedBackupDirHandle;
+        try {
+          const db = await openBackupHandleDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(BACKUP_IDB_STORE, "readonly");
+            const req = tx.objectStore(BACKUP_IDB_STORE).get("dailyBackupDir");
+            req.onsuccess = () => {
+              cachedBackupDirHandle = req.result || null;
+              resolve(cachedBackupDirHandle);
+            };
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function renderDailyBackupUI() {
+        const cfg = loadDailyBackupConfig();
+        const lblFolder = document.getElementById("lblDailyBackupFolder");
+        const lblLast = document.getElementById("lblDailyBackupLastDate");
+        const chk = document.getElementById("chkDailyAutoBackupEnabled");
+        const timeInp = document.getElementById("inputDailyBackupTime");
+        if (lblFolder) lblFolder.textContent = cfg.folderName ? `📂 ${cfg.folderName}` : "Chưa chọn thư mục (bấm chọn bên cạnh)";
+        if (lblLast) lblLast.textContent = cfg.lastBackupDate ? `✅ ${cfg.lastBackupDate}` : "Chưa sao lưu lần nào";
+        if (chk) chk.checked = cfg.enabled !== false;
+        if (timeInp && cfg.autoTime) timeInp.value = cfg.autoTime;
+      }
+
+      window.saveDailyBackupSettings = function() {
+        const cfg = loadDailyBackupConfig();
+        const chk = document.getElementById("chkDailyAutoBackupEnabled");
+        const timeInp = document.getElementById("inputDailyBackupTime");
+        cfg.enabled = chk ? !!chk.checked : true;
+        cfg.autoTime = (timeInp && timeInp.value) ? timeInp.value : "17:00";
+        persistDailyBackupConfig(cfg);
+        showToast("✅ Đã lưu thiết lập tự động sao lưu hàng ngày!");
+      };
+
+      window.pickDailyBackupDirectory = async function() {
+        if (!isAdminMode) {
+          if (typeof openAdminAuthModal === "function") openAdminAuthModal();
+          showToast("🔒 Chỉ Quản trị mới được đặt thư mục sao lưu!");
+          return;
+        }
+        if (typeof window.showDirectoryPicker !== "function") {
+          showToast("⚠️ Trình duyệt này không hỗ trợ chọn ổ đĩa trực tiếp — hệ thống sẽ tải file sao lưu tự động về thư mục Downloads!");
+          const cfg = loadDailyBackupConfig();
+          cfg.folderName = "Downloads (Mặc định trình duyệt)";
+          persistDailyBackupConfig(cfg);
+          return;
+        }
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          await saveBackupDirHandleToIDB(dirHandle);
+          const cfg = loadDailyBackupConfig();
+          cfg.folderName = dirHandle.name || "Thư mục sao lưu";
+          cfg.enabled = true;
+          persistDailyBackupConfig(cfg);
+          showToast(`✅ Đã đặt ổ đĩa/thư mục sao lưu: ${cfg.folderName}`);
+          await window.runDailyBackupNow(true);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showToast("⚠️ Không thể chọn thư mục: " + err.message);
+          }
+        }
+      };
+
+      function buildFullBackupSnapshotObject() {
+        return {
+          app: "NHCSXH_06TD_PGD_DBD",
+          version: "v33",
+          exportedAt: new Date().toISOString(),
+          backupDate: getTodayYMD(),
+          sheets: typeof appSheets !== "undefined" ? appSheets : [],
+          signatureBank: typeof signatureBank !== "undefined" ? signatureBank : {},
+          dgdMasterSheets: typeof dgdMasterSheets !== "undefined" ? dgdMasterSheets : {},
+          sigUserAccounts: typeof sigUserAccounts !== "undefined" ? sigUserAccounts : [],
+          changeHistoryLog: typeof changeHistoryLog !== "undefined" ? changeHistoryLog : []
+        };
+      }
+
+      function downloadBackupFileFallback(filename, jsonStr) {
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      window.runDailyBackupNow = async function(isManual) {
+        const cfg = loadDailyBackupConfig();
+        const today = getTodayYMD();
+        const filename = `SaoLuu_06TD_${today}.json`;
+        const payloadStr = JSON.stringify(buildFullBackupSnapshotObject());
+        const banner = document.getElementById("dailyBackupPromptBanner");
+
+        try {
+          const dirHandle = await loadBackupDirHandleFromIDB();
+          if (dirHandle && typeof dirHandle.getFileHandle === "function") {
+            let perm = await dirHandle.queryPermission({ mode: "readwrite" });
+            if (perm !== "granted" && isManual) {
+              perm = await dirHandle.requestPermission({ mode: "readwrite" });
+            }
+            if (perm === "granted") {
+              const fh = await dirHandle.getFileHandle(filename, { create: true });
+              const writable = await fh.createWritable();
+              await writable.write(payloadStr);
+              await writable.close();
+              cfg.lastBackupDate = today;
+              persistDailyBackupConfig(cfg);
+              if (banner) banner.classList.add("hidden");
+              showToast(`💾 Đã sao lưu tự động ${filename} vào thư mục [${cfg.folderName || dirHandle.name}]!`);
+              return true;
+            } else if (!isManual) {
+              if (banner) {
+                const desc = document.getElementById("dailyBackupPromptDesc");
+                if (desc) desc.textContent = `Bấm 1 chạm để xuất ${filename} vào [${cfg.folderName || dirHandle.name}]`;
+                banner.classList.remove("hidden");
+              }
+              return false;
+            }
+          }
+          if (isManual) {
+            downloadBackupFileFallback(filename, payloadStr);
+            cfg.lastBackupDate = today;
+            persistDailyBackupConfig(cfg);
+            if (banner) banner.classList.add("hidden");
+            showToast(`💾 Đã tải tệp sao lưu ${filename} về máy!`);
+            return true;
+          }
+        } catch (err) {
+          if (isManual) {
+            downloadBackupFileFallback(filename, payloadStr);
+            cfg.lastBackupDate = today;
+            persistDailyBackupConfig(cfg);
+            showToast(`💾 Đã tải tệp sao lưu ${filename} về thư mục Downloads!`);
+          }
+        }
+        return false;
+      };
+
+      async function checkAndRunAutoDailyBackup() {
+        const cfg = loadDailyBackupConfig();
+        if (!cfg.enabled || !cfg.folderName) return;
+        const today = getTodayYMD();
+        if (cfg.lastBackupDate === today) return;
+        const now = new Date();
+        const hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        if (cfg.autoTime && hm < cfg.autoTime && cfg.lastBackupDate) return;
+        await window.runDailyBackupNow(false);
+      }
+
+      window.triggerRestoreFromBackupJson = function() {
+        if (!isAdminMode) {
+          if (typeof openAdminAuthModal === "function") openAdminAuthModal();
+          showToast("🔒 Chỉ Quản trị mới được khôi phục dữ liệu từ file sao lưu!");
+          return;
+        }
+        const inp = document.getElementById("inputRestoreBackupJson");
+        if (inp) { inp.value = ""; inp.click(); }
+      };
+
+      window.handleRestoreBackupJsonFile = function(input) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          try {
+            const data = JSON.parse(String(ev.target.result || "{}"));
+            if (!Array.isArray(data.sheets) || data.sheets.length === 0) {
+              showToast("⚠️ File sao lưu không hợp lệ hoặc không có dữ liệu các tháng!");
+              return;
+            }
+            if (!confirm(`Khôi phục toàn bộ ${data.sheets.length} sheet từ bản sao lưu ngày ${data.backupDate || "?"}? Dữ liệu hiện tại sẽ được thay thế bằng bản sao lưu này.`)) {
+              return;
+            }
+            appSheets = data.sheets;
+            if (data.signatureBank && typeof data.signatureBank === "object") signatureBank = data.signatureBank;
+            if (data.dgdMasterSheets && typeof data.dgdMasterSheets === "object") dgdMasterSheets = data.dgdMasterSheets;
+            if (Array.isArray(data.sigUserAccounts)) sigUserAccounts = data.sigUserAccounts;
+            if (Array.isArray(data.changeHistoryLog)) changeHistoryLog = data.changeHistoryLog;
+            if (typeof persistAllAppState === "function") persistAllAppState();
+            if (typeof renderSheetTabs === "function") renderSheetTabs();
+            if (typeof renderCurrentSheet === "function") renderCurrentSheet();
+            showToast(`✅ Đã khôi phục thành công ${data.sheets.length} sheet từ bản sao lưu ${data.backupDate || ""}!`);
+          } catch (err) {
+            showToast("⚠️ Lỗi đọc file sao lưu: " + err.message);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      };
+
+      window.addEventListener("load", function() {
+        renderDailyBackupUI();
+        setTimeout(checkAndRunAutoDailyBackup, 4500);
+        setInterval(checkAndRunAutoDailyBackup, 5 * 60 * 1000);
+      });
+    })();
+  </script>
+
+  <!-- PWA Install App Banner -->
   <div id="pwaInstallBanner" class="hidden fixed top-2 left-2 right-2 z-50 bg-teal-950 text-white border border-amber-400/70 rounded-2xl shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 no-print" style="max-width:520px;margin:0 auto;">
     <div class="flex items-center gap-2.5 min-w-0">
       <img src="./icons/icon-192.png" alt="06/TD" class="w-9 h-9 rounded-xl border border-amber-300/60 flex-shrink-0" />
@@ -12384,7 +12885,6 @@ function loadStateForClient() {
       <button type="button" onclick="dismissPwaInstallBanner()" class="w-7 h-7 rounded-full bg-white/15 text-white font-bold text-xs flex items-center justify-center">✕</button>
     </div>
   </div>
-
   <script>
     (function() {
       if ("serviceWorker" in navigator) {
@@ -12396,7 +12896,6 @@ function loadStateForClient() {
       var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       var dismissed = false;
       try { dismissed = sessionStorage.getItem("pwa_banner_dismissed") === "1"; } catch (e) {}
-
       window.addEventListener("beforeinstallprompt", function(e) {
         e.preventDefault();
         deferredPwaPrompt = e;
@@ -12407,7 +12906,6 @@ function loadStateForClient() {
           if (btn) btn.classList.remove("hidden");
         }
       });
-
       window.triggerPwaAndroidInstall = function() {
         if (!deferredPwaPrompt) return;
         deferredPwaPrompt.prompt();
@@ -12417,13 +12915,11 @@ function loadStateForClient() {
           if (ban) ban.classList.add("hidden");
         });
       };
-
       window.dismissPwaInstallBanner = function() {
         try { sessionStorage.setItem("pwa_banner_dismissed", "1"); } catch (e) {}
         var ban = document.getElementById("pwaInstallBanner");
         if (ban) ban.classList.add("hidden");
       };
-
       var ua = navigator.userAgent || "";
       var isIOS = /iPhone|iPad|iPod/i.test(ua);
       if (isIOS && !isStandalone && !dismissed) {
@@ -12436,5 +12932,4 @@ function loadStateForClient() {
       }
     })();
   </script>
-
 </body></html>
