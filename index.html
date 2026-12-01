@@ -2449,7 +2449,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="pullSigAccountsFromCloud(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔄 Tải DS từ Cloud</button>
           <button type="button" onclick="toggleAdminCreateAccForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ Tạo TK &amp; Cấp quyền</button>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v27</button>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v28</button>
         </div>
       </div>
 
@@ -5816,8 +5816,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     function getDgdKeyForRow(r) {
       if (!r) return getActiveDgdKey();
       const sheet = appSheets[currentSheetIdx];
-      const sName = sheet ? sheet.name : "";
-      return `${sName}__${r.xa_code || "ALL"}__${r.dgd_name || "ALL"}`;
+      const sName = sheet ? String(sheet.name || "Sheet").trim() : "Sheet";
+      return `${sName}__${r.dgd_name || "ALL"}`;
     }
 
     async function openQuickRowSigReviewModal(soku) {
@@ -6063,20 +6063,34 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     async function uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl) {
-      // Kênh dự phòng JSONP GET chia mảnh 3200 ký tự — vượt qua 100% lỗi chặn POST trong iframe/Safari
-      const CHUNK_LEN = 3200;
+      // Kênh JSONP GET chia mảnh nhỏ 1150 ký tự (an toàn tuyệt đối <1600 ký tự URL trên Safari/iOS/Google Sites) + chạy song song 4 mảnh/lượt
+      const CHUNK_LEN = 1150;
       const totalChunks = Math.max(1, Math.ceil(compactUrl.length / CHUNK_LEN));
-      for (let i = 0; i < totalChunks; i++) {
-        const part = compactUrl.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN);
-        const r = await jsonpCallAppsScript(url, {
-          api: "sig_asset_put_chunk",
-          id: assetId,
-          c: String(i),
-          t: String(totalChunks),
-          d: part
-        }, 15000);
-        if (!r || r.status !== "ok") {
-          throw new Error((r && r.message) || `Lỗi mảnh ${i + 1}/${totalChunks}`);
+      const badge = document.getElementById("dgdCloudUploadStatusBadge");
+      const BATCH = 4;
+      for (let start = 0; start < totalChunks; start += BATCH) {
+        const promises = [];
+        for (let i = start; i < Math.min(totalChunks, start + BATCH); i++) {
+          const part = compactUrl.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN);
+          promises.push(
+            jsonpCallAppsScript(url, {
+              api: "sig_asset_put_chunk",
+              id: assetId,
+              c: String(i),
+              t: String(totalChunks),
+              d: part
+            }, 15000).then(r => {
+              if (!r || r.status !== "ok") {
+                throw new Error((r && r.message) || `Lỗi mảnh ${i + 1}/${totalChunks}`);
+              }
+            })
+          );
+        }
+        await Promise.all(promises);
+        const pct = Math.min(99, Math.round((Math.min(totalChunks, start + BATCH) / totalChunks) * 100));
+        if (assetType === "dgd_master" && badge) {
+          badge.textContent = `⏳ Đang lưu Cloud: ${pct}%`;
+          badge.classList.remove("hidden");
         }
       }
       const fin = await jsonpCallAppsScript(url, {
@@ -6087,19 +6101,27 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         sl: slot || "actual",
         fn: (fileName || "signature.jpg").slice(0, 80),
         t: String(totalChunks)
-      }, 20000);
-      return Boolean(fin && fin.status === "ok");
+      }, 25000);
+      if (!fin || fin.status !== "ok") {
+        throw new Error((fin && fin.message) || "Apps Script chưa lưu được file lên Google Drive (hãy chạy capQuyenGuiEmail() trong Apps Script!).");
+      }
+      return true;
     }
 
     async function uploadSigAssetToCloud(assetType, rawKey, slot, fileName, rawDataUrl) {
       if (!rawDataUrl) return false;
-      const maxDim = assetType === "dgd_master" ? 1300 : 800;
-      const compactUrl = await compressDataUrlForCloud(rawDataUrl, maxDim, 0.80);
+      // Nén thông minh vừa đủ sắc nét khi phóng to vừa gọn nhẹ (<60KB) để upload 2-3 giây
+      const maxDim = assetType === "dgd_master" ? 1150 : 680;
+      const qual = assetType === "dgd_master" ? 0.72 : 0.76;
+      const compactUrl = await compressDataUrlForCloud(rawDataUrl, maxDim, qual);
       const safeKey = sanitizeCloudKey(rawKey);
       const assetId = `${assetType}_${safeKey}`;
 
-      // 1. Lưu ngay vào IndexedDB cục bộ (thoát ra vào lại vẫn hiển thị ngay lập tức!)
+      // 1. Lưu NGAY vào IndexedDB cục bộ (thoát ra vào lại luôn hiển thị tức thì!)
       await saveSigAssetToLocalCache(assetId, compactUrl, { assetType, rawKey, slot: slot || "actual", fileName: fileName || "signature.jpg" });
+      if (assetType === "dgd_master" && dgdMasterSheetBank[rawKey]) {
+        dgdMasterSheetBank[rawKey].customDataUrl = compactUrl;
+      }
 
       const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       if (!url || !url.startsWith("https://")) {
@@ -6107,46 +6129,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         return false;
       }
 
-      const uploadStamp = String(Date.now());
-      let verifiedOnCloud = false;
-
-      // 2. Thử gửi nhanh qua POST rồi xác minh trực tiếp bằng JSONP sig_asset_exists
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "uploadSigAsset",
-            assetId: assetId,
-            assetType: assetType,
-            rawKey: rawKey,
-            slot: slot || "actual",
-            fileName: fileName || "signature.jpg",
-            stamp: uploadStamp,
-            dataUrl: compactUrl
-          })
-        });
-        await new Promise(r => setTimeout(r, 1200));
-        const chk = await jsonpCallAppsScript(url, { api: "sig_asset_exists", id: assetId, stamp: uploadStamp }, 10000);
-        if (chk && chk.status === "ok" && chk.exists) {
-          verifiedOnCloud = true;
-        }
-      } catch (ePost) {}
-
-      // 3. Nếu POST bị trình duyệt/iframe chặn -> tự chuyển sang kênh JSONP chia mảnh (đảm bảo 100% lưu lên Google Drive!)
-      if (!verifiedOnCloud) {
-        try {
-          verifiedOnCloud = await uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl);
-        } catch (eChunk) {
-          showToast("⚠️ Đã lưu ảnh trên máy, chưa đẩy được lên Google Drive (hãy dán 06TD_AppsScript_v27.gs, chạy capQuyenGuiEmail() rồi Triển khai bản mới): " + eChunk.message);
-          return false;
-        }
+      const badge = document.getElementById("dgdCloudUploadStatusBadge");
+      if (assetType === "dgd_master" && badge) {
+        badge.textContent = "⏳ Đang upload lên Google Drive...";
+        badge.className = "px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-extrabold";
+        badge.classList.remove("hidden");
       }
 
-      if (verifiedOnCloud) {
+      // 2. Dùng trực tiếp kênh JSONP chia mảnh 1150 ký tự (vượt 100% lỗi CORS/POST & xác nhận lưu thật từng mảnh!)
+      try {
+        await uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl);
         cloudSigAssetIndex[assetId] = { assetType, rawKey, slot, fileName, updatedAt: new Date().toISOString() };
-        const badge = document.getElementById("dgdCloudUploadStatusBadge");
         if (assetType === "dgd_master" && badge) {
           badge.textContent = "✅ Đã lưu thật lên Google Drive Cloud!";
           badge.className = "px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10.5px] font-extrabold";
@@ -6154,9 +6147,15 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
         showToast(`✅ Upload ảnh (${fileName || rawKey}) lên Google Drive Cloud thành công!`);
         return true;
+      } catch (eChunk) {
+        if (assetType === "dgd_master" && badge) {
+          badge.textContent = "⚠️ Lỗi Cloud (Đã lưu trên máy)";
+          badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
+          badge.classList.remove("hidden");
+        }
+        showToast("⚠️ Lỗi đẩy Cloud (ảnh đã lưu trên máy): " + eChunk.message);
+        return false;
       }
-      showToast("⚠️ Ảnh đã lưu tạm trên máy nhưng chưa xác nhận được trên Cloud — hãy kiểm tra 06TD_AppsScript_v27.gs!");
-      return false;
     }
 
     async function pullSigAssetIndexFromCloud() {
@@ -7025,6 +7024,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         currentSheetIdx = s4Idx;
         renderSheetTabs();
         renderCurrentSheet();
+        restoreAllSigAssetsFromLocalCache();
         const lvp = appSheets[s4Idx].rows.find(r => r.ma_mon_vay === "6600000733588558");
         if (lvp) {
           selectedPrintRows = [lvp];
@@ -7962,8 +7962,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function getActiveDgdKey() {
-      const fDgd = document.getElementById("sigDgdSelect").value || "ALL";
-      return `${currentSheetIdx}_${fDgd}`;
+      const sheet = appSheets[currentSheetIdx];
+      const sName = sheet ? String(sheet.name || "Sheet").trim() : "Sheet";
+      const fDgd = (document.getElementById("sigDgdSelect") && document.getElementById("sigDgdSelect").value) || "ALL";
+      return `${sName}__${fDgd}`;
     }
 
     // Upload 1 Master PDF/Image Signature Sheet for the entire Điểm Giao Dịch
@@ -8218,8 +8220,18 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
 
       const customEntry = dgdMasterSheetBank[dgdKey];
-      if (!customEntry && cloudSigAssetIndex["dgd_master_" + sanitizeCloudKey(dgdKey)]) {
-        loadDgdMasterSheetFromCloudIfPresent(dgdKey, false);
+      if (!customEntry) {
+        const assetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+        if (cloudSigAssetIndex[assetId]) {
+          loadDgdMasterSheetFromCloudIfPresent(dgdKey, false);
+        } else {
+          getSigAssetFromLocalCache(assetId).then(cachedUrl => {
+            if (cachedUrl && !dgdMasterSheetBank[dgdKey]) {
+              dgdMasterSheetBank[dgdKey] = { customDataUrl: cachedUrl, pdfDoc: null, pageNum: 1, totalPages: 1, fileName: "Bang_DGD_Local.jpg", rowHitboxes: [] };
+              drawDgdMasterSheetCanvas();
+            }
+          }).catch(() => {});
+        }
       }
       if (customEntry && customEntry.customDataUrl) {
         const img = new Image();
@@ -10926,7 +10938,7 @@ function openHistoryReviewModal() {
 
     function copyAppsScriptBackendCode() {
       const gsCode = `// =========================================================================
-// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v27 - GIỮ NGUYÊN v25 + UPLOAD ẢNH CHỮ KÝ QUA JSONP CHIA MẢNH ĐẢM BẢO 100% LƯU GOOGLE DRIVE
+// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v28 - ĐỒNG NHẤT KHÓA ĐIỂM GD + UPLOAD ẢNH JSONP CHIA MẢNH 1150 KÝ TỰ ỔN ĐỊNH 100%
 // Lưu đồng thời vào: (1) PropertiesService (từng dòng riêng T_..., không mất dữ liệu tháng 10)
 //                    (2) Google Sheet gốc THEO DÕI 06 HÀNG THÁNG (tự động cập nhật cột L, M, N, O)
 // Đồng bộ mới v17:   (3) doPost syncFromOracle từ app HTNV (chỉ PGD Điện Biên Đông) -> tự tạo sheet tháng mới
