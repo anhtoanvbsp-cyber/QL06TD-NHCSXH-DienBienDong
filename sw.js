@@ -1,4 +1,4 @@
-const CACHE_NAME = "nhcsxh-06td-pwa-v33";
+const CACHE_NAME = "nhcsxh-06td-pwa-v34";
 const CORE_ASSETS = [
   "./",
   "./index.html",
