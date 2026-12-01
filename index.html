@@ -2449,7 +2449,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="pullSigAccountsFromCloud(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔄 Tải DS từ Cloud</button>
           <button type="button" onclick="toggleAdminCreateAccForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ Tạo TK &amp; Cấp quyền</button>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v28</button>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v29</button>
         </div>
       </div>
 
@@ -6062,37 +6062,45 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       });
     }
 
+    function toUrlSafeBase64Payload(dataUrl) {
+      // Tách phần base64 và chuyển sang URL-safe (- và _, bỏ =) để không bao giờ bị Google/Safari từ chối URL
+      const commaIdx = dataUrl.indexOf(",");
+      const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
     async function uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl) {
-      // Kênh JSONP GET chia mảnh nhỏ 1150 ký tự (an toàn tuyệt đối <1600 ký tự URL trên Safari/iOS/Google Sites) + chạy song song 4 mảnh/lượt
-      const CHUNK_LEN = 1150;
-      const totalChunks = Math.max(1, Math.ceil(compactUrl.length / CHUNK_LEN));
+      const safeB64 = toUrlSafeBase64Payload(compactUrl);
+      const CHUNK_LEN = 700;
+      const totalChunks = Math.max(1, Math.ceil(safeB64.length / CHUNK_LEN));
       const badge = document.getElementById("dgdCloudUploadStatusBadge");
-      const BATCH = 4;
-      for (let start = 0; start < totalChunks; start += BATCH) {
-        const promises = [];
-        for (let i = start; i < Math.min(totalChunks, start + BATCH); i++) {
-          const part = compactUrl.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN);
-          promises.push(
-            jsonpCallAppsScript(url, {
+
+      for (let i = 0; i < totalChunks; i++) {
+        const part = safeB64.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN);
+        let sent = false;
+        for (let attempt = 0; attempt < 2 && !sent; attempt++) {
+          try {
+            const r = await jsonpCallAppsScript(url, {
               api: "sig_asset_put_chunk",
               id: assetId,
               c: String(i),
               t: String(totalChunks),
               d: part
-            }, 15000).then(r => {
-              if (!r || r.status !== "ok") {
-                throw new Error((r && r.message) || `Lỗi mảnh ${i + 1}/${totalChunks}`);
-              }
-            })
-          );
+            }, 15000);
+            if (r && r.status === "ok") sent = true;
+            else throw new Error((r && r.message) || "Không nhận được ok");
+          } catch (eTry) {
+            if (attempt === 1) throw eTry;
+            await new Promise(rs => setTimeout(rs, 600));
+          }
         }
-        await Promise.all(promises);
-        const pct = Math.min(99, Math.round((Math.min(totalChunks, start + BATCH) / totalChunks) * 100));
+        const pct = Math.min(99, Math.round(((i + 1) / totalChunks) * 100));
         if (assetType === "dgd_master" && badge) {
           badge.textContent = `⏳ Đang lưu Cloud: ${pct}%`;
           badge.classList.remove("hidden");
         }
       }
+
       const fin = await jsonpCallAppsScript(url, {
         api: "sig_asset_commit",
         id: assetId,
@@ -6100,24 +6108,24 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         rk: rawKey,
         sl: slot || "actual",
         fn: (fileName || "signature.jpg").slice(0, 80),
-        t: String(totalChunks)
+        t: String(totalChunks),
+        us: "1"
       }, 25000);
       if (!fin || fin.status !== "ok") {
-        throw new Error((fin && fin.message) || "Apps Script chưa lưu được file lên Google Drive (hãy chạy capQuyenGuiEmail() trong Apps Script!).");
+        throw new Error((fin && fin.message) || "Apps Script chưa lưu được lên Google Drive.");
       }
       return true;
     }
 
     async function uploadSigAssetToCloud(assetType, rawKey, slot, fileName, rawDataUrl) {
       if (!rawDataUrl) return false;
-      // Nén thông minh vừa đủ sắc nét khi phóng to vừa gọn nhẹ (<60KB) để upload 2-3 giây
       const maxDim = assetType === "dgd_master" ? 1150 : 680;
-      const qual = assetType === "dgd_master" ? 0.72 : 0.76;
+      const qual = assetType === "dgd_master" ? 0.74 : 0.76;
       const compactUrl = await compressDataUrlForCloud(rawDataUrl, maxDim, qual);
       const safeKey = sanitizeCloudKey(rawKey);
       const assetId = `${assetType}_${safeKey}`;
 
-      // 1. Lưu NGAY vào IndexedDB cục bộ (thoát ra vào lại luôn hiển thị tức thì!)
+      // 1. Lưu NGAY vào IndexedDB cục bộ (thoát ra vào lại vẫn hiển thị tức thì!)
       await saveSigAssetToLocalCache(assetId, compactUrl, { assetType, rawKey, slot: slot || "actual", fileName: fileName || "signature.jpg" });
       if (assetType === "dgd_master" && dgdMasterSheetBank[rawKey]) {
         dgdMasterSheetBank[rawKey].customDataUrl = compactUrl;
@@ -6131,31 +6139,72 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
       const badge = document.getElementById("dgdCloudUploadStatusBadge");
       if (assetType === "dgd_master" && badge) {
-        badge.textContent = "⏳ Đang upload lên Google Drive...";
+        badge.textContent = "⏳ Đang gửi ảnh lên Google Drive...";
         badge.className = "px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-extrabold";
         badge.classList.remove("hidden");
       }
 
-      // 2. Dùng trực tiếp kênh JSONP chia mảnh 1150 ký tự (vượt 100% lỗi CORS/POST & xác nhận lưu thật từng mảnh!)
+      const uploadStamp = String(Date.now());
+      let verifiedOnCloud = false;
+      let serverErrMsg = "";
+
+      // 2. Kênh chính siêu nhanh: 1 lần POST duy nhất -> chờ Drive ghi xong (2.5s) -> xác minh bằng 1 lệnh JSONP ngắn 120 ký tự
       try {
-        await uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl);
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadSigAsset",
+            assetId: assetId,
+            assetType: assetType,
+            rawKey: rawKey,
+            slot: slot || "actual",
+            fileName: fileName || "signature.jpg",
+            stamp: uploadStamp,
+            dataUrl: compactUrl
+          })
+        });
+        for (let checkTry = 0; checkTry < 2 && !verifiedOnCloud; checkTry++) {
+          await new Promise(rs => setTimeout(rs, checkTry === 0 ? 2500 : 2200));
+          try {
+            const chk = await jsonpCallAppsScript(url, { api: "sig_asset_exists", id: assetId, stamp: uploadStamp }, 10000);
+            if (chk && chk.status === "ok" && chk.exists) {
+              verifiedOnCloud = true;
+            } else if (chk && chk.lastError) {
+              serverErrMsg = chk.lastError;
+            }
+          } catch (eChk) {}
+        }
+      } catch (ePost) {}
+
+      // 3. Kênh dự phòng: nếu POST bị chặn -> tự gửi tuần tự từng mảnh 700 ký tự URL-safe Base64 (an toàn 100%)
+      if (!verifiedOnCloud && !serverErrMsg) {
+        try {
+          verifiedOnCloud = await uploadSigAssetViaJsonpChunks(url, assetId, assetType, rawKey, slot, fileName, compactUrl);
+        } catch (eChunk) {
+          serverErrMsg = eChunk.message || String(eChunk);
+        }
+      }
+
+      if (verifiedOnCloud) {
         cloudSigAssetIndex[assetId] = { assetType, rawKey, slot, fileName, updatedAt: new Date().toISOString() };
         if (assetType === "dgd_master" && badge) {
-          badge.textContent = "✅ Đã lưu thật lên Google Drive Cloud!";
+          badge.textContent = "✅ Upload lên Cloud thành công!";
           badge.className = "px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10.5px] font-extrabold";
           badge.classList.remove("hidden");
         }
         showToast(`✅ Upload ảnh (${fileName || rawKey}) lên Google Drive Cloud thành công!`);
         return true;
-      } catch (eChunk) {
-        if (assetType === "dgd_master" && badge) {
-          badge.textContent = "⚠️ Lỗi Cloud (Đã lưu trên máy)";
-          badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
-          badge.classList.remove("hidden");
-        }
-        showToast("⚠️ Lỗi đẩy Cloud (ảnh đã lưu trên máy): " + eChunk.message);
-        return false;
       }
+
+      if (assetType === "dgd_master" && badge) {
+        badge.textContent = "⚠️ Lỗi Cloud (Đã lưu trên máy)";
+        badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
+        badge.classList.remove("hidden");
+      }
+      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v29.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
+      return false;
     }
 
     async function pullSigAssetIndexFromCloud() {
@@ -10938,7 +10987,7 @@ function openHistoryReviewModal() {
 
     function copyAppsScriptBackendCode() {
       const gsCode = `// =========================================================================
-// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v28 - ĐỒNG NHẤT KHÓA ĐIỂM GD + UPLOAD ẢNH JSONP CHIA MẢNH 1150 KÝ TỰ ỔN ĐỊNH 100%
+// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v29 - UPLOAD 1 LẦN POST + XÁC MINH + DỰ PHÒNG JSONP 700 KÝ TỰ URL-SAFE BASE64
 // Lưu đồng thời vào: (1) PropertiesService (từng dòng riêng T_..., không mất dữ liệu tháng 10)
 //                    (2) Google Sheet gốc THEO DÕI 06 HÀNG THÁNG (tự động cập nhật cột L, M, N, O)
 // Đồng bộ mới v17:   (3) doPost syncFromOracle từ app HTNV (chỉ PGD Điện Biên Đông) -> tự tạo sheet tháng mới
@@ -11733,6 +11782,7 @@ function saveSigAssetToDriveServer(parsed) {
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
     return { status: "ok", version: "v24", assetId: assetId, fileId: file.getId() };
   } catch (err) {
+    try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
     return { status: "error", message: String(err) };
   } finally {
     lock.releaseLock();
@@ -11785,7 +11835,8 @@ function checkSigAssetExistsServer(assetId, stamp) {
   var idx = loadSigAssetIndexServer();
   var meta = idx[id];
   var exists = Boolean(meta && meta.fileId && (!stamp || String(meta.stamp || "") === String(stamp)));
-  return { status: "ok", version: "v27", exists: exists };
+  var lastErr = exists ? "" : (PropertiesService.getScriptProperties().getProperty("LAST_SIG_UPLOAD_ERR") || "");
+  return { status: "ok", version: "v29", exists: exists, lastError: lastErr };
 }
 
 function putSigAssetChunkServer(assetId, chunkIdx, totalChunks, chunkData) {
@@ -11799,7 +11850,7 @@ function putSigAssetChunkServer(assetId, chunkIdx, totalChunks, chunkData) {
   }
 }
 
-function commitSigAssetChunksServer(assetId, assetType, rawKey, slot, fileName, totalChunks) {
+function commitSigAssetChunksServer(assetId, assetType, rawKey, slot, fileName, totalChunks, isUrlSafe) {
   try {
     var id = String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
     var total = Math.max(1, Number(totalChunks || 1));
@@ -11812,7 +11863,13 @@ function commitSigAssetChunksServer(assetId, assetType, rawKey, slot, fileName, 
       }
       parts.push(piece);
     }
-    var fullDataUrl = parts.join("");
+    var joined = parts.join("");
+    var fullDataUrl = joined;
+    if (isUrlSafe === "1") {
+      var std = joined.replace(/-/g, "+").replace(/_/g, "/");
+      while (std.length % 4 !== 0) std += "=";
+      fullDataUrl = "data:image/jpeg;base64," + std;
+    }
     return saveSigAssetToDriveServer({
       assetId: id,
       assetType: assetType || "borrower_sig",
@@ -11921,7 +11978,7 @@ function doGet(e) {
   }
 
   if (p.api === "sig_asset_commit" && p.id) {
-    return outputJsonOrJsonp(commitSigAssetChunksServer(p.id, p.at || "borrower_sig", p.rk || "", p.sl || "actual", p.fn || "signature.jpg", p.t || "1"), cb);
+    return outputJsonOrJsonp(commitSigAssetChunksServer(p.id, p.at || "borrower_sig", p.rk || "", p.sl || "actual", p.fn || "signature.jpg", p.t || "1", p.us || "0"), cb);
   }
 
   return HtmlService.createHtmlOutputFromFile("Index")
