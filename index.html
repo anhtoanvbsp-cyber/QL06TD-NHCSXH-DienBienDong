@@ -847,8 +847,8 @@
         <select id="filterHdt" onchange="renderCurrentSheet()" class="py-1 px-2 text-xs border border-slate-300 rounded bg-slate-50 font-medium">
           <option value="ALL">-- Hội đoàn thể --</option>
           <option value="HND">HND (Hội Nông dân)</option>
-          <option value="HPN">HPN (Hội Phụ nữ)</option>
-          <option value="HCCB">HCCB (Hội Cựu chiến binh)</option>
+          <option value="HLHPN">HLHPN (Hội Liên hiệp Phụ nữ)</option>
+          <option value="CCB">CCB (Hội Cựu chiến binh)</option>
           <option value="ĐTN">ĐTN (Đoàn Thanh niên)</option>
         </select>
 
@@ -1621,8 +1621,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           <div class="font-bold text-slate-200 mb-1">Ánh xạ mã Hội đoàn thể (<code class="text-amber-300">dmkhac khoa_1='17'</code>):</div>
           <div class="grid grid-cols-2 gap-1">
             <span>• <code>11</code> → <strong>HND</strong> (Hội Nông dân)</span>
-            <span>• <code>12</code> → <strong>HPN</strong> (Hội Phụ nữ)</span>
-            <span>• <code>13</code> → <strong>HCCB</strong> (Hội CCB)</span>
+            <span>• <code>12</code> → <strong>HLHPN</strong> (Hội Liên hiệp Phụ nữ)</span>
+            <span>• <code>13</code> → <strong>CCB</strong> (Hội Cựu chiến binh)</span>
             <span>• <code>14</code> → <strong>ĐTN</strong> (Đoàn Thanh niên)</span>
           </div>
         </div>
@@ -1698,9 +1698,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Hội đoàn thể nhận ủy thác:</label>
           <select id="addLoanHdt" class="w-full px-2.5 py-1.5 border border-slate-300 rounded">
-            <option value="HPN">HPN (Hội liên hiệp phụ nữ)</option>
+            <option value="HLHPN">HLHPN (Hội Liên hiệp Phụ nữ)</option>
             <option value="HND">HND (Hội Nông dân)</option>
-            <option value="HCCB">HCCB (Hội Cựu chiến binh)</option>
+            <option value="CCB">CCB (Hội Cựu chiến binh)</option>
             <option value="ĐTN">ĐTN (Đoàn Thanh niên)</option>
           </select>
         </div>
@@ -2407,8 +2407,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
               <label class="block text-xs font-bold text-slate-700 mb-0.5">🤝 Tổ chức Hội quản lý</label>
               <select id="sigRegHdtSelect" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
                 <option value="HND">HND - Hội Nông dân</option>
-                <option value="HPN">HPN - Hội Phụ nữ</option>
-                <option value="HCCB">HCCB - Hội Cựu chiến binh</option>
+                <option value="HLHPN">HLHPN - Hội Liên hiệp Phụ nữ</option>
+                <option value="CCB">CCB - Hội Cựu chiến binh</option>
                 <option value="ĐTN">ĐTN - Đoàn Thanh niên</option>
                 <option value="ALL">Tất cả Tổ chức Hội (CBTD / Kế toán NHCSXH)</option>
               </select>
@@ -2449,7 +2449,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="pullSigAccountsFromCloud(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔄 Tải DS từ Cloud</button>
           <button type="button" onclick="toggleAdminCreateAccForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ Tạo TK &amp; Cấp quyền</button>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v29</button>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-xs font-bold" title="Copy mã 06TD.gs v18 hỗ trợ lưu tài khoản & gửi email tự động">📋 Copy 06TD.gs v31</button>
         </div>
       </div>
 
@@ -3019,11 +3019,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             chuong_trinh: prog,
             so_tien: Number(r[9] || 0),
             ngay_gn: r[10] || "",
-            hdt: r[11] || "HND",
+            hdt: formatHdtDisplay(r[11] || "HND"),
             ngay_bg_kt: r[12] || "",
             ke_toan_nhan: r[13] === 1 || String(r[13]).toLowerCase() === "đã nhận",
             ghi_chu: r[14] || "",
-            cbtd_nhan_ngay: r[15] || ""
+            cbtd_nhan_ngay: r[15] || "",
+            muc_dich: String(r[16] || "").trim()
           };
         })
       }));
@@ -3440,9 +3441,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         if (fXa !== "ALL" && r.xa_code !== fXa) return false;
         if (fDgd !== "ALL" && r.dgd_name !== fDgd) return false;
         if (fHdt !== "ALL") {
-          const normHdt = (r.hdt || "").toUpperCase();
-          if (fHdt === "HPN" && !normHdt.includes("HPN")) return false;
-          if (fHdt !== "HPN" && normHdt !== fHdt) return false;
+          if (normalizeHdtCode(r.hdt) !== normalizeHdtCode(fHdt)) return false;
         }
         if (fProg !== "ALL") {
           const p = (r.chuong_trinh || "").toUpperCase();
@@ -3715,7 +3714,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                     <input type="text" maxlength="10" value="${escapeHtml(r.ngay_gn)}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_gn', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono" />
                   </td>
                   <td>
-                    <input type="text" value="${escapeHtml(r.hdt)}" ${roAttr} onchange="updateCell('${r.id}', 'hdt', this.value)" class="cell-input text-center font-semibold" />
+                    <input type="text" value="${escapeHtml(formatHdtDisplay(r.hdt))}" ${roAttr} onchange="updateCell('${r.id}', 'hdt', formatHdtDisplay(this.value))" class="cell-input text-center font-semibold" />
                   </td>
                   <td>
                     <input type="text" maxlength="10" value="${escapeHtml(r.ngay_bg_kt)}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_bg_kt', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono text-blue-800" />
@@ -3765,8 +3764,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     const SIG_SESSION_STORAGE_KEY = "nhcsxh_06td_sig_session_v1";
     const STANDARD_HDT_OPTIONS = [
       { code: "HND", label: "HND (Hội Nông dân)" },
-      { code: "HPN", label: "HPN (Hội Phụ nữ)" },
-      { code: "HCCB", label: "HCCB (Hội Cựu chiến binh)" },
+      { code: "HLHPN", label: "HLHPN (Hội Liên hiệp Phụ nữ)" },
+      { code: "CCB", label: "CCB (Hội Cựu chiến binh)" },
       { code: "ĐTN", label: "ĐTN (Đoàn Thanh niên)" }
     ];
 
@@ -3785,8 +3784,21 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       return "h_" + (h >>> 0).toString(16);
     }
 
+    function formatHdtDisplay(h) {
+      const raw = String(h == null ? "" : h).trim();
+      if (!raw) return "";
+      const u = raw.toUpperCase().replace(/\s+/g, " ");
+      const noAccent = u.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/Đ/g, "D");
+      if (u === "11" || u === "01" || u === "HND" || noAccent.includes("NONG DAN")) return "HND";
+      if (u === "12" || u === "02" || u === "HPN" || u === "HLHPN" || u === "PN" || noAccent.includes("PHU NU")) return "HLHPN";
+      if (u === "13" || u === "03" || u === "HCCB" || u === "CCB" || noAccent.includes("CUU CHIEN BINH")) return "CCB";
+      if (u === "14" || u === "04" || u === "ĐTN" || u === "DTN" || u === "TN" || noAccent.includes("THANH NIEN") || noAccent.includes("DOAN")) return "ĐTN";
+      return raw;
+    }
+
     function normalizeHdtCode(h) {
-      const s = String(h || "").trim().toUpperCase().replace("Đ", "D");
+      const disp = formatHdtDisplay(h);
+      const s = String(disp || "").trim().toUpperCase().replace(/Đ/g, "D");
       if (s === "DTN") return "DTN";
       return s;
     }
@@ -6203,7 +6215,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
         badge.classList.remove("hidden");
       }
-      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v29.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
+      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v32.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
       return false;
     }
 
@@ -6943,7 +6955,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           sel.value = key;
         }
         if (found.hdt) {
-          document.getElementById("addLoanHdt").value = found.hdt.replace("HLHPN", "HPN");
+          document.getElementById("addLoanHdt").value = formatHdtDisplay(found.hdt) || "HLHPN";
         }
       }
     }
@@ -7250,6 +7262,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         "HPN": "Hội liên hiệp phụ nữ",
         "HLHPN": "Hội liên hiệp phụ nữ",
         "HCCB": "Hội Cựu chiến binh",
+        "CCB": "Hội Cựu chiến binh",
         "ĐTN": "Đoàn TNCS Hồ Chí Minh"
       };
 
@@ -7258,7 +7271,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       let html = "";
       pages.forEach((pageRows, pageIdx) => {
         const first = pageRows[0];
-        const hdtFull = hdtFullMap[(first.hdt || "").toUpperCase()] || first.hdt || "Hội liên hiệp phụ nữ";
+        const normFirstHdt = formatHdtDisplay(first.hdt);
+        const hdtFull = hdtFullMap[normFirstHdt] || normFirstHdt || "Hội liên hiệp phụ nữ";
         const meta = getVillageAndMato(first);
         const totalVnd = pageRows.reduce((s, r) => s + (Number(r.so_tien) || 0), 0);
         const totalFormatted = format06Amount(totalVnd, unitMode);
@@ -7270,6 +7284,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           const progInfo = PROGRAM_PURPOSE_MAP[(r.chuong_trinh || "").toUpperCase()] || {
             purpose: "Chăn nuôi gia súc sinh sản phát triển kinh tế hộ gia đình"
           };
+          const mappedPurpose = String(r.muc_dich || r.muc_dich_vay || "").trim();
+          const finalPurpose = mappedPurpose || progInfo.purpose;
           const sigObj = signatureBank[r.ma_mon_vay];
           const isMismatch = sigObj && sigObj.status === "mismatch";
           const sigSrc = sigObj
@@ -7292,6 +7308,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             : `<div class="h-11"></div>`;
 
           if (fillMode === "dotted") {
+            const dossierPurposeHtml = mappedPurpose
+              ? escapeHtml(mappedPurpose)
+              : `..................................<br/>
+                ..................................<br/>
+                ..................................<br/>
+                ....................`;
             tableRowsHtml += `
             <tr>
               <td class="text-center" contenteditable="true">${idx + 1}</td>
@@ -7301,10 +7323,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td contenteditable="true" class="text-[10pt] leading-snug">
-                ..................................<br/>
-                ..................................<br/>
-                ..................................<br/>
-                ....................
+                ${dossierPurposeHtml}
               </td>
               <td class="text-center" contenteditable="true">..............</td>
               <td class="text-center" contenteditable="true">..............</td>
@@ -7331,10 +7350,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <td class="text-center" contenteditable="true">${splitProgTwoLines(r.chuong_trinh)}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
-              <td contenteditable="true">${escapeHtml(progInfo.purpose)}</td>
+              <td contenteditable="true">${escapeHtml(finalPurpose)}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
-              <td contenteditable="true">${escapeHtml(progInfo.purpose)}</td>
+              <td contenteditable="true">${escapeHtml(finalPurpose)}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td class="text-right" contenteditable="true">0</td>
               <td class="text-center" contenteditable="true">Phát triển tốt</td>
@@ -9139,9 +9158,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       lines.forEach((line, idx) => {
         const cols = line.split(/\t|;/).map(c => c.trim());
         if (cols.length < 4) return;
-        let dgdHint = "", toTruong = "", maKh = "", tenKh = "", maMonVay = "", chuongTrinh = "HONGHEO", soTien = 0, ngayGn = "", hdt = "";
+        let dgdHint = "", toTruong = "", maKh = "", tenKh = "", maMonVay = "", chuongTrinh = "HONGHEO", soTien = 0, ngayGn = "", hdt = "", mucDich = "";
         if (cols.length >= 8) {
-          [dgdHint, toTruong, maKh, tenKh, maMonVay, chuongTrinh, soTien, ngayGn, hdt] = cols;
+          [dgdHint, toTruong, maKh, tenKh, maMonVay, chuongTrinh, soTien, ngayGn, hdt, mucDich] = cols;
         } else {
           [toTruong, maKh, tenKh, maMonVay, chuongTrinh, soTien, ngayGn] = cols;
         }
@@ -9159,11 +9178,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           chuong_trinh: chuongTrinh || "HONGHEO",
           so_tien: Number(String(soTien).replace(/[^\d]/g, "")) || 0,
           ngay_gn: (ngayGn || "").replace(/-/g, "/"),
-          hdt: hdt || loc.hdt || "HND",
+          hdt: formatHdtDisplay(hdt || loc.hdt || "HND"),
           ngay_bg_kt: "",
           ke_toan_nhan: false,
           ghi_chu: "",
-          cbtd_nhan_ngay: ""
+          cbtd_nhan_ngay: "",
+          muc_dich: String(mucDich || "").trim()
         });
       });
 
@@ -9222,11 +9242,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                   chuong_trinh: String(row[7] || "HONGHEO").trim(),
                   so_tien: Number(String(row[8] || "0").replace(/[^\d]/g, "")) || 0,
                   ngay_gn: String(row[9] || "").trim().replace(/-/g, "/"),
-                  hdt: String(row[10] || "HND").trim(),
+                  hdt: formatHdtDisplay(String(row[10] || "HND").trim()),
                   ngay_bg_kt: String(row[11] || "").trim().replace(/-/g, "/"),
                   ke_toan_nhan: String(row[12] || "").toLowerCase().includes("nhận"),
                   ghi_chu: String(row[13] || "").trim(),
-                  cbtd_nhan_ngay: String(row[14] || "").trim()
+                  cbtd_nhan_ngay: String(row[14] || "").trim(),
+                  muc_dich: String(row[15] || "").trim()
                 });
               }
             });
@@ -10120,7 +10141,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         rows: s.rows.map(r => [
           r.xa_code, r.xa_name, r.dgd_code, r.dgd_name, r.to_truong,
           r.ma_kh, r.ten_kh, r.ma_mon_vay, r.chuong_trinh, r.so_tien,
-          r.ngay_gn, r.hdt, r.ngay_bg_kt, r.ke_toan_nhan ? 1 : 0, r.ghi_chu, r.cbtd_nhan_ngay
+          r.ngay_gn, r.hdt, r.ngay_bg_kt, r.ke_toan_nhan ? 1 : 0, r.ghi_chu, r.cbtd_nhan_ngay,
+          r.muc_dich || ""
         ])
       }));
     }
@@ -10365,11 +10387,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                 chuong_trinh: String(r[8] || "HONGHEO"),
                 so_tien: Number(r[9] || 0),
                 ngay_gn: r[10] || "",
-                hdt: r[11] || "HND",
+                hdt: formatHdtDisplay(r[11] || "HND"),
                 ngay_bg_kt: r[12] || "",
                 ke_toan_nhan: r[13] === 1 || String(r[13]).toLowerCase() === "đã nhận" || r[13] === true,
                 ghi_chu: r[14] || "",
-                cbtd_nhan_ngay: r[15] || ""
+                cbtd_nhan_ngay: r[15] || "",
+                muc_dich: String(r[16] || "").trim()
               }))
             }));
             currentSheetIdx = getLatestMonthlySheetIndex();
@@ -10461,10 +10484,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                       dgd_code: r[2] || "A", dgd_name: r[3] || "ĐGD Chiềng Sơ",
                       to_truong: r[4] || "", ma_kh: String(r[5] || ""), ten_kh: r[6] || "",
                       ma_mon_vay: String(r[7] || ""), chuong_trinh: String(r[8] || "HONGHEO"),
-                      so_tien: Number(r[9] || 0), ngay_gn: r[10] || "", hdt: r[11] || "HND",
+                      so_tien: Number(r[9] || 0), ngay_gn: r[10] || "", hdt: formatHdtDisplay(r[11] || "HND"),
                       ngay_bg_kt: r[12] || "",
                       ke_toan_nhan: r[13] === 1 || r[13] === true,
-                      ghi_chu: r[14] || "", cbtd_nhan_ngay: r[15] || ""
+                      ghi_chu: r[14] || "", cbtd_nhan_ngay: r[15] || "",
+                      muc_dich: String(r[16] || "").trim()
                     }))
                   }));
                 }
@@ -10702,10 +10726,11 @@ function openHistoryReviewModal() {
             dgd_code: r[2] || "A", dgd_name: r[3] || "ĐGD Chiềng Sơ",
             to_truong: r[4] || "", ma_kh: String(r[5] || ""), ten_kh: r[6] || "",
             ma_mon_vay: String(r[7] || ""), chuong_trinh: String(r[8] || "HONGHEO"),
-            so_tien: Number(r[9] || 0), ngay_gn: r[10] || "", hdt: r[11] || "HND",
+            so_tien: Number(r[9] || 0), ngay_gn: r[10] || "", hdt: formatHdtDisplay(r[11] || "HND"),
             ngay_bg_kt: r[12] || "",
             ke_toan_nhan: r[13] === 1 || r[13] === true || String(r[13]).toLowerCase() === "đã nhận",
-            ghi_chu: r[14] || "", cbtd_nhan_ngay: r[15] || ""
+            ghi_chu: r[14] || "", cbtd_nhan_ngay: r[15] || "",
+            muc_dich: String(r[16] || "").trim()
           }))
         }));
         changed = true;
@@ -10812,54 +10837,72 @@ function openHistoryReviewModal() {
       };
     }
 
-    function mergeExtraSheetsFromCloud(extraSheets) {
-      if (!Array.isArray(extraSheets) || extraSheets.length === 0) return 0;
+    function mergeExtraSheetsFromCloud(extraSheets, purposeMap) {
       let addedOrUpdated = 0;
-      const errIdx = appSheets.findIndex(s => s.name.toLowerCase().includes("sai sót"));
-      const errSheetObj = errIdx >= 0 ? appSheets[errIdx] : null;
-      const baseSheets = errIdx >= 0 ? appSheets.filter((_, idx) => idx !== errIdx) : appSheets.slice();
+      if (Array.isArray(extraSheets) && extraSheets.length > 0) {
+        const errIdx = appSheets.findIndex(s => s.name.toLowerCase().includes("sai sót"));
+        const errSheetObj = errIdx >= 0 ? appSheets[errIdx] : null;
+        const baseSheets = errIdx >= 0 ? appSheets.filter((_, idx) => idx !== errIdx) : appSheets.slice();
 
-      extraSheets.forEach(es => {
-        if (!es || !es.name || !Array.isArray(es.rows) || es.rows.length === 0) return;
-        const normName = String(es.name).trim();
-        const existingIdx = baseSheets.findIndex(s => s.name.trim().toLowerCase() === normName.toLowerCase());
-        const targetSheetIdx = existingIdx >= 0 ? existingIdx : baseSheets.length;
-        const mappedRows = es.rows.map((r, rIdx) => {
-          const h = resolveStandardHierarchyClient(r[1], r[3]);
-          return {
-            id: `s${targetSheetIdx}_r${rIdx}`,
-            xa_code: r[0] || h.xa_code,
-            xa_name: r[1] || h.xa_name,
-            dgd_code: r[2] || h.dgd_code,
-            dgd_name: r[3] || h.dgd_name,
-            to_truong: r[4] || "",
-            ma_kh: String(r[5] || ""),
-            ten_kh: r[6] || "",
-            ma_mon_vay: String(r[7] || ""),
-            chuong_trinh: String(r[8] || "HONGHEO"),
-            so_tien: Number(r[9] || 0),
-            ngay_gn: r[10] || "",
-            hdt: r[11] || "HND",
-            ngay_bg_kt: r[12] || "",
-            ke_toan_nhan: r[13] === 1 || r[13] === true || String(r[13]).toLowerCase() === "đã nhận",
-            ghi_chu: r[14] || "",
-            cbtd_nhan_ngay: r[15] || ""
-          };
+        extraSheets.forEach(es => {
+          if (!es || !es.name || !Array.isArray(es.rows) || es.rows.length === 0) return;
+          const normName = String(es.name).trim();
+          const existingIdx = baseSheets.findIndex(s => s.name.trim().toLowerCase() === normName.toLowerCase());
+          const targetSheetIdx = existingIdx >= 0 ? existingIdx : baseSheets.length;
+          const mappedRows = es.rows.map((r, rIdx) => {
+            const h = resolveStandardHierarchyClient(r[1], r[3]);
+            const soku = String(r[7] || "");
+            const mdFromRow = String(r[16] || "").trim();
+            const mdFromMap = (purposeMap && soku && purposeMap[soku]) ? String(purposeMap[soku]).trim() : "";
+            return {
+              id: `s${targetSheetIdx}_r${rIdx}`,
+              xa_code: r[0] || h.xa_code,
+              xa_name: r[1] || h.xa_name,
+              dgd_code: r[2] || h.dgd_code,
+              dgd_name: r[3] || h.dgd_name,
+              to_truong: r[4] || "",
+              ma_kh: String(r[5] || ""),
+              ten_kh: r[6] || "",
+              ma_mon_vay: soku,
+              chuong_trinh: String(r[8] || "HONGHEO"),
+              so_tien: Number(r[9] || 0),
+              ngay_gn: r[10] || "",
+              hdt: formatHdtDisplay(r[11] || "HND"),
+              ngay_bg_kt: r[12] || "",
+              ke_toan_nhan: r[13] === 1 || r[13] === true || String(r[13]).toLowerCase() === "đã nhận",
+              ghi_chu: r[14] || "",
+              cbtd_nhan_ngay: r[15] || "",
+              muc_dich: mdFromRow || mdFromMap
+            };
+          });
+          if (existingIdx >= 0) {
+            baseSheets[existingIdx].rows = mappedRows;
+          } else {
+            baseSheets.push({ name: normName, rows: mappedRows, isSyncedFromCloud: true });
+          }
+          addedOrUpdated++;
         });
-        if (existingIdx >= 0) {
-          baseSheets[existingIdx].rows = mappedRows;
-        } else {
-          baseSheets.push({ name: normName, rows: mappedRows, isSyncedFromCloud: true });
-        }
-        addedOrUpdated++;
-      });
 
-      if (addedOrUpdated > 0) {
-        const curName = appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "";
-        appSheets = errSheetObj ? [...baseSheets, errSheetObj] : baseSheets;
-        const restoredIdx = appSheets.findIndex(s => s.name === curName);
-        if (restoredIdx >= 0) currentSheetIdx = restoredIdx;
+        if (addedOrUpdated > 0) {
+          const curName = appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "";
+          appSheets = errSheetObj ? [...baseSheets, errSheetObj] : baseSheets;
+          const restoredIdx = appSheets.findIndex(s => s.name === curName);
+          if (restoredIdx >= 0) currentSheetIdx = restoredIdx;
+        }
       }
+
+      // Hydrate Mục đích sử dụng vốn cho cả các sheet tháng cũ nếu đã đồng bộ từ HTNV
+      if (purposeMap && typeof purposeMap === "object") {
+        appSheets.forEach(sh => {
+          if (!sh || !Array.isArray(sh.rows)) return;
+          sh.rows.forEach(r => {
+            if (!r.muc_dich && r.ma_mon_vay && purposeMap[r.ma_mon_vay]) {
+              r.muc_dich = String(purposeMap[r.ma_mon_vay]).trim();
+            }
+          });
+        });
+      }
+
       return addedOrUpdated;
     }
 
@@ -10951,8 +10994,8 @@ function openHistoryReviewModal() {
           jsonpCallAppsScript(url, { api: "extra_sheets" }, 15000).catch(() => null)
         ]);
         pullSigAccountsFromCloud(true);
-        const extraCount = (extraRes && extraRes.status === "ok" && Array.isArray(extraRes.sheets))
-          ? mergeExtraSheetsFromCloud(extraRes.sheets)
+        const extraCount = (extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap))
+          ? mergeExtraSheetsFromCloud(extraRes.sheets || [], extraRes.purposeMap || null)
           : 0;
         const tickCount = (data && data.tinyTicks) ? Object.keys(data.tinyTicks).length : 0;
         const applied = applyCloudPayloadObject(data);
@@ -10964,6 +11007,12 @@ function openHistoryReviewModal() {
         }
         renderSheetTabs();
         renderCurrentSheet();
+        if (selectedPrintRows && selectedPrintRows.length > 0) {
+          const bySoku = {};
+          appSheets.forEach(sh => (sh.rows || []).forEach(r => { if (r.ma_mon_vay) bySoku[r.ma_mon_vay] = r; }));
+          selectedPrintRows = selectedPrintRows.map(sr => (sr && sr.ma_mon_vay && bySoku[sr.ma_mon_vay]) ? bySoku[sr.ma_mon_vay] : sr);
+          renderPrint06View();
+        }
         if (badge) {
           const extraLabel = extraCount > 0 ? ` + ${extraCount} tháng mới` : "";
           badge.textContent = tickCount > 0
@@ -10987,7 +11036,7 @@ function openHistoryReviewModal() {
 
     function copyAppsScriptBackendCode() {
       const gsCode = `// =========================================================================
-// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v29 - UPLOAD 1 LẦN POST + XÁC MINH + DỰ PHÒNG JSONP 700 KÝ TỰ URL-SAFE BASE64
+// MÃ GOOGLE APPS SCRIPT (06TD.gs) PHIÊN BẢN v31 - LƯU ẢNH CHỮ KÝ TRỰC TIẾP VÀO TAB KHO_ANH_CHU_KY TRONG GOOGLE SHEET (KHÔNG CẦN QUYỀN DRIVEAPP!)
 // Lưu đồng thời vào: (1) PropertiesService (từng dòng riêng T_..., không mất dữ liệu tháng 10)
 //                    (2) Google Sheet gốc THEO DÕI 06 HÀNG THÁNG (tự động cập nhật cột L, M, N, O)
 // Đồng bộ mới v17:   (3) doPost syncFromOracle từ app HTNV (chỉ PGD Điện Biên Đông) -> tự tạo sheet tháng mới
@@ -10995,6 +11044,7 @@ function openHistoryReviewModal() {
 //                    (5) doGet api=delete_sheet (JSONP) -> Admin xoá sheet đồng bộ nhầm (VD: đồng bộ toàn tỉnh)
 // =========================================================================
 var HTNV_SPREADSHEET_ID = "1_64muyijk9bCbxF6pAwnrK6ER1-5MNXIWOlthcxwGtk";
+var SHEET_ID = HTNV_SPREADSHEET_ID;
 var HTNV_SYNC_TOKEN = "HTNV_06TD_2026";
 
 var HTNV_STANDARD_HIERARCHY = [
@@ -11176,6 +11226,17 @@ function resolveHierarchyByNames(xaName, dgdName) {
   };
 }
 
+function normalizeHdtServer(raw) {
+  var s = String(raw == null ? "" : raw).trim();
+  if (!s) return "";
+  var u = s.toUpperCase();
+  if (u === "11" || u === "01" || u === "HND" || u.indexOf("NÔNG DÂN") >= 0 || u.indexOf("NONG DAN") >= 0) return "HND";
+  if (u === "12" || u === "02" || u === "HPN" || u === "HLHPN" || u === "PN" || u.indexOf("PHỤ NỮ") >= 0 || u.indexOf("PHU NU") >= 0) return "HLHPN";
+  if (u === "13" || u === "03" || u === "HCCB" || u === "CCB" || u.indexOf("CỰU CHIẾN BINH") >= 0 || u.indexOf("CUU CHIEN BINH") >= 0) return "CCB";
+  if (u === "14" || u === "04" || u === "ĐTN" || u === "DTN" || u === "TN" || u.indexOf("THANH NIÊN") >= 0 || u.indexOf("THANH NIEN") >= 0 || u.indexOf("ĐOÀN") >= 0) return "ĐTN";
+  return s;
+}
+
 function readSheetRowsForExtraApi(sh) {
   var lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
@@ -11230,11 +11291,12 @@ function readSheetRowsForExtraApi(sh) {
       String(row[7] || "").trim(),  // chuong_trinh
       moneyNum,                     // so_tien
       String(row[9] || "").trim(),  // ngay_gn
-      String(row[10] || "").trim(), // hdt
+      normalizeHdtServer(row[10]),  // hdt
       String(row[11] || "").trim(), // ngay_bg_kt (col L)
       ktFlag,                       // ke_toan_nhan (col M)
       String(row[13] || "").trim(), // ghi_chu (col N)
-      String(row[14] || "").trim()  // cbtd_nhan_ngay (col O)
+      String(row[14] || "").trim(), // cbtd_nhan_ngay (col O)
+      String(row[15] || "").trim()  // muc_dich (col P)
     ]);
   }
   return out;
@@ -11242,6 +11304,7 @@ function readSheetRowsForExtraApi(sh) {
 
 function getExtraMonthSheetsObject() {
   var sheetsOut = [];
+  var purposeMap = {};
   try {
     var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
     var allSheets = ss.getSheets();
@@ -11253,6 +11316,14 @@ function getExtraMonthSheetsObject() {
       // Only pull monthly sheets strictly newer than Thang 10 2026 (202610)
       if (order > 202610) {
         candidates.push({ sh: sh, name: name, order: order });
+      } else if (order > 0 && sh.getLastRow() >= 2 && sh.getLastColumn() >= 16) {
+        // Hydrate Mục đích sử dụng vốn (col P) for older sheets if synced from HTNV
+        var oldVals = sh.getRange(2, 7, sh.getLastRow() - 1, 10).getDisplayValues();
+        for (var o = 0; o < oldVals.length; o++) {
+          var sokuOld = String(oldVals[o][0] || "").trim();
+          var mdOld = String(oldVals[o][9] || "").trim();
+          if (sokuOld && mdOld) purposeMap[sokuOld] = mdOld;
+        }
       }
     }
     candidates.sort(function(a, b) { return a.order - b.order; });
@@ -11260,12 +11331,17 @@ function getExtraMonthSheetsObject() {
       var rows = readSheetRowsForExtraApi(candidates[j].sh);
       if (rows.length > 0) {
         sheetsOut.push({ name: candidates[j].name, rows: rows });
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          if (rows[rIdx][7] && rows[rIdx][16]) {
+            purposeMap[rows[rIdx][7]] = rows[rIdx][16];
+          }
+        }
       }
     }
   } catch (err) {
-    return { status: "error", message: String(err), sheets: [] };
+    return { status: "error", message: String(err), sheets: [], purposeMap: {} };
   }
-  return { status: "ok", version: "v17", sheets: sheetsOut };
+  return { status: "ok", version: "v32", sheets: sheetsOut, purposeMap: purposeMap };
 }
 
 function getExtraMonthSheetsForClient() {
@@ -11315,6 +11391,17 @@ function syncFromOraclePayload(payload) {
   }
   if (incomingRows.length === 0) {
     return { status: "ok", sheetName: sheetName, added: 0, inserted: 0, skipped: 0, createdNew: false, message: "Không có món giải ngân nào để đồng bộ." };
+  }
+
+  // Bảo vệ máy chủ: CHỈ nhận dữ liệu đồng bộ từ PGD Điện Biên Đông (006310)
+  for (var chk = 0; chk < incomingRows.length; chk++) {
+    var rowUnit = String((incomingRows[chk] && incomingRows[chk].ma_don_vi) || "").trim();
+    if (rowUnit && rowUnit !== "006310") {
+      return {
+        status: "error",
+        message: "Từ chối đồng bộ 06/TD: Google Sheet này chỉ nhận dữ liệu của PGD Điện Biên Đông (006310), không nhận mã đơn vị " + rowUnit + "."
+      };
+    }
   }
 
   var lock = LockService.getScriptLock();
@@ -11395,10 +11482,15 @@ function syncFromOraclePayload(payload) {
         chuong_trinh: String(item.chuong_trinh || "").trim(),
         so_tien: Number(item.so_tien || 0),
         ngay_gn: String(item.ngay_gn || "").trim(),
-        hdt: String(item.hdt || "").trim(),
+        hdt: normalizeHdtServer(item.hdt),
         muc_dich: purpose
       });
       existingMap[soku] = -1;
+    }
+
+    // Ensure col P header exists on older sheets
+    if ((purposeUpdates.length > 0 || toAppend.length > 0) && !String(sh.getRange(1, 16).getDisplayValue() || "").trim()) {
+      sh.getRange(1, 16).setValue("Mục đích sử dụng vốn").setFontWeight("bold");
     }
 
     // Apply col P updates for existing rows
@@ -11452,6 +11544,7 @@ function syncFromOraclePayload(payload) {
       added: toAppend.length,
       inserted: toAppend.length,
       skipped: skippedCount,
+      updatedPurposes: purposeUpdates.length,
       totalReceived: incomingRows.length
     };
   } catch (err) {
@@ -11473,7 +11566,7 @@ function loadSigAccountsServer() {
 
 function syncSigAccountsToSheet(accounts) {
   try {
-    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
     var sh = ss.getSheetByName("TK_CHUP_CHU_KY");
     if (!sh) sh = ss.insertSheet("TK_CHUP_CHU_KY");
     sh.clearContents();
@@ -11607,7 +11700,7 @@ function appendChatMessageServer(msg) {
       if (list.length > 100) list = list.slice(list.length - 100);
       PropertiesService.getScriptProperties().setProperty("INTERNAL_CHAT_JSON", JSON.stringify(list));
       try {
-        var ss = SpreadsheetApp.openById(SHEET_ID);
+        var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
         var sh = ss.getSheetByName("TIN_NHAN_NOI_BO");
         if (!sh) {
           sh = ss.insertSheet("TIN_NHAN_NOI_BO");
@@ -11699,9 +11792,7 @@ function sendAdminPasswordRecoveryServer(adminEmail) {
 // --- v22: CHỌN HÀM NÀY TRÊN APPS SCRIPT VÀ BẤM ▶ CHẠY (RUN) 1 LẦN ĐỂ CẤP QUYỀN GỬI GMAIL ---
 function capQuyenGuiEmail() {
   var admin = "anhtoanvbsp@gmail.com";
-  // Cấp luôn quyền Google Drive để lưu ảnh JPG/PDF chữ ký lên Cloud
-  var folder = getSigCloudFolderServer();
-  Logger.log("Drive folder OK: " + folder.getName());
+  // Không cần quyền Drive — ảnh chữ ký lưu trực tiếp vào tab KHO_ANH_CHU_KY trong Google Sheet!
   MailApp.sendEmail({
     to: admin,
     subject: "[06/TD NHCSXH] Đã cấp quyền gửi Email kích hoạt thành công (v22)",
@@ -11731,15 +11822,23 @@ function sendActivationEmailServer(toEmail, fullName, username, scopeText, admin
   }
 }
 
-// --- v24: LƯU & TẢI ẢNH CHỮ KÝ (JPG/PDF) LÊN GOOGLE DRIVE CLOUD ---
-var SIG_CLOUD_FOLDER_NAME = "06TD_CHU_KY_CLOUD";
+// --- v30: LƯU & TẢI ẢNH CHỮ KÝ (JPG/PDF) TRỰC TIẾP TRONG GOOGLE SHEET (TAB KHO_ANH_CHU_KY — KHÔNG CẦN QUYỀN DRIVEAPP!) ---
+var SIG_SHEET_NAME = "KHO_ANH_CHU_KY";
 var SIG_ASSET_INDEX_PROP = "SIG_ASSET_INDEX_JSON";
+var SIG_CELL_PART_LEN = 45000;
 var SIG_ASSET_CHUNK_SIZE = 40000;
 
-function getSigCloudFolderServer() {
-  var it = DriveApp.getFoldersByName(SIG_CLOUD_FOLDER_NAME);
-  if (it.hasNext()) return it.next();
-  return DriveApp.createFolder(SIG_CLOUD_FOLDER_NAME);
+function getOrCreateSigAssetSheetServer() {
+  var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
+  var sh = ss.getSheetByName(SIG_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SIG_SHEET_NAME);
+    sh.getRange(1, 1, 1, 18).setValues([[
+      "assetId", "assetType", "rawKey", "slot", "fileName", "stamp", "updatedAt", "totalParts",
+      "p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"
+    ]]);
+  }
+  return sh;
 }
 
 function loadSigAssetIndexServer() {
@@ -11758,29 +11857,57 @@ function saveSigAssetToDriveServer(parsed) {
     var dataUrl = String(parsed.dataUrl || "");
     if (!assetId || !dataUrl) return { status: "error", message: "Thiếu assetId hoặc dataUrl" };
 
-    var folder = getSigCloudFolderServer();
-    var targetFileName = assetId + ".txt";
-    var existing = folder.getFilesByName(targetFileName);
-    var file = null;
-    if (existing.hasNext()) {
-      file = existing.next();
-      file.setContent(dataUrl);
-    } else {
-      file = folder.createFile(targetFileName, dataUrl, MimeType.PLAIN_TEXT);
+    var sh = getOrCreateSigAssetSheetServer();
+    var parts = [];
+    for (var i = 0; i < dataUrl.length && parts.length < 10; i += SIG_CELL_PART_LEN) {
+      parts.push(dataUrl.substring(i, i + SIG_CELL_PART_LEN));
     }
+    var nowIso = new Date().toISOString();
+    var rowVals = [
+      assetId,
+      parsed.assetType || "borrower_sig",
+      parsed.rawKey || "",
+      parsed.slot || "actual",
+      parsed.fileName || "signature.jpg",
+      String(parsed.stamp || ""),
+      nowIso,
+      parts.length
+    ];
+    for (var k = 0; k < 10; k++) {
+      rowVals.push(parts[k] || "");
+    }
+
+    var lastRow = sh.getLastRow();
+    var targetRow = -1;
+    if (lastRow >= 2) {
+      var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var r = 0; r < idCol.length; r++) {
+        if (String(idCol[r][0] || "") === assetId) {
+          targetRow = r + 2;
+          break;
+        }
+      }
+    }
+    if (targetRow === -1) {
+      targetRow = Math.max(2, lastRow + 1);
+    }
+    sh.getRange(targetRow, 1, 1, 18).setValues([rowVals]);
 
     var idx = loadSigAssetIndexServer();
     idx[assetId] = {
-      fileId: file.getId(),
+      rowNum: targetRow,
+      fileId: "sheet_row_" + targetRow,
       assetType: parsed.assetType || "borrower_sig",
       rawKey: parsed.rawKey || "",
       slot: parsed.slot || "actual",
       fileName: parsed.fileName || "signature.jpg",
       size: dataUrl.length,
-      updatedAt: new Date().toISOString()
+      stamp: String(parsed.stamp || ""),
+      updatedAt: nowIso
     };
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
-    return { status: "ok", version: "v24", assetId: assetId, fileId: file.getId() };
+    PropertiesService.getScriptProperties().deleteProperty("LAST_SIG_UPLOAD_ERR");
+    return { status: "ok", version: "v32", assetId: assetId, rowNum: targetRow };
   } catch (err) {
     try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
     return { status: "error", message: String(err) };
@@ -11791,16 +11918,32 @@ function saveSigAssetToDriveServer(parsed) {
 
 function getSigAssetChunkServer(assetId, chunkIdx) {
   try {
-    var idx = loadSigAssetIndexServer();
-    var meta = idx[assetId];
-    if (!meta || !meta.fileId) return { status: "not_found" };
-    var content = DriveApp.getFileById(meta.fileId).getBlob().getDataAsString("UTF-8");
+    var id = String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    var sh = getOrCreateSigAssetSheetServer();
+    var lastRow = sh.getLastRow();
+    if (lastRow < 2) return { status: "not_found" };
+    var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    var foundRow = -1;
+    for (var r = 0; r < idCol.length; r++) {
+      if (String(idCol[r][0] || "") === id) {
+        foundRow = r + 2;
+        break;
+      }
+    }
+    if (foundRow === -1) return { status: "not_found" };
+    var row = sh.getRange(foundRow, 1, 1, 18).getValues()[0];
+    var totalParts = Math.min(10, Math.max(1, Number(row[7] || 1)));
+    var content = "";
+    for (var p = 0; p < totalParts; p++) {
+      content += String(row[8 + p] || "");
+    }
+    if (!content) return { status: "not_found" };
     var totalChunks = Math.max(1, Math.ceil(content.length / SIG_ASSET_CHUNK_SIZE));
     var c = Math.max(0, Number(chunkIdx || 0));
     var start = c * SIG_ASSET_CHUNK_SIZE;
     return {
       status: "ok",
-      version: "v24",
+      version: "v32",
       chunk: c,
       totalChunks: totalChunks,
       data: content.substring(start, start + SIG_ASSET_CHUNK_SIZE)
@@ -11815,13 +11958,21 @@ function deleteSigAssetFromDriveServer(assetId) {
   try {
     lock.waitLock(10000);
     var id = String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
-    var idx = loadSigAssetIndexServer();
-    if (idx[id] && idx[id].fileId) {
-      try { DriveApp.getFileById(idx[id].fileId).setTrashed(true); } catch (eDel) {}
+    var sh = getOrCreateSigAssetSheetServer();
+    var lastRow = sh.getLastRow();
+    if (lastRow >= 2) {
+      var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var r = idCol.length - 1; r >= 0; r--) {
+        if (String(idCol[r][0] || "") === id) {
+          sh.deleteRow(r + 2);
+          break;
+        }
+      }
     }
+    var idx = loadSigAssetIndexServer();
     delete idx[id];
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
-    return { status: "ok", version: "v25", deleted: id };
+    return { status: "ok", version: "v32", deleted: id };
   } catch (err) {
     return { status: "error", message: String(err) };
   } finally {
@@ -12273,7 +12424,6 @@ function loadStateForClient() {
         if (ban) ban.classList.add("hidden");
       };
 
-      // iPhone / iPad Safari install hint
       var ua = navigator.userAgent || "";
       var isIOS = /iPhone|iPad|iPod/i.test(ua);
       if (isIOS && !isStandalone && !dismissed) {
