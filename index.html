@@ -57,7 +57,7 @@
       width: 100%;
       border-collapse: collapse;
       font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13px;
+      font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       table-layout: fixed;
     }
@@ -68,13 +68,13 @@
       background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
       color: #0f172a;
       font-weight: 800;
-      font-size: 12.5px;
+      font-size: 11px;
       border: 1.5px solid #475569;
       border-bottom: 2.5px solid #0f766e;
-      padding: 9px 5px;
+      padding: 6px 3px;
       text-align: center;
       vertical-align: middle;
-      line-height: 1.35;
+      line-height: 1.3;
       box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
     }
     table.excel-grid thead th span {
@@ -87,9 +87,9 @@
     }
     table.excel-grid tbody td {
       border: 1.25px solid #64748b;
-      padding: 7px 6px;
+      padding: 5px 4px;
       vertical-align: middle;
-      line-height: 1.38;
+      line-height: 1.32;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -153,9 +153,9 @@
       width: 100%;
       background: transparent;
       border: 1px solid transparent;
-      padding: 1px 3px;
-      font-family: 'Times New Roman', Times, serif;
-      font-size: 13.5px;
+      padding: 1px 2px;
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11.5px;
       color: inherit;
       border-radius: 2px;
     }
@@ -604,13 +604,6 @@
       }
     }
   </style>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="06/TD NHCSXH">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -632,7 +625,11 @@
         <option value="V">V. Xã Tìa Dình</option>
         <option value="VI">VI. Xã Xa Dung</option>
       </select>
-      <input id="compactSearchInput" type="text" oninput="syncCompactSearch(this.value)" placeholder="🔍 Tìm nhanh KH, Mã vay..." class="w-40 px-2 py-0.5 text-xs text-slate-900 bg-white rounded border border-slate-300">
+      <span class="text-xs font-bold text-teal-200">ĐGD:</span>
+      <select id="compactFilterDgd" onchange="syncCompactDgd(this.value)" class="px-2 py-0.5 text-xs font-bold text-slate-900 bg-white rounded border border-teal-400 cursor-pointer max-w-[165px]">
+        <option value="ALL">-- Tất cả Điểm GD --</option>
+      </select>
+      <input id="compactSearchInput" type="text" oninput="syncCompactSearch(this.value)" placeholder="🔍 Tìm nhanh KH, Mã vay..." class="w-36 px-2 py-0.5 text-xs text-slate-900 bg-white rounded border border-slate-300">
     </div>
     <div class="flex items-center gap-1.5 flex-wrap">
       <button onclick="openAdminAuthModal()" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer" title="Mở khóa / Khóa quyền Quản trị">
@@ -826,7 +823,7 @@
     <div id="collapsibleRedBoxToolbar" class="bg-white rounded-t-lg border border-b-0 border-slate-300 p-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <div class="relative">
-          <input id="searchInput" type="text" oninput="renderCurrentSheet()" placeholder="🔍 Tìm Tên KH, Mã KH, Mã món vay, Tổ trưởng..." class="w-52 sm:w-60 pl-2.5 pr-7 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:border-teal-600">
+          <input id="searchInput" type="text" oninput="handleSearchInputWithAutoSheetJump(this.value)" placeholder="🔍 Tìm Tên KH, Mã KH, Mã món vay (tự nhảy sheet)..." class="w-52 sm:w-60 pl-2.5 pr-7 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:border-teal-600">
           <button onclick="document.getElementById('searchInput').value='';renderCurrentSheet();" class="absolute right-1.5 top-1 text-slate-400 hover:text-slate-600 text-xs">✕</button>
         </div>
 
@@ -840,7 +837,7 @@
           <option value="VI">VI. Xã Xa Dung</option>
         </select>
 
-        <select id="filterDgd" onchange="renderCurrentSheet()" class="py-1 px-2 text-xs border border-slate-300 rounded bg-slate-50 font-medium"><option value="ALL">-- Tất cả Điểm GD (A–C) --</option><option value="ĐGD Chiềng Sơ">I.A - ĐGD Chiềng Sơ</option><option value="ĐGD Luân Giói">I.B - ĐGD Luân Giói</option><option value="ĐGD Mường Luân">I.C - ĐGD Mường Luân</option><option value="ĐGD Keo Lôm">II.A - ĐGD Keo Lôm</option><option value="ĐGD Na Son 2">II.B - ĐGD Na Son 2</option><option value="ĐGD Na Son">II.C - ĐGD Na Son</option><option value="ĐGD Pú Hồng">III.A - ĐGD Pú Hồng</option><option value="ĐGD Phình Giàng">III.B - ĐGD Phình Giàng</option><option value="ĐGD Nong U">IV.A - ĐGD Nong U</option><option value="ĐGD Pu Nhi">IV.B - ĐGD Pu Nhi</option><option value="ĐGD Tìa Dình 2">V.A - ĐGD Tìa Dình 2</option><option value="ĐGD Tìa Dình">V.B - ĐGD Tìa Dình</option><option value="ĐGD Xa Dung 2">VI.A - ĐGD Xa Dung 2</option><option value="ĐGD Xa Dung">VI.B - ĐGD Xa Dung</option></select>
+        <select id="filterDgd" onchange="onFilterDgdChange(this.value)" class="py-1 px-2 text-xs border border-slate-300 rounded bg-slate-50 font-medium"><option value="ALL">-- Tất cả Điểm GD (A–C) --</option><option value="ĐGD Chiềng Sơ">I.A - ĐGD Chiềng Sơ</option><option value="ĐGD Luân Giói">I.B - ĐGD Luân Giói</option><option value="ĐGD Mường Luân">I.C - ĐGD Mường Luân</option><option value="ĐGD Keo Lôm">II.A - ĐGD Keo Lôm</option><option value="ĐGD Na Son 2">II.B - ĐGD Na Son 2</option><option value="ĐGD Na Son">II.C - ĐGD Na Son</option><option value="ĐGD Pú Hồng">III.A - ĐGD Pú Hồng</option><option value="ĐGD Phình Giàng">III.B - ĐGD Phình Giàng</option><option value="ĐGD Nong U">IV.A - ĐGD Nong U</option><option value="ĐGD Pu Nhi">IV.B - ĐGD Pu Nhi</option><option value="ĐGD Tìa Dình 2">V.A - ĐGD Tìa Dình 2</option><option value="ĐGD Tìa Dình">V.B - ĐGD Tìa Dình</option><option value="ĐGD Xa Dung 2">VI.A - ĐGD Xa Dung 2</option><option value="ĐGD Xa Dung">VI.B - ĐGD Xa Dung</option></select>
 
         <select id="filterHdt" onchange="renderCurrentSheet()" class="py-1 px-2 text-xs border border-slate-300 rounded bg-slate-50 font-medium">
           <option value="ALL">-- Hội đoàn thể --</option>
@@ -924,6 +921,9 @@
         <button onclick="pullStateFromCloudSync(false)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px]" title="Tải ngay dữ liệu mới nhất từ Google Apps Script">
           🔄 Tải Cloud
         </button>
+        <button id="btnSyncOldMonths06" onclick="syncOldMonthsFromCloudSafe()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]" title="Đồng bộ bổ sung các món vay đã giải ngân các tháng từ T10/2026 trở về trước (giữ nguyên 100% tích Đã nhận)">
+          📥 Đồng bộ T10 trở về trước
+        </button>
         <button onclick="testCloudSyncConnection()" class="px-2 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px]" title="Kiểm tra kết nối lưu/đọc thật với Google Apps Script">
           ⚡ Test Cloud
         </button>
@@ -941,17 +941,17 @@
       <table class="excel-grid">
         <thead>
           <tr>
-            <th style="width: 40px;" title="Cột A: STT toàn bảng hoặc Mã La Mã Xã (I..VI) / Chữ cái Điểm GD (A..C)">STT<br><span class="text-[10px] font-normal text-slate-600">(A)</span></th>
-            <th style="width: 38px;" title="Cột B: STT theo từng Điểm giao dịch">STT ĐGD<br><span class="text-[10px] font-normal text-slate-600">(B)</span></th>
-            <th style="width: 112px;">Xã, ĐGD<br><span class="text-[10px] font-normal text-slate-600">(C)</span></th>
-            <th style="width: 120px;">Tổ trưởng<br><span class="text-[10px] font-normal text-slate-600">(D - Quản trị)</span></th>
-            <th style="width: 90px;">Mã KH<br><span class="text-[10px] font-normal text-slate-600">(E - Quản trị)</span></th>
-            <th style="width: 136px;">Tên KH<br><span class="text-[10px] font-normal text-slate-600">(F - Quản trị)</span></th>
-            <th style="width: 130px;">Mã món vay<br><span class="text-[10px] font-normal text-slate-600">(G - Quản trị)</span></th>
-            <th style="width: 64px;" class="text-[10.5px] leading-tight">Chương trình<br><span class="text-[9.5px] font-normal text-slate-600">(H)</span></th>
-            <th style="width: 112px;">Số tiền GN<br><span class="text-[10px] font-normal text-slate-600">(I = SUBTOTAL)</span></th>
-            <th style="width: 82px;">Ngày GN<br><span class="text-[10px] font-normal text-slate-600">(J - Quản trị)</span></th>
-            <th style="width: 52px;">HĐT<br><span class="text-[10px] font-normal text-slate-600">(K)</span></th>
+            <th style="width: 34px;" title="Cột A: STT toàn bảng hoặc Mã La Mã Xã (I..VI) / Chữ cái Điểm GD (A..C)">STT<br><span class="text-[9.5px] font-normal text-slate-600">(A)</span></th>
+            <th style="width: 34px;" title="Cột B: STT theo từng Điểm giao dịch">STT ĐGD<br><span class="text-[9.5px] font-normal text-slate-600">(B)</span></th>
+            <th style="width: 102px;">Xã, ĐGD<br><span class="text-[9.5px] font-normal text-slate-600">(C)</span></th>
+            <th style="width: 108px;">Tổ trưởng<br><span class="text-[9.5px] font-normal text-slate-600">(D - Quản trị)</span></th>
+            <th style="width: 80px;">Mã KH<br><span class="text-[9.5px] font-normal text-slate-600">(E - Quản trị)</span></th>
+            <th style="width: 146px;">Tên KH<br><span class="text-[9.5px] font-normal text-slate-600">(F - Quản trị)</span></th>
+            <th style="width: 138px;">Mã món vay<br><span class="text-[9.5px] font-normal text-slate-600">(G - Quản trị)</span></th>
+            <th style="width: 60px;" class="text-[10px] leading-tight">Chương trình<br><span class="text-[9px] font-normal text-slate-600">(H)</span></th>
+            <th style="width: 100px;">Số tiền GN<br><span class="text-[9.5px] font-normal text-slate-600">(I = SUBTOTAL)</span></th>
+            <th style="width: 72px;">Ngày GN<br><span class="text-[9.5px] font-normal text-slate-600">(J - dd/mm/yy)</span></th>
+            <th style="width: 56px;">HĐT<br><span class="text-[9.5px] font-normal text-slate-600">(K)</span></th>
             <th style="width: 94px;">Ngày BG Kế Toán<br><span class="text-[10px] font-normal text-slate-600">(L - dd/mm/yyyy)</span></th>
             <th style="width: 114px;">Kế Toán đã nhận<br><span class="text-[10px] font-normal text-slate-600">(M - Tích chọn)</span></th>
             <th style="width: 84px;" title="Ghi chú kèm ảnh chữ ký sai — Di chuột vào (có ghi chú) để xem nội dung">GHI CHÚ<br><span class="text-[9.5px] font-normal text-rose-700">(N - Di chuột)</span></th>
@@ -1764,6 +1764,24 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             <input id="inputRestoreBackupJson" type="file" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupJsonFile(this)" />
           </div>
         </div>
+        <div class="mb-3 bg-rose-50/80 border border-rose-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs">
+            <div class="font-extrabold text-rose-950 text-sm">📊 Báo Cáo Cuối Tháng — Các Món Chưa Giao Nhận Mẫu 06/TD</div>
+            <div class="text-[11px] text-rose-800">Tổng hợp toàn bộ món vay chưa bàn giao Kế toán (tích Đã nhận đang trống) để đôn đốc thu hồi cuối tháng.</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="unhandedReportScope" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-bold text-slate-800 cursor-pointer">
+              <option value="current">Tháng đang mở</option>
+              <option value="all_months">Tất cả các tháng</option>
+            </select>
+            <button type="button" onclick="exportUnhanded06TdXlsx()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
+              📗 Xuất Excel Chưa Giao Nhận (.xlsx)
+            </button>
+            <button type="button" onclick="exportUnhanded06TdPdf()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm cursor-pointer">
+              📕 Xuất PDF / In Báo Cáo (.pdf)
+            </button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
           <div class="md:col-span-5 text-xs text-slate-700 space-y-1">
             <div><strong>Ổ đĩa / Thư mục sao lưu:</strong> <span id="lblDailyBackupFolder" class="font-mono font-bold text-emerald-800">Chưa chọn thư mục (bấm chọn bên cạnh)</span></div>
@@ -2169,7 +2187,15 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2">
+        <label class="flex items-center gap-2 text-xs font-semibold text-teal-950 cursor-pointer select-none bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-2">
+          <input id="loginRememberCheckbox" type="checkbox" checked class="w-4 h-4 rounded text-teal-600 cursor-pointer">
+          <span>💾 Lưu mật khẩu &amp; giữ đăng nhập (không bị thoát khi tải lại trang)</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="logoutSavedOfficerSession()" class="px-3 py-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🚪 Đăng xuất</button>
+        <div class="flex items-center justify-end gap-2">
         <button onclick="closeOfficerLoginModal()" class="px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Hủy</button>
         <button onclick="confirmOfficerLogin()" class="px-4 py-1.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow">
           ✓ Đăng Nhập Hệ Thống
@@ -3137,6 +3163,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       setupMasterDgdCanvasClickEvents();
       loadSavedAdminEmailFromStorage();
       loadAdminPassHashFromStorage();
+      restoreSavedOfficerSessionFromStorage();
+      updateAdminUI();
       loadSigAccountsFromStorage();
       loadChatFromStorage();
       startGlobalChatNotifier();
@@ -3459,6 +3487,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       } else {
         dgdSel.value = "ALL";
       }
+      const cDgd = document.getElementById("compactFilterDgd");
+      if (cDgd) {
+        cDgd.innerHTML = html;
+        cDgd.value = dgdSel.value;
+      }
     }
 
     function resetFilters() {
@@ -3751,19 +3784,19 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                     <input type="text" value="${escapeHtml(r.ten_kh)}" ${roAttr} onchange="updateCell('${r.id}', 'ten_kh', this.value)" class="cell-input font-semibold" />
                   </td>
                   <td>
-                    <input type="text" value="${escapeHtml(r.ma_mon_vay)}" ${roAttr} onchange="updateCell('${r.id}', 'ma_mon_vay', this.value)" class="cell-input font-mono text-center text-slate-700" />
+                    <input type="text" value="${escapeHtml(r.ma_mon_vay)}" ${roAttr} onchange="updateCell('${r.id}', 'ma_mon_vay', this.value)" class="cell-input font-mono text-center text-[11px] text-slate-700 tracking-tight" />
                   </td>
                   <td>
-                    <input type="text" value="${escapeHtml(r.chuong_trinh)}" ${roAttr} onchange="updateCell('${r.id}', 'chuong_trinh', this.value)" class="cell-input text-center text-[11px] font-semibold text-teal-900" />
+                    <input type="text" value="${escapeHtml(r.chuong_trinh)}" ${roAttr} onchange="updateCell('${r.id}', 'chuong_trinh', this.value)" class="cell-input text-center text-[10.5px] font-semibold text-teal-900" />
                   </td>
                   <td>
-                    <input type="text" value="${formatCurrencyVND(r.so_tien)}" ${roAttr} onchange="updateAmountCell('${r.id}', this.value)" class="cell-input text-right font-semibold" style="font-variant-numeric: tabular-nums;" />
+                    <input type="text" value="${formatCurrencyVND(r.so_tien)}" ${roAttr} onchange="updateAmountCell('${r.id}', this.value)" class="cell-input text-right text-[11.5px] font-semibold" style="font-variant-numeric: tabular-nums;" />
                   </td>
                   <td>
-                    <input type="text" maxlength="10" value="${escapeHtml(r.ngay_gn)}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_gn', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono" />
+                    <input type="text" maxlength="10" value="${escapeHtml(formatNgayGnDisplay(r.ngay_gn))}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateNgayGnCell('${r.id}', this.value)" placeholder="dd/mm/yy" title="Ngày gốc: ${escapeHtml(r.ngay_gn || '')}" class="cell-input text-center font-mono text-[11px]" />
                   </td>
                   <td>
-                    <input type="text" value="${escapeHtml(formatHdtDisplay(r.hdt))}" ${roAttr} onchange="updateCell('${r.id}', 'hdt', formatHdtDisplay(this.value))" class="cell-input text-center font-semibold" />
+                    <input type="text" value="${escapeHtml(formatHdtDisplay(r.hdt))}" ${roAttr} onchange="updateCell('${r.id}', 'hdt', formatHdtDisplay(this.value))" class="cell-input text-center text-[11px] font-bold" />
                   </td>
                   <td>
                     <input type="text" maxlength="10" value="${escapeHtml(r.ngay_bg_kt)}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_bg_kt', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono text-blue-800" />
@@ -6264,7 +6297,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         badge.className = "px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-extrabold";
         badge.classList.remove("hidden");
       }
-      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v34.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
+      showToast("⚠️ Chưa đẩy được lên Cloud (ảnh đã lưu trên máy): " + (serverErrMsg || "Hãy kiểm tra đã dán 06TD_AppsScript_v35.gs & Triển khai bản mới với quyền 'Bất kỳ ai'."));
       return false;
     }
 
@@ -7042,6 +7075,15 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         cbtd_nhan_ngay: ""
       };
       sheet.rows.push(newRow);
+      if (typeof saveAddedOldRowsDeltaToStorage === "function") {
+        saveAddedOldRowsDeltaToStorage(sheet.name, [
+          newRow.xa_code, newRow.xa_name, newRow.dgd_code, newRow.dgd_name,
+          newRow.to_truong, newRow.ma_kh, newRow.ten_kh, newRow.ma_mon_vay,
+          newRow.chuong_trinh, newRow.so_tien, newRow.ngay_gn, newRow.hdt,
+          newRow.ngay_bg_kt, newRow.ke_toan_nhan ? 1 : 0, newRow.ghi_chu,
+          newRow.cbtd_nhan_ngay, newRow.muc_dich || ""
+        ]);
+      }
       recordAndSaveChange("edit", newRow, `+ Thêm món vay mới (${formatCurrencyVND(newRow.so_tien)} đ)`);
       closeAddLoanModal();
       renderSheetTabs();
@@ -9453,6 +9495,199 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       return ws;
     }
 
+    function formatNgayGnDisplay(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) {
+        return `${iso[3].padStart(2, "0")}/${iso[2].padStart(2, "0")}/${iso[1].slice(-2)}`;
+      }
+      const dmy4 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy4) {
+        return `${dmy4[1].padStart(2, "0")}/${dmy4[2].padStart(2, "0")}/${dmy4[3].slice(-2)}`;
+      }
+      const dmy2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
+      if (dmy2) {
+        return `${dmy2[1].padStart(2, "0")}/${dmy2[2].padStart(2, "0")}/${dmy2[3]}`;
+      }
+      return s;
+    }
+
+    function updateNgayGnCell(rowId, val) {
+      const s = String(val || "").trim();
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
+      const normalized = m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}/20${m[3]}` : s;
+      updateCell(rowId, "ngay_gn", normalized);
+    }
+
+    function collectUnhanded06TdRows(scope) {
+      const list = [];
+      const targets = (scope === "all_months")
+        ? appSheets.filter(sh => !String(sh.name || "").toLowerCase().includes("sai sót"))
+        : (appSheets[currentSheetIdx] ? [appSheets[currentSheetIdx]] : []);
+      targets.forEach(sh => {
+        (sh.rows || []).forEach(r => {
+          if (!r.ke_toan_nhan) {
+            list.push({ sheetName: sh.name, row: r });
+          }
+        });
+      });
+      return list;
+    }
+
+    function exportUnhanded06TdXlsx() {
+      const scopeEl = document.getElementById("unhandedReportScope");
+      const scope = scopeEl ? scopeEl.value : "current";
+      const items = collectUnhanded06TdRows(scope);
+      if (items.length === 0) {
+        showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
+        return;
+      }
+      const todayStr = getTodayDDMMYYYY();
+      const scopeLabel = (scope === "all_months") ? "Tất cả các tháng" : (appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "Tháng hiện tại");
+      const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+
+      const aoa = [
+        ["NGÂN HÀNG CHÍNH SÁCH XÃ HỘI — PGD ĐIỆN BIÊN ĐÔNG"],
+        ["BÁO CÁO CUỐI THÁNG: CÁC MÓN VAY CHƯA GIAO NHẬN MẪU 06/TD (CHƯA BÀN GIAO KẾ TOÁN)"],
+        [`Phạm vi: ${scopeLabel} | Ngày lập báo cáo: ${todayStr} | Tổng số: ${items.length} món | Tổng tiền: ${formatCurrencyVND(totalAmt)} đ`],
+        [],
+        ["STT", "Tháng giải ngân", "Xã", "Điểm GD", "Tổ trưởng", "Mã KH", "Tên KH", "Mã món vay", "Chương trình", "Số tiền GN (VNĐ)", "Ngày GN (dd/mm/yy)", "HĐT", "Ghi chú / Tình trạng"]
+      ];
+      items.forEach((it, idx) => {
+        const r = it.row;
+        aoa.push([
+          idx + 1,
+          it.sheetName,
+          r.xa_name || r.xa_code || "",
+          r.dgd_name || r.dgd_code || "",
+          r.to_truong || "",
+          r.ma_kh || "",
+          r.ten_kh || "",
+          r.ma_mon_vay || "",
+          r.chuong_trinh || "",
+          Number(r.so_tien || 0),
+          formatNgayGnDisplay(r.ngay_gn),
+          formatHdtDisplay(r.hdt),
+          r.ghi_chu ? r.ghi_chu : "Chưa bàn giao KT"
+        ]);
+      });
+      aoa.push(["", "", "", "", "", "", "TỔNG CỘNG CHƯA GIAO NHẬN", `${items.length} món`, "", totalAmt, "", "", ""]);
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 20 },
+        { wch: 13 }, { wch: 24 }, { wch: 19 }, { wch: 12 }, { wch: 16 },
+        { wch: 14 }, { wch: 9 }, { wch: 28 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, "Chua_Giao_Nhan_06TD");
+      const dateSlug = todayStr.replace(/\//g, "-");
+      XLSX.writeFile(wb, `BAO_CAO_CHUA_GIAO_NHAN_06TD_${dateSlug}.xlsx`);
+      showToast(`📗 Đã xuất Excel ${items.length} món chưa giao nhận Mẫu 06/TD!`);
+    }
+
+    function exportUnhanded06TdPdf() {
+      const scopeEl = document.getElementById("unhandedReportScope");
+      const scope = scopeEl ? scopeEl.value : "current";
+      const items = collectUnhanded06TdRows(scope);
+      if (items.length === 0) {
+        showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
+        return;
+      }
+      const todayStr = getTodayDDMMYYYY();
+      const scopeLabel = (scope === "all_months") ? "Tất cả các tháng" : (appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "Tháng hiện tại");
+      const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+
+      const rowsHtml = items.map((it, idx) => {
+        const r = it.row;
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;">${escapeHtml(it.sheetName)}</td>
+          <td>${escapeHtml(r.xa_name || "")}</td>
+          <td>${escapeHtml(r.dgd_name || "")}</td>
+          <td>${escapeHtml(r.to_truong || "")}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ma_kh || "")}</td>
+          <td style="font-weight:600;">${escapeHtml(r.ten_kh || "")}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ma_mon_vay || "")}</td>
+          <td style="text-align:center;">${escapeHtml(r.chuong_trinh || "")}</td>
+          <td style="text-align:right;font-weight:600;">${formatCurrencyVND(r.so_tien)}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(formatNgayGnDisplay(r.ngay_gn))}</td>
+          <td style="text-align:center;font-weight:700;">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+          <td style="color:${r.ghi_chu ? '#be123c' : '#64748b'};">${escapeHtml(r.ghi_chu || "Chưa bàn giao KT")}</td>
+        </tr>`;
+      }).join("");
+
+      const reportHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo Cáo Món Chưa Giao Nhận 06/TD</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; color: #0f172a; margin: 0; padding: 14px; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; background:#0f172a; color:#fff; padding:8px 14px; border-radius:8px; margin-bottom:12px; font-family:Arial,sans-serif; font-size:12px; }
+  .btn { padding:6px 12px; border:none; border-radius:6px; font-weight:700; cursor:pointer; }
+  @media print { .toolbar { display:none !important; } body { padding:0; } }
+  h1 { text-align:center; font-size:15pt; margin:4px 0; text-transform:uppercase; }
+  .sub { text-align:center; font-size:11pt; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+  th, td { border:1px solid #334155; padding:4px 5px; }
+  th { background:#e2e8f0; text-align:center; font-weight:700; }
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr 1fr; text-align:center; margin-top:20px; font-weight:700; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>📕 Xem trước Báo cáo món chưa giao nhận 06/TD (Nhấn <strong>Esc</strong> để đóng)</span>
+    <div>
+      <button class="btn" style="background:#10b981;color:#fff;margin-right:6px;" onclick="window.print()">🖨️ In / Lưu thành PDF</button>
+      <button class="btn" style="background:#ef4444;color:#fff;" onclick="window.close()">✖ Đóng</button>
+    </div>
+  </div>
+  <div style="font-weight:700;">NGÂN HÀNG CHÍNH SÁCH XÃ HỘI — PGD ĐIỆN BIÊN ĐÔNG</div>
+  <h1>Báo Cáo Cuối Tháng: Các Món Vay Chưa Giao Nhận Mẫu 06/TD</h1>
+  <div class="sub">Phạm vi: <strong>${escapeHtml(scopeLabel)}</strong> — Ngày lập: <strong>${escapeHtml(todayStr)}</strong> — Tổng số: <strong>${items.length} món</strong> — Tổng tiền: <strong>${formatCurrencyVND(totalAmt)} đ</strong></div>
+  <table>
+    <thead>
+      <tr>
+        <th>STT</th><th>Tháng</th><th>Xã</th><th>Điểm GD</th><th>Tổ trưởng</th><th>Mã KH</th><th>Tên KH</th><th>Mã món vay</th><th>CT</th><th>Số tiền GN</th><th>Ngày GN</th><th>HĐT</th><th>Ghi chú / Tình trạng</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+      <tr style="font-weight:700;background:#f8fafc;">
+        <td colspan="7" style="text-align:center;">TỔNG CỘNG CHƯA GIAO NHẬN</td>
+        <td colspan="2" style="text-align:center;">${items.length} món</td>
+        <td style="text-align:right;">${formatCurrencyVND(totalAmt)}</td>
+        <td colspan="3"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="sig-grid">
+    <div>NGƯỜI LẬP BIỂU<br><br><br><span style="font-weight:400;">(${escapeHtml(currentOfficer.fullname)})</span></div>
+    <div>KẾ TOÁN KIỂM SOÁT</div>
+    <div>GIÁM ĐỐC</div>
+  </div>
+  <script>
+    window.addEventListener("keydown", function(e) { if (e.key === "Escape") window.close(); });
+    window.addEventListener("load", function() { setTimeout(function() { try { window.focus(); window.print(); } catch (e) {} }, 350); });
+  <\/script>
+</body>
+</html>`;
+
+      let w = null;
+      try { w = window.open("", "_blank", "width=1180,height=800,scrollbars=yes,resizable=yes"); } catch (e) { w = null; }
+      if (w && !w.closed) {
+        w.document.open();
+        w.document.write(reportHtml);
+        w.document.close();
+        showToast(`📕 Đã mở bản in / xuất PDF (${items.length} món chưa giao nhận 06/TD)!`);
+      } else {
+        showToast("⚠️ Trình duyệt chặn cửa sổ bật lên — vui lòng cho phép popup để xuất PDF!");
+      }
+    }
+
     function exportCurrentSheetXlsx() {
       const sheet = appSheets[currentSheetIdx];
       if (!sheet) return;
@@ -9538,10 +9773,85 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       renderOfficerAccountsTable();
     }
 
+    const OFFICER_SESSION_STORAGE_KEY = "nhcsxh_saved_officer_session_v1";
+
+    function saveOfficerSessionToStorage(uname, fname, role, adminFlag, pwdRaw, remember) {
+      try {
+        if (!remember) {
+          localStorage.removeItem(OFFICER_SESSION_STORAGE_KEY);
+          return;
+        }
+        const payload = {
+          username: uname,
+          fullname: fname,
+          role: role,
+          isAdmin: !!adminFlag,
+          pwdB64: pwdRaw ? btoa(unescape(encodeURIComponent(pwdRaw))) : "",
+          remember: true,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(OFFICER_SESSION_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreSavedOfficerSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(OFFICER_SESSION_STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !data.remember || !data.username) return false;
+        let pwdDecoded = "";
+        if (data.pwdB64) {
+          try { pwdDecoded = decodeURIComponent(escape(atob(data.pwdB64))); } catch (e2) {}
+        }
+        let adminOk = false;
+        if (data.isAdmin && pwdDecoded && typeof verifyAdminSecret === "function") {
+          adminOk = verifyAdminSecret(pwdDecoded);
+        }
+        isAdminMode = adminOk;
+        const uname = data.username;
+        const fname = data.fullname || uname;
+        const role = adminOk ? "Quản trị viên" : (data.role || "Cán bộ cập nhật 06/TD");
+        const existing = officerAccounts.find(a => a.username === uname);
+        if (!existing) {
+          officerAccounts.push({ username: uname, fullname: fname, role: role, isAdmin: adminOk });
+        }
+        currentOfficer = { username: uname, fullname: fname, role: role };
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function logoutSavedOfficerSession() {
+      try { localStorage.removeItem(OFFICER_SESSION_STORAGE_KEY); } catch (e) {}
+      isAdminMode = false;
+      currentOfficer = { username: "cbtd_dbd", fullname: "Cán bộ Tín dụng / Kế toán", role: "Cán bộ cập nhật 06/TD" };
+      const pEl = document.getElementById("loginPasswordInput");
+      if (pEl) pEl.value = "";
+      updateOfficerHeaderUI();
+      updateAdminUI();
+      closeOfficerLoginModal();
+      renderCurrentSheet();
+      showToast("Đã đăng xuất và xoá mật khẩu đã lưu trên trình duyệt.");
+    }
+
     function openOfficerLoginModal() {
       document.getElementById("loginUsernameInput").value = currentOfficer.username;
       document.getElementById("loginFullnameInput").value = currentOfficer.fullname;
-      document.getElementById("loginPasswordInput").value = "";
+      let savedPwd = "";
+      let rem = true;
+      try {
+        const raw = localStorage.getItem(OFFICER_SESSION_STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (data && data.pwdB64) savedPwd = decodeURIComponent(escape(atob(data.pwdB64)));
+          if (data && typeof data.remember === "boolean") rem = data.remember;
+        }
+      } catch (e) {}
+      document.getElementById("loginPasswordInput").value = savedPwd;
+      const chkRem = document.getElementById("loginRememberCheckbox");
+      if (chkRem) chkRem.checked = rem;
       document.getElementById("modalOfficerLogin").classList.remove("hidden");
       document.getElementById("modalOfficerLogin").classList.add("flex");
     }
@@ -9563,6 +9873,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         updateAdminUI();
       }
       currentOfficer = { username: found.username, fullname: found.fullname, role: found.role };
+      saveOfficerSessionToStorage(found.username, found.fullname, found.role, false, "", true);
       updateOfficerHeaderUI();
       renderCurrentSheet();
       logOfficerAction(`Chuyển sang tài khoản cán bộ @${found.username}`);
@@ -9573,6 +9884,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const uname = (document.getElementById("loginUsernameInput").value || "").trim() || "cbtd_dbd";
       const fname = (document.getElementById("loginFullnameInput").value || "").trim() || uname;
       const pwd = (document.getElementById("loginPasswordInput").value || "").trim();
+      const chkRem = document.getElementById("loginRememberCheckbox");
+      const remember = chkRem ? !!chkRem.checked : true;
 
       if (uname.toLowerCase() === "admin" || uname.toLowerCase() === savedAdminGoogleEmail.toLowerCase()) {
         if (!verifyAdminSecret(pwd)) {
@@ -9588,17 +9901,19 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       }
 
+      const roleStr = isAdminMode ? "Quản trị viên" : "Cán bộ cập nhật 06/TD";
       const existing = officerAccounts.find(a => a.username === uname);
       if (!existing) {
-        officerAccounts.push({ username: uname, fullname: fname, role: isAdminMode ? "Quản trị viên" : "Cán bộ cập nhật 06/TD", isAdmin: isAdminMode });
+        officerAccounts.push({ username: uname, fullname: fname, role: roleStr, isAdmin: isAdminMode });
       }
-      currentOfficer = { username: uname, fullname: fname, role: isAdminMode ? "Quản trị viên" : "Cán bộ cập nhật 06/TD" };
+      currentOfficer = { username: uname, fullname: fname, role: roleStr };
+      saveOfficerSessionToStorage(uname, fname, roleStr, isAdminMode, pwd, remember);
       updateOfficerHeaderUI();
       updateAdminUI();
       closeOfficerLoginModal();
       renderCurrentSheet();
       logOfficerAction(`Đăng nhập hệ thống (${isAdminMode ? 'Quản trị viên' : 'Cán bộ'})`);
-      showToast(`Xin chào ${fname} (@${uname})!`);
+      showToast(`Xin chào ${fname} (@${uname})!${remember ? ' (Đã lưu đăng nhập)' : ''}`);
     }
 
     function addNewOfficerAccount() {
@@ -9785,12 +10100,48 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
     }
 
+    function handleSearchInputWithAutoSheetJump(val) {
+      const cSearch = document.getElementById("compactSearchInput");
+      if (cSearch && cSearch.value !== val) cSearch.value = val;
+      const q = String(val || "").trim().toLowerCase();
+      if (q && Array.isArray(appSheets) && appSheets.length > 0) {
+        const curSh = appSheets[currentSheetIdx];
+        const curHasExactSoku = curSh && (curSh.rows || []).some(r => String(r.ma_mon_vay || "").trim().toLowerCase() === q);
+        const curHasAnyMatch = curSh && (curSh.rows || []).some(r =>
+          (r.ten_kh || "").toLowerCase().includes(q) ||
+          (r.ma_kh || "").toLowerCase().includes(q) ||
+          (r.ma_mon_vay || "").toLowerCase().includes(q) ||
+          (r.to_truong || "").toLowerCase().includes(q)
+        );
+        let jumpIdx = -1;
+        if (!curHasExactSoku) {
+          jumpIdx = appSheets.findIndex((sh, idx) =>
+            idx !== currentSheetIdx && (sh.rows || []).some(r => String(r.ma_mon_vay || "").trim().toLowerCase() === q)
+          );
+        }
+        if (jumpIdx === -1 && !curHasAnyMatch && /^\d{5,}$/.test(q)) {
+          jumpIdx = appSheets.findIndex((sh, idx) =>
+            idx !== currentSheetIdx && (sh.rows || []).some(r => String(r.ma_mon_vay || "").toLowerCase().includes(q))
+          );
+        }
+        if (jumpIdx >= 0) {
+          currentSheetIdx = jumpIdx;
+          userManuallySelectedSheet = true;
+          const cSel = document.getElementById("compactSheetSelect");
+          if (cSel) cSel.value = String(jumpIdx);
+          renderSheetTabs();
+          showToast(`🔎 Tìm thấy mã món vay ở sheet "${appSheets[jumpIdx].name}" — đã tự động nhảy sheet!`);
+        }
+      }
+      renderCurrentSheet();
+    }
+
     function syncCompactSearch(val) {
       const mainSearch = document.getElementById("searchInput");
       if (mainSearch) {
         mainSearch.value = val;
-        renderCurrentSheet();
       }
+      handleSearchInputWithAutoSheetJump(val);
     }
 
     function syncCompactXa(val) {
@@ -9799,6 +10150,20 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         mainXa.value = val;
         onFilterXaChange();
       }
+    }
+
+    function syncCompactDgd(val) {
+      const mainDgd = document.getElementById("filterDgd");
+      if (mainDgd) {
+        mainDgd.value = val;
+      }
+      renderCurrentSheet();
+    }
+
+    function onFilterDgdChange(val) {
+      const cDgd = document.getElementById("compactFilterDgd");
+      if (cDgd && cDgd.value !== val) cDgd.value = val;
+      renderCurrentSheet();
     }
 
     function loadSavedAdminEmailFromStorage() {
@@ -10416,11 +10781,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
       // Tiny tick/note deltas will be applied AFTER full sheet restore so latest ticks always win
 
+      let lsSavedAtMs = 0;
       // 1. Synchronous restore from localStorage first
       try {
         const rawDelta = localStorage.getItem(LS_DELTA_KEY);
         if (rawDelta) {
           const parsed = JSON.parse(rawDelta);
+          if (parsed && parsed.savedAt) lsSavedAtMs = Date.parse(parsed.savedAt) || 0;
           if (parsed && Array.isArray(parsed.sheets) && parsed.sheets.length > 0) {
             appSheets = parsed.sheets.map((s, sIdx) => ({
               name: s.name,
@@ -10475,9 +10842,63 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       } catch (e) {}
 
-      // 2. Asynchronous restore from IndexedDB (for large uploaded PDF/Image signatures)
+      // 1b. Synchronous merge of lightweight added old-month rows (immune to localStorage 5MB quota)
+      try {
+        const rawAddedOld = localStorage.getItem("nhcsxh_06td_added_old_rows_v1");
+        if (rawAddedOld) {
+          const addedMap = JSON.parse(rawAddedOld);
+          if (addedMap && typeof addedMap === "object" && Object.keys(addedMap).length > 0) {
+            const addedSheetsArr = Object.keys(addedMap).map(shName => ({ name: shName, rows: addedMap[shName] }));
+            if (typeof mergeOldMonthSheetsAdditive === "function") {
+              const mRes = mergeOldMonthSheetsAdditive(addedSheetsArr, null, true);
+              if (mRes && mRes.totalAddedRows > 0) restoredAny = true;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. Asynchronous restore from IndexedDB (full sheets + large uploaded PDF/Image signatures)
       const idbState = await loadFromIndexedDB("full_state_v2");
       if (idbState) {
+        const idbSavedAtMs = idbState.savedAt ? (Date.parse(idbState.savedAt) || 0) : 0;
+        if (Array.isArray(idbState.sheets) && idbState.sheets.length > 0 && (!restoredAny || idbSavedAtMs >= lsSavedAtMs)) {
+          appSheets = idbState.sheets.map((s, sIdx) => ({
+            name: s.name,
+            rows: (s.rows || []).map((r, rIdx) => ({
+              id: `s${sIdx}_r${rIdx}`,
+              xa_code: r[0] || "I",
+              xa_name: r[1] || "Xã Mường Luân",
+              dgd_code: r[2] || "A",
+              dgd_name: r[3] || "ĐGD Chiềng Sơ",
+              to_truong: r[4] || "",
+              ma_kh: String(r[5] || ""),
+              ten_kh: r[6] || "",
+              ma_mon_vay: String(r[7] || ""),
+              chuong_trinh: String(r[8] || "HONGHEO"),
+              so_tien: Number(r[9] || 0),
+              ngay_gn: r[10] || "",
+              hdt: formatHdtDisplay(r[11] || "HND"),
+              ngay_bg_kt: r[12] || "",
+              ke_toan_nhan: r[13] === 1 || String(r[13]).toLowerCase() === "đã nhận" || r[13] === true,
+              ghi_chu: r[14] || "",
+              cbtd_nhan_ngay: r[15] || "",
+              muc_dich: String(r[16] || "").trim()
+            }))
+          }));
+          try {
+            const rawAddedOld2 = localStorage.getItem("nhcsxh_06td_added_old_rows_v1");
+            if (rawAddedOld2) {
+              const addedMap2 = JSON.parse(rawAddedOld2);
+              if (addedMap2 && typeof addedMap2 === "object") {
+                const addedSheetsArr2 = Object.keys(addedMap2).map(shName => ({ name: shName, rows: addedMap2[shName] }));
+                if (typeof mergeOldMonthSheetsAdditive === "function") {
+                  mergeOldMonthSheetsAdditive(addedSheetsArr2, null, true);
+                }
+              }
+            }
+          } catch (e2) {}
+          currentSheetIdx = getLatestMonthlySheetIndex();
+        }
         if (idbState.signatureBank && typeof idbState.signatureBank === "object") {
           signatureBank = { ...signatureBank, ...idbState.signatureBank };
         }
@@ -10838,10 +11259,32 @@ function openHistoryReviewModal() {
       } catch (e) {}
     }
 
+    function reapplyAddedOldRowsFromStorage() {
+      try {
+        const rawAddedOld = localStorage.getItem("nhcsxh_06td_added_old_rows_v1");
+        if (rawAddedOld) {
+          const addedMap = JSON.parse(rawAddedOld);
+          if (addedMap && typeof addedMap === "object" && Object.keys(addedMap).length > 0) {
+            const addedSheetsArr = Object.keys(addedMap).map(shName => ({ name: shName, rows: addedMap[shName] }));
+            if (typeof mergeOldMonthSheetsAdditive === "function") {
+              return mergeOldMonthSheetsAdditive(addedSheetsArr, null, true);
+            }
+          }
+        }
+      } catch (e) {}
+      return { totalAddedRows: 0, touchedSheets: 0 };
+    }
+
     function applyCloudPayloadObject(gasData) {
       if (!gasData || typeof gasData !== "object") return false;
       let changed = false;
       if (Array.isArray(gasData.sheets) && gasData.sheets.length > 0) {
+        const prevExtraBySheet = {};
+        appSheets.forEach(sh => {
+          if (!sh || !sh.name || !Array.isArray(sh.rows)) return;
+          prevExtraBySheet[sh.name.trim().toLowerCase()] = { name: sh.name, rows: sh.rows.slice() };
+        });
+
         appSheets = gasData.sheets.map((s, sIdx) => ({
           name: s.name,
           rows: s.rows.map((r, rIdx) => ({
@@ -10857,7 +11300,27 @@ function openHistoryReviewModal() {
             muc_dich: String(r[16] || "").trim()
           }))
         }));
+        Object.keys(prevExtraBySheet).forEach(k => {
+          const prevSh = prevExtraBySheet[k];
+          let targetSh = appSheets.find(s => s.name && s.name.trim().toLowerCase() === k);
+          if (!targetSh) {
+            appSheets.push({ name: prevSh.name, rows: prevSh.rows });
+            return;
+          }
+          const seenSoku = new Set(targetSh.rows.map(r => String(r.ma_mon_vay || "").trim()).filter(Boolean));
+          prevSh.rows.forEach(pr => {
+            const soku = String(pr.ma_mon_vay || "").trim();
+            if (soku && !seenSoku.has(soku)) {
+              targetSh.rows.push(pr);
+              seenSoku.add(soku);
+            }
+          });
+        });
+        reapplyAddedOldRowsFromStorage();
         changed = true;
+      } else {
+        const reRes = reapplyAddedOldRowsFromStorage();
+        if (reRes && reRes.totalAddedRows > 0) changed = true;
       }
       if (gasData.tinyTicks && typeof gasData.tinyTicks === "object") {
         if (applyTinyTicksObject(gasData.tinyTicks)) changed = true;
@@ -11028,6 +11491,186 @@ function openHistoryReviewModal() {
       }
 
       return addedOrUpdated;
+    }
+
+    function parseMonthOrderClient(name) {
+      const s = String(name || "").trim();
+      if (!s) return 0;
+      const m = s.match(/^(?:th[aá]ng|thang)\s*(\d{1,2})\s*[-/.\s]\s*(\d{4})$/i);
+      if (!m) return 0;
+      const month = parseInt(m[1], 10);
+      const year = parseInt(m[2], 10);
+      if (month < 1 || month > 12 || year < 2020 || year > 2100) return 0;
+      return year * 100 + month;
+    }
+
+    // Đồng bộ BỔ SUNG an toàn cho các tháng từ Tháng 10/2026 trở về trước:
+    // - TUYỆT ĐỐI KHÔNG xoá hay ghi đè tích Đã nhận, Ngày BG, Ghi chú, CBTD nhận ngày cũ.
+    // - Chỉ thêm mới các món vay đã giải ngân chưa có trên bảng vào đúng các cột của tháng đó.
+    function saveAddedOldRowsDeltaToStorage(sheetName, compactRowArr) {
+      try {
+        const key = "nhcsxh_06td_added_old_rows_v1";
+        const cur = JSON.parse(localStorage.getItem(key) || "{}");
+        if (!Array.isArray(cur[sheetName])) cur[sheetName] = [];
+        const soku = String(compactRowArr[7] || "").trim();
+        if (soku && !cur[sheetName].some(x => String(x[7] || "").trim() === soku)) {
+          cur[sheetName].push(compactRowArr);
+          localStorage.setItem(key, JSON.stringify(cur));
+        }
+      } catch (e) {}
+    }
+
+    function mergeOldMonthSheetsAdditive(oldSheets, purposeMap, skipPersistDelta) {
+      let totalAddedRows = 0;
+      let touchedSheets = 0;
+      if (Array.isArray(oldSheets) && oldSheets.length > 0) {
+        oldSheets.forEach(cs => {
+          if (!cs || !cs.name || !Array.isArray(cs.rows) || cs.rows.length === 0) return;
+          const csOrder = Number(cs.order || 0) || parseMonthOrderClient(cs.name);
+          if (csOrder <= 0 || csOrder > 202610) return;
+
+          const targetIdx = appSheets.findIndex(s => {
+            const sOrder = parseMonthOrderClient(s.name);
+            return (sOrder > 0 && sOrder === csOrder) || s.name.trim().toLowerCase() === String(cs.name).trim().toLowerCase();
+          });
+          if (targetIdx < 0) return;
+
+          const targetSheet = appSheets[targetIdx];
+          if (!Array.isArray(targetSheet.rows)) targetSheet.rows = [];
+          const existingBySoku = new Map();
+          targetSheet.rows.forEach(r => {
+            const key = String(r.ma_mon_vay || "").trim();
+            if (key) existingBySoku.set(key, r);
+          });
+
+          let addedInSheet = 0;
+          cs.rows.forEach(r => {
+            const soku = String(r[7] || "").trim();
+            if (!soku) return;
+            const mdFromRow = String(r[16] || "").trim();
+            const mdFromMap = (purposeMap && purposeMap[soku]) ? String(purposeMap[soku]).trim() : "";
+            const purposeVal = mdFromRow || mdFromMap;
+
+            const existing = existingBySoku.get(soku);
+            if (existing) {
+              // Giữ nguyên 100% tích Đã nhận cũ; chỉ bổ sung Mục đích nếu đang trống
+              if (!existing.muc_dich && purposeVal) existing.muc_dich = purposeVal;
+              if (!existing.ke_toan_nhan && (r[13] === 1 || r[13] === true || String(r[13]).toLowerCase() === "đã nhận")) {
+                existing.ke_toan_nhan = true;
+              }
+              return;
+            }
+
+            const h = resolveStandardHierarchyClient(r[1], r[3]);
+            const newRow = {
+              id: `s${targetIdx}_add_${soku}_${targetSheet.rows.length}`,
+              xa_code: r[0] || h.xa_code,
+              xa_name: r[1] || h.xa_name,
+              dgd_code: r[2] || h.dgd_code,
+              dgd_name: r[3] || h.dgd_name,
+              to_truong: r[4] || "",
+              ma_kh: String(r[5] || ""),
+              ten_kh: r[6] || "",
+              ma_mon_vay: soku,
+              chuong_trinh: String(r[8] || "HONGHEO"),
+              so_tien: Number(r[9] || 0),
+              ngay_gn: r[10] || "",
+              hdt: formatHdtDisplay(r[11] || "HND"),
+              ngay_bg_kt: r[12] || "",
+              ke_toan_nhan: r[13] === 1 || r[13] === true || String(r[13]).toLowerCase() === "đã nhận",
+              ghi_chu: r[14] || "",
+              cbtd_nhan_ngay: r[15] || "",
+              muc_dich: purposeVal
+            };
+            targetSheet.rows.push(newRow);
+            existingBySoku.set(soku, newRow);
+            if (!skipPersistDelta) {
+              saveAddedOldRowsDeltaToStorage(targetSheet.name, [
+                newRow.xa_code, newRow.xa_name, newRow.dgd_code, newRow.dgd_name,
+                newRow.to_truong, newRow.ma_kh, newRow.ten_kh, newRow.ma_mon_vay,
+                newRow.chuong_trinh, newRow.so_tien, newRow.ngay_gn, newRow.hdt,
+                newRow.ngay_bg_kt, newRow.ke_toan_nhan ? 1 : 0, newRow.ghi_chu,
+                newRow.cbtd_nhan_ngay, newRow.muc_dich
+              ]);
+            }
+            addedInSheet++;
+            totalAddedRows++;
+          });
+
+          if (addedInSheet > 0) touchedSheets++;
+        });
+      }
+
+      if (purposeMap && typeof purposeMap === "object") {
+        appSheets.forEach(sh => {
+          if (!sh || !Array.isArray(sh.rows)) return;
+          sh.rows.forEach(r => {
+            if (!r.muc_dich && r.ma_mon_vay && purposeMap[r.ma_mon_vay]) {
+              r.muc_dich = String(purposeMap[r.ma_mon_vay]).trim();
+            }
+          });
+        });
+      }
+
+      return { totalAddedRows, touchedSheets };
+    }
+
+    async function syncOldMonthsFromCloudSafe() {
+      const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+      const btn = document.getElementById("btnSyncOldMonths06");
+      if (!url || !url.startsWith("https://")) {
+        showToast("Vui lòng nhập URL Web App (https://script.google.com/...)!");
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang đồng bộ T10 trở về trước...";
+      }
+      try {
+        const curSh = appSheets[currentSheetIdx];
+        const curOrder = curSh ? parseMonthOrderClient(curSh.name) : 0;
+        const reqParams = { api: "old_month_sheets" };
+        if (curOrder > 0 && curOrder <= 202610) {
+          reqParams.sh = curSh.name;
+        }
+        const [oldRes, stateData, extraRes] = await Promise.all([
+          jsonpCallAppsScript(url, reqParams, 35000),
+          jsonpCallAppsScript(url, { api: "state" }, 20000).catch(() => null),
+          jsonpCallAppsScript(url, { api: "extra_sheets" }, 35000).catch(() => null)
+        ]);
+        if (!oldRes || oldRes.status !== "ok") {
+          throw new Error((oldRes && oldRes.message) ? oldRes.message : "Apps Script chưa cập nhật hàm old_month_sheets (hãy Deploy lại 06TD_AppsScript_v35.gs).");
+        }
+        if (extraRes && extraRes.status === "ok" && Array.isArray(extraRes.sheets)) {
+          mergeExtraSheetsFromCloud(extraRes.sheets, extraRes.purposeMap || null);
+        }
+        const merged = mergeOldMonthSheetsAdditive(oldRes.sheets || [], oldRes.purposeMap || null);
+        if (stateData && stateData.tinyTicks) {
+          applyTinyTicksObject(stateData.tinyTicks);
+        }
+        persistAllStateNow();
+        renderSheetTabs();
+        renderCurrentSheet();
+        if (selectedPrintRows && selectedPrintRows.length > 0) {
+          const bySoku = {};
+          appSheets.forEach(sh => (sh.rows || []).forEach(r => { if (r.ma_mon_vay) bySoku[r.ma_mon_vay] = r; }));
+          selectedPrintRows = selectedPrintRows.map(sr => (sr && sr.ma_mon_vay && bySoku[sr.ma_mon_vay]) ? bySoku[sr.ma_mon_vay] : sr);
+          renderPrint06View();
+        }
+        if (merged.totalAddedRows > 0) {
+          logOfficerAction(`Đồng bộ bổ sung +${merged.totalAddedRows} món giải ngân vào ${merged.touchedSheets} tháng (T10/2026 trở về trước)`);
+          showToast(`✅ Đã thêm bổ sung +${merged.totalAddedRows} món vay giải ngân vào ${merged.touchedSheets} tháng (T10 trở về trước), giữ nguyên 100% tích Đã nhận!`);
+        } else {
+          showToast("✅ Các tháng từ T10/2026 trở về trước đã đầy đủ món giải ngân (giữ nguyên 100% tích Đã nhận).");
+        }
+      } catch (err) {
+        showToast("❌ " + (err && err.message ? err.message : "Lỗi đồng bộ tháng cũ"));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "📥 Đồng bộ T10 trở về trước";
+        }
+      }
     }
 
     function openDeleteSheetModal() {
@@ -11426,7 +12069,7 @@ function readSheetRowsForExtraApi(sh) {
   return out;
 }
 
-function getExtraMonthSheetsObject() {
+function getExtraMonthSheetsObject(includeOld) {
   var sheetsOut = [];
   var purposeMap = {};
   try {
@@ -11438,7 +12081,7 @@ function getExtraMonthSheetsObject() {
       var name = sh.getName();
       var order = parseMonthOrderFromSheetName(name);
       // Only pull monthly sheets strictly newer than Thang 10 2026 (202610)
-      if (order > 202610) {
+      if (order > 202610 || (includeOld && order > 0)) {
         candidates.push({ sh: sh, name: name, order: order });
       } else if (order > 0 && sh.getLastRow() >= 2 && sh.getLastColumn() >= 16) {
         // Hydrate Mục đích sử dụng vốn (col P) for older sheets if synced from HTNV
@@ -11454,7 +12097,7 @@ function getExtraMonthSheetsObject() {
     for (var j = 0; j < candidates.length; j++) {
       var rows = readSheetRowsForExtraApi(candidates[j].sh);
       if (rows.length > 0) {
-        sheetsOut.push({ name: candidates[j].name, rows: rows });
+        sheetsOut.push({ name: candidates[j].name, order: candidates[j].order, rows: rows });
         for (var rIdx = 0; rIdx < rows.length; rIdx++) {
           if (rows[rIdx][7] && rows[rIdx][16]) {
             purposeMap[rows[rIdx][7]] = rows[rIdx][16];
@@ -11465,7 +12108,42 @@ function getExtraMonthSheetsObject() {
   } catch (err) {
     return { status: "error", message: String(err), sheets: [], purposeMap: {} };
   }
-  return { status: "ok", version: "v34", sheets: sheetsOut, purposeMap: purposeMap };
+  return { status: "ok", version: "v35", sheets: sheetsOut, purposeMap: purposeMap };
+}
+
+function getOldMonthSheetsObject(targetSheetName) {
+  var sheetsOut = [];
+  var purposeMap = {};
+  try {
+    var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
+    var allSheets = ss.getSheets();
+    var targetOrder = targetSheetName ? parseMonthOrderFromSheetName(targetSheetName) : 0;
+    var candidates = [];
+    for (var i = 0; i < allSheets.length; i++) {
+      var sh = allSheets[i];
+      var name = sh.getName();
+      var order = parseMonthOrderFromSheetName(name);
+      if (order > 0 && order <= 202610) {
+        if (targetOrder > 0 && order !== targetOrder) continue;
+        candidates.push({ sh: sh, name: name, order: order });
+      }
+    }
+    candidates.sort(function(a, b) { return a.order - b.order; });
+    for (var j = 0; j < candidates.length; j++) {
+      var rows = readSheetRowsForExtraApi(candidates[j].sh);
+      if (rows.length > 0) {
+        sheetsOut.push({ name: candidates[j].name, order: candidates[j].order, rows: rows });
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          if (rows[rIdx][7] && rows[rIdx][16]) {
+            purposeMap[rows[rIdx][7]] = rows[rIdx][16];
+          }
+        }
+      }
+    }
+  } catch (err) {
+    return { status: "error", message: String(err), sheets: [], purposeMap: {} };
+  }
+  return { status: "ok", version: "v35", sheets: sheetsOut, purposeMap: purposeMap };
 }
 
 function getExtraMonthSheetsForClient() {
@@ -11533,6 +12211,20 @@ function syncFromOraclePayload(payload) {
   try {
     var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
     var sh = ss.getSheetByName(sheetName);
+    if (!sh) {
+      // Khớp sheet tháng theo thứ tự tháng/năm (VD: "Thang 1 2026" khớp "THÁNG 1 2026" hoặc "THANG 9 2025")
+      var targetOrder = parseMonthOrderFromSheetName(sheetName);
+      if (targetOrder > 0) {
+        var existingSheets = ss.getSheets();
+        for (var exIdx = 0; exIdx < existingSheets.length; exIdx++) {
+          if (parseMonthOrderFromSheetName(existingSheets[exIdx].getName()) === targetOrder) {
+            sh = existingSheets[exIdx];
+            sheetName = sh.getName();
+            break;
+          }
+        }
+      }
+    }
     var createdNewSheet = false;
 
     if (!sh) {
@@ -12031,7 +12723,7 @@ function saveSigAssetToDriveServer(parsed) {
     };
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
     PropertiesService.getScriptProperties().deleteProperty("LAST_SIG_UPLOAD_ERR");
-    return { status: "ok", version: "v34", assetId: assetId, rowNum: targetRow };
+    return { status: "ok", version: "v35", assetId: assetId, rowNum: targetRow };
   } catch (err) {
     try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
     return { status: "error", message: String(err) };
@@ -12067,7 +12759,7 @@ function getSigAssetChunkServer(assetId, chunkIdx) {
     var start = c * SIG_ASSET_CHUNK_SIZE;
     return {
       status: "ok",
-      version: "v34",
+      version: "v35",
       chunk: c,
       totalChunks: totalChunks,
       data: content.substring(start, start + SIG_ASSET_CHUNK_SIZE)
@@ -12096,7 +12788,7 @@ function deleteSigAssetFromDriveServer(assetId) {
     var idx = loadSigAssetIndexServer();
     delete idx[id];
     PropertiesService.getScriptProperties().setProperty(SIG_ASSET_INDEX_PROP, JSON.stringify(idx));
-    return { status: "ok", version: "v34", deleted: id };
+    return { status: "ok", version: "v35", deleted: id };
   } catch (err) {
     return { status: "error", message: String(err) };
   } finally {
@@ -12205,7 +12897,11 @@ function doGet(e) {
   }
 
   if (p.api === "extra_sheets") {
-    return outputJsonOrJsonp(getExtraMonthSheetsObject(), cb);
+    return outputJsonOrJsonp(getExtraMonthSheetsObject(p.includeOld === "1"), cb);
+  }
+
+  if (p.api === "old_month_sheets") {
+    return outputJsonOrJsonp(getOldMonthSheetsObject(p.sh || ""), cb);
   }
 
   if (p.api === "delete_sheet") {
@@ -12430,7 +13126,7 @@ function loadStateForClient() {
     
     // Explicitly bind key UI handlers to window for Google Apps Script HtmlService compatibility
     Object.assign(window, {
-      switchMainView, selectSheet, jumpToLatestMonthlySheet, toggleCollapseTopRedBox, toggleMobileCardMode, adjustDgdInlineZoom, resetDgdInlineZoom, openDgdMasterZoomModal, uploadCurrentDgdMasterToCloudManual, openQuickRowSigReviewModal, closeQuickRowSigReviewModal, quickRowSetVerdict, handleQuickRowPersonalUpload, clearQuickRowPersonalSig, openQuickRowImageZoom, clearBorrowerSigOrLink, deleteDgdMasterSignatureSheet, closeDgdMasterZoomModal, setDgdModalZoom, stepDgdModalZoom, rotateDgdModalZoom, applyDgdModalZoomTransform, loadDgdMasterSheetFromCloudIfPresent, openMobileSigCaptureModal, openSigAuthGateModal, openInternalChatModal, toggleShowAlreadyReadChat, openIncomingChatFromBanner, hideIncomingChatBanner, requestChatNotificationPermission, toggleChangeAdminPassBox, submitChangeAdminPassword, requestAdminPasswordRecoveryEmail, closeInternalChatModal, switchChatMode, populateChatTargetRecipients, renderInternalChatMessages, toggleChatSigPickerDrawer, populateChatSigPickerOptions, attachSelectedCustomerSigToChat, clearChatPendingSigAttachment, sendCapturedSigToHoiFromModal, sendInternalChatMessage, syncChatMessagesWithCloud, openChatSigLightbox, closeSigAuthGateModal, switchSigAuthTab, populateSigRegDgdSelect, submitSigUserLogin, submitSigUserRegistration, logoutSigUserAccount, openAdminSigAccountsModal, closeAdminSigAccountsModal, setAdminAccFilter, toggleAdminCreateAccForm, closeAdminAccEditor, openAdminAccEditor, onToggleScopeAllXa, onScopeXaItemChange, onToggleScopeAllDgd, onScopeDgdItemChange, onToggleScopeAllHdt, onScopeHdtItemChange, saveAdminSigAccountForm, toggleLockSigAccount, deleteSigAccount, pullSigAccountsFromCloud, closeMobileSigCaptureModal, filterMobileSigCustomerOptions, onMobileSigCustomerSelectChange, setMobileSigSlot, handleMobileSigFileSelected, reprocessMobileSigPreview, saveMobileCapturedSignature, syncCompactSearch, syncCompactXa,
+      syncOldMonthsFromCloudSafe, switchMainView, selectSheet, jumpToLatestMonthlySheet, toggleCollapseTopRedBox, toggleMobileCardMode, adjustDgdInlineZoom, resetDgdInlineZoom, openDgdMasterZoomModal, uploadCurrentDgdMasterToCloudManual, openQuickRowSigReviewModal, closeQuickRowSigReviewModal, quickRowSetVerdict, handleQuickRowPersonalUpload, clearQuickRowPersonalSig, openQuickRowImageZoom, clearBorrowerSigOrLink, deleteDgdMasterSignatureSheet, closeDgdMasterZoomModal, setDgdModalZoom, stepDgdModalZoom, rotateDgdModalZoom, applyDgdModalZoomTransform, loadDgdMasterSheetFromCloudIfPresent, openMobileSigCaptureModal, openSigAuthGateModal, openInternalChatModal, toggleShowAlreadyReadChat, openIncomingChatFromBanner, hideIncomingChatBanner, requestChatNotificationPermission, toggleChangeAdminPassBox, submitChangeAdminPassword, requestAdminPasswordRecoveryEmail, closeInternalChatModal, switchChatMode, populateChatTargetRecipients, renderInternalChatMessages, toggleChatSigPickerDrawer, populateChatSigPickerOptions, attachSelectedCustomerSigToChat, clearChatPendingSigAttachment, sendCapturedSigToHoiFromModal, sendInternalChatMessage, syncChatMessagesWithCloud, openChatSigLightbox, closeSigAuthGateModal, switchSigAuthTab, populateSigRegDgdSelect, submitSigUserLogin, submitSigUserRegistration, logoutSigUserAccount, openAdminSigAccountsModal, closeAdminSigAccountsModal, setAdminAccFilter, toggleAdminCreateAccForm, closeAdminAccEditor, openAdminAccEditor, onToggleScopeAllXa, onScopeXaItemChange, onToggleScopeAllDgd, onScopeDgdItemChange, onToggleScopeAllHdt, onScopeHdtItemChange, saveAdminSigAccountForm, toggleLockSigAccount, deleteSigAccount, pullSigAccountsFromCloud, closeMobileSigCaptureModal, filterMobileSigCustomerOptions, onMobileSigCustomerSelectChange, setMobileSigSlot, handleMobileSigFileSelected, reprocessMobileSigPreview, saveMobileCapturedSignature, syncCompactSearch, syncCompactXa,
       openAdminAuthModal, closeAdminAuthModal, confirmUnlockAdminMode, lockAdminMode,
       saveAdminGoogleEmailOnly, saveAndLinkGoogleAdminAccount, toggleAutoPublishGoogleSites,
       triggerImmediateGoogleSitesPublish, copyFullHtmlForGoogleSites, downloadStandaloneUpdatedHtml,
@@ -12818,7 +13514,7 @@ function loadStateForClient() {
       function buildFullBackupSnapshotObject() {
         return {
           app: "NHCSXH_06TD_PGD_DBD",
-          version: "v34",
+          version: "v35",
           exportedAt: new Date().toISOString(),
           backupDate: getTodayYMD(),
           sheets: typeof appSheets !== "undefined" ? appSheets : [],
@@ -12949,68 +13645,6 @@ function loadStateForClient() {
         setTimeout(checkAndRunAutoDailyBackup, 4500);
         setInterval(checkAndRunAutoDailyBackup, 5 * 60 * 1000);
       });
-    })();
-  </script>
-
-  <!-- PWA Install App Banner -->
-  <div id="pwaInstallBanner" class="hidden fixed top-2 left-2 right-2 z-50 bg-teal-950 text-white border border-amber-400/70 rounded-2xl shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 no-print" style="max-width:520px;margin:0 auto;">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <img src="./icons/icon-192.png" alt="06/TD" class="w-9 h-9 rounded-xl border border-amber-300/60 flex-shrink-0" />
-      <div class="min-w-0">
-        <div class="text-xs font-extrabold text-amber-300 truncate">📲 Cài App 06/TD lên Điện thoại</div>
-        <div id="pwaInstallDesc" class="text-[11px] text-teal-100 leading-tight">Mở toàn màn hình, chụp chữ ký nhanh &amp; dùng được Offline</div>
-      </div>
-    </div>
-    <div class="flex items-center gap-1.5 flex-shrink-0">
-      <button type="button" id="btnPwaInstallNow" onclick="triggerPwaAndroidInstall()" class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm">Cài ngay</button>
-      <button type="button" onclick="dismissPwaInstallBanner()" class="w-7 h-7 rounded-full bg-white/15 text-white font-bold text-xs flex items-center justify-center">✕</button>
-    </div>
-  </div>
-  <script>
-    (function() {
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function() {
-          navigator.serviceWorker.register("./sw.js").catch(function() {});
-        });
-      }
-      var deferredPwaPrompt = null;
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      var dismissed = false;
-      try { dismissed = sessionStorage.getItem("pwa_banner_dismissed") === "1"; } catch (e) {}
-      window.addEventListener("beforeinstallprompt", function(e) {
-        e.preventDefault();
-        deferredPwaPrompt = e;
-        if (!isStandalone && !dismissed) {
-          var ban = document.getElementById("pwaInstallBanner");
-          var btn = document.getElementById("btnPwaInstallNow");
-          if (ban) ban.classList.remove("hidden");
-          if (btn) btn.classList.remove("hidden");
-        }
-      });
-      window.triggerPwaAndroidInstall = function() {
-        if (!deferredPwaPrompt) return;
-        deferredPwaPrompt.prompt();
-        deferredPwaPrompt.userChoice.finally(function() {
-          deferredPwaPrompt = null;
-          var ban = document.getElementById("pwaInstallBanner");
-          if (ban) ban.classList.add("hidden");
-        });
-      };
-      window.dismissPwaInstallBanner = function() {
-        try { sessionStorage.setItem("pwa_banner_dismissed", "1"); } catch (e) {}
-        var ban = document.getElementById("pwaInstallBanner");
-        if (ban) ban.classList.add("hidden");
-      };
-      var ua = navigator.userAgent || "";
-      var isIOS = /iPhone|iPad|iPod/i.test(ua);
-      if (isIOS && !isStandalone && !dismissed) {
-        window.addEventListener("load", function() {
-          var ban = document.getElementById("pwaInstallBanner");
-          var desc = document.getElementById("pwaInstallDesc");
-          if (desc) desc.innerHTML = "Trên Safari: bấm nút <strong>Chia sẻ (↑)</strong> → chọn <strong>Thêm vào MH chính</strong>";
-          if (ban) ban.classList.remove("hidden");
-        });
-      }
     })();
   </script>
 </body></html>
