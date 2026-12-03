@@ -643,6 +643,7 @@
       <button onclick="switchMainView('grid')" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">📊 Bảng</button>
       
       <button onclick="switchMainView('signatures')" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-[11px] font-semibold cursor-pointer">✍️ Chữ ký</button>
+      <button onclick="openUnhanded06TdReportModal()" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold cursor-pointer" title="Xem & xuất báo cáo các món chưa bàn giao Mẫu 06/TD">📋 Chưa BG</button>
       
       <button onclick="switchMainView('onlinesites')" class="px-2 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-bold cursor-pointer">🌐 Sites Online</button>
       <button onclick="exportCurrentSheetXlsx()" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">⬇ Excel</button>
@@ -723,6 +724,9 @@
         </button>
         <button id="navTabSignatures" onclick="switchMainView('signatures')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/90 hover:bg-rose-500 text-white shadow-sm border border-rose-300/40 transition">
           ✍️ Đối Chiếu Chữ Ký Theo Điểm GD (<span id="badgeSigCount">14</span>)
+        </button>
+        <button id="navTabUnhandedReport" onclick="openUnhanded06TdReportModal()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm border border-amber-200 transition cursor-pointer">
+          📋 Báo Cáo 06/TD Chưa Bàn Giao
         </button>
         <button id="navTabHtnvSql" onclick="switchMainView('htnv')" style="display:none !important;" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           📥 Nạp từ HTNV.exe &amp; SQL Gốc
@@ -1102,7 +1106,7 @@
             <span>📂 Upload Hàng Loạt Ảnh/PDF Cho Điểm GD Này</span>
             <input type="file" accept=".pdf,image/*" multiple="" onchange="handleBatchSignatureUpload(event)" class="hidden">
           </label>
-          <button onclick="seedDemoSignaturesForCurrentDgd()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-sm">
+          <button id="btnSeedDemoSigAdmin" onclick="seedDemoSignaturesForCurrentDgd()" class="admin-only-sig-btn hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-sm">
             ✨ Tạo Mẫu Chữ Ký Minh Họa Cho Điểm GD Này
           </button>
         </div>
@@ -1184,7 +1188,7 @@
               📤 Tải File PDF, JPG, PNG
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onchange="handleUploadDgdMasterSignatureSheet(event)" class="hidden">
             </label>
-            <button type="button" onclick="regenerateDefaultDgdMasterSheet()" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300" title="Tạo lại Bảng chữ ký tổng hợp từ danh sách các thành viên của Điểm giao dịch">
+            <button type="button" onclick="regenerateDefaultDgdMasterSheet()" class="admin-only-sig-btn hidden px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300" title="Tạo lại Bảng chữ ký tổng hợp từ danh sách các thành viên của Điểm giao dịch">
               🔄 Tạo Bảng Tự Động
             </button>
             <button type="button" id="btnUploadDgdMasterCloud" onclick="uploadCurrentDgdMasterToCloudManual()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer" title="Đẩy Bảng chữ ký Điểm GD hiện tại lên Google Drive Cloud để mọi máy tải xem nhanh">
@@ -1219,7 +1223,7 @@
           <div class="flex items-center gap-1">
             <button type="button" onclick="openDgdMasterZoomModal()" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-extrabold shadow-sm">🔍 Phóng to toàn màn hình</button>
             <button type="button" onclick="loadDgdMasterSheetFromCloudIfPresent(getActiveDgdKey(), true)" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold" title="Tải ảnh Bảng chữ ký ĐGD đã lưu trên Google Drive Cloud">☁️ Tải ảnh Cloud</button>
-            <button type="button" onclick="deleteDgdMasterSignatureSheet()" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold" title="Xóa Bảng chữ ký chung Điểm GD để tải lại hoặc dùng chữ ký cá nhân">🗑️ Xóa Bảng ĐGD</button>
+            <button type="button" id="btnDeleteDgdMasterSig" onclick="deleteDgdMasterSignatureSheet()" class="admin-or-kt-sig-btn hidden px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold" title="Xóa Bảng chữ ký chung Điểm GD để tải lại hoặc dùng chữ ký cá nhân">🗑️ Xóa Bảng ĐGD</button>
           </div>
         </div>
 
@@ -2161,7 +2165,73 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- =====================================================================
        MODAL: ĐĂNG NHẬP TÊN ĐĂNG NHẬP CÁN BỘ THEO DÕI ONLINE
        ===================================================================== -->
-  <div id="modalOfficerLogin" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 no-print">
+  <div id="modalUnhanded06TdReport" class="fixed inset-0 bg-slate-950/80 z-[65] hidden items-center justify-center p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-amber-400 overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">NHCSXH PGD Điện Biên Đông</div>
+          <h3 class="text-sm sm:text-base font-extrabold truncate">📋 Báo Cáo Món Vay Chưa Giao Nhận Mẫu 06/TD</h3>
+        </div>
+        <button type="button" onclick="closeUnhanded06TdReportModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex-shrink-0 cursor-pointer">✕ Đóng</button>
+      </div>
+
+      <!-- Filters & Export Actions -->
+      <div class="bg-slate-50 border-b border-slate-200 px-3 py-2.5 space-y-2 flex-shrink-0">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+          <select id="repUnhandedScope" onchange="renderUnhanded06TdReportView()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800">
+            <option value="current">📅 Tháng đang mở</option>
+            <option value="all_months">📚 Tất cả các tháng</option>
+          </select>
+          <select id="repUnhandedXa" onchange="onRepUnhandedXaChange()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800">
+            <option value="ALL">-- Tất cả 6 Xã --</option>
+            <option value="I">I. Xã Mường Luân</option>
+            <option value="II">II. Xã Na Son</option>
+            <option value="III">III. Xã Phình Giàng</option>
+            <option value="IV">IV. Xã Pu Nhi</option>
+            <option value="V">V. Xã Tìa Dình</option>
+            <option value="VI">VI. Xã Xa Dung</option>
+          </select>
+          <select id="repUnhandedDgd" onchange="renderUnhanded06TdReportView()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800">
+            <option value="ALL">-- Tất cả Điểm GD --</option>
+          </select>
+          <input id="repUnhandedSearch" type="text" oninput="renderUnhanded06TdReportView()" placeholder="🔍 Tìm tên KH, mã vay..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="repUnhandedSummaryBadge" class="text-xs font-extrabold text-rose-900 bg-rose-100 border border-rose-300 px-2.5 py-1 rounded-lg">
+            Chưa bàn giao: 0 món • 0 đ
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="exportUnhanded06TdXlsx(true)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+              📗 Xuất Excel (.xlsx)
+            </button>
+            <button type="button" onclick="exportUnhanded06TdPdf(true)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+              📕 Xuất PDF / In (.pdf)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body: Desktop Table + Mobile Responsive Cards -->
+      <div id="repUnhandedReportBody" class="flex-1 overflow-y-auto p-2.5 sm:p-3.5 bg-slate-100/70"></div>
+    </div>
+  </div>
+
+  <!-- id="modalQuickViewUploadedSigs" class="fixed inset-0 bg-slate-950/80 z-[60] hidden items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-teal-300 overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-900 to-emerald-800 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-200">👁️ Xem Chữ Ký Đã Upload</div>
+          <div id="quickViewUploadedSigTitle" class="text-sm font-extrabold truncate">Khách hàng</div>
+        </div>
+        <button type="button" onclick="closeMobileQuickViewUploadedSigs()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">✕ Đóng</button>
+      </div>
+      <div id="quickViewUploadedSigBody" class="p-3.5 overflow-y-auto space-y-3 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- id="modalOfficerLogin" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
         <div class="flex items-center gap-2">
@@ -2878,6 +2948,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       <span class="text-base leading-none mb-0.5">✍️</span>
       <span>Chữ ký</span>
     </button>
+    <button type="button" onclick="openUnhanded06TdReportModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-amber-700 hover:text-amber-900">
+      <span class="text-base leading-none mb-0.5">📋</span>
+      <span>Chưa BG</span>
+    </button>
     <button type="button" onclick="openInternalChatModal()" class="relative flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
       <span class="text-base leading-none mb-0.5">💬</span>
       <span>Nhắn tin</span>
@@ -3416,6 +3490,133 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       showToast("🔒 Đã khóa danh sách quản lý (Chỉ Người Quản Trị mới được sửa).");
     }
 
+    function isKeToanOfficer(user) {
+      if (!user) return false;
+      if (user.role === "ketoan") return true;
+      const uname = String(user.username || "").toLowerCase();
+      const fname = String(user.fullName || user.fullname || "").toLowerCase();
+      return uname.includes("ketoan") || fname.includes("kế toán");
+    }
+
+    function canCurrentUserDeleteOrEditSig() {
+      if (isAdminMode) return true;
+      if (typeof getEffectiveSigUser === "function") {
+        const sigUser = getEffectiveSigUser();
+        if (sigUser && (sigUser.isAdmin || isKeToanOfficer(sigUser))) return true;
+      }
+      if (typeof currentOfficer !== "undefined" && isKeToanOfficer(currentOfficer)) return true;
+      return false;
+    }
+
+    function refreshSigPermissionButtonsVisibility() {
+      const allowAdmin = !!isAdminMode;
+      const allowDelEdit = canCurrentUserDeleteOrEditSig();
+      document.querySelectorAll(".admin-only-sig-btn").forEach(el => {
+        el.classList.toggle("hidden", !allowAdmin);
+      });
+      document.querySelectorAll(".admin-or-kt-sig-btn").forEach(el => {
+        el.classList.toggle("hidden", !allowDelEdit);
+      });
+    }
+
+    function openMobileQuickViewUploadedSigs(soku, xaCode, dgdName) {
+      const modal = document.getElementById("modalQuickViewUploadedSigs");
+      const titleEl = document.getElementById("quickViewUploadedSigTitle");
+      const bodyEl = document.getElementById("quickViewUploadedSigBody");
+      if (!modal || !bodyEl) return;
+
+      const sheet = appSheets[currentSheetIdx];
+      const r = (typeof findRowBySoku === "function") ? findRowBySoku(soku) : null;
+      const targetDgd = dgdName || (r ? r.dgd_name : "") || "";
+      const sName = sheet ? String(sheet.name || "Sheet").trim() : "Sheet";
+
+      if (titleEl) {
+        titleEl.textContent = r
+          ? `${r.ten_kh} (${r.ma_mon_vay})`
+          : `Mã món vay: ${soku}`;
+      }
+
+      const sections = [];
+
+      // 1. Chữ ký chung của riêng Điểm giao dịch đó
+      const masterKey = `${sName}__${targetDgd}`;
+      const masterObj = (typeof dgdMasterSheetBank === "object" && dgdMasterSheetBank) ? dgdMasterSheetBank[masterKey] : null;
+      if (masterObj && masterObj.customDataUrl) {
+        sections.push(`
+          <div class="bg-white border-2 border-indigo-300 rounded-xl p-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="text-xs font-extrabold text-indigo-900">📋 Bảng chữ ký Điểm GD — ${escapeHtml(targetDgd)}</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(sName)}</span>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2 flex items-center justify-center">
+              <img src="${masterObj.customDataUrl}" alt="Bảng chữ ký ĐGD" onclick="openChatSigLightbox(this.src, 'Bảng chữ ký ĐGD - ${escapeHtml(targetDgd)}')" class="max-h-64 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+            </div>
+          </div>`);
+      }
+
+      // 2. Chữ ký đã upload của riêng khách hàng đó
+      const sig = signatureBank[soku] || {};
+      const custImgBlocks = [];
+      if (sig.refSigDataUrl) {
+        custImgBlocks.push(`
+          <div class="bg-slate-50 border border-teal-200 rounded-lg p-2">
+            <div class="text-xs font-extrabold text-teal-900 mb-1.5">📄 Chữ ký gốc / Ngân hàng upload</div>
+            <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
+              <img src="${sig.refSigDataUrl}" alt="Chữ ký gốc" onclick="openChatSigLightbox(this.src, 'Chữ ký gốc - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+            </div>
+          </div>`);
+      }
+      if (sig.actualSigDataUrl) {
+        custImgBlocks.push(`
+          <div class="bg-slate-50 border border-sky-200 rounded-lg p-2">
+            <div class="text-xs font-extrabold text-sky-900 mb-1.5">📷 Chữ ký thực tế / Các bên upload</div>
+            <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
+              <img src="${sig.actualSigDataUrl}" alt="Chữ ký upload" onclick="openChatSigLightbox(this.src, 'Chữ ký upload - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+            </div>
+          </div>`);
+      }
+      if (sig.wrongSigDataUrl && sig.wrongSigDataUrl !== sig.actualSigDataUrl) {
+        custImgBlocks.push(`
+          <div class="bg-rose-50/50 border border-rose-300 rounded-lg p-2">
+            <div class="text-xs font-extrabold text-rose-800 mb-1.5">⚠️ Ảnh chữ ký sai đã đánh dấu</div>
+            <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
+              <img src="${sig.wrongSigDataUrl}" alt="Chữ ký sai" onclick="openChatSigLightbox(this.src, 'Chữ ký sai - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+            </div>
+          </div>`);
+      }
+
+      if (custImgBlocks.length > 0) {
+        sections.push(`
+          <div class="bg-white border-2 border-teal-400 rounded-xl p-2.5 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">👤 Chữ ký đã upload — ${escapeHtml(r ? r.ten_kh : soku)}</div>
+                <div class="text-[10.5px] text-slate-500 font-mono truncate">${escapeHtml(targetDgd)} • Tổ: ${escapeHtml(r ? (r.to_truong || '-') : '-')}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sig.status === 'mismatch' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'} flex-shrink-0">${sig.status === 'mismatch' ? '⚠️ Sai CK' : '✅ Đã gắn'}</span>
+            </div>
+            ${custImgBlocks.join("")}
+          </div>`);
+      } else {
+        sections.push(`
+          <div class="bg-white border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">
+            Chưa có chữ ký riêng nào được upload cho khách hàng <strong>${escapeHtml(r ? r.ten_kh : soku)}</strong>.
+          </div>`);
+      }
+
+      bodyEl.innerHTML = sections.join("") + `<div class="text-[11px] text-center text-slate-500 pt-1">💡 Chạm vào ảnh bất kỳ để phóng to toàn màn hình</div>`;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMobileQuickViewUploadedSigs() {
+      const modal = document.getElementById("modalQuickViewUploadedSigs");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
     function updateAdminUI() {
       const topBtn = document.getElementById("btnAdminLockToggle");
       const gridBadge = document.getElementById("gridAdminStatusBadge");
@@ -3459,6 +3660,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           onlineAdminContent.classList.add("opacity-40", "pointer-events-none", "select-none");
         }
       }
+      if (typeof refreshSigPermissionButtonsVisibility === 'function') refreshSigPermissionButtonsVisibility();
     }
 
     function notifyLockedField() {
@@ -3856,8 +4058,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                       <button onclick="openSingleLoan06TD('${r.id}')" class="px-1.5 py-0.5 bg-purple-100 hover:bg-purple-200 text-purple-900 rounded text-[11px] font-bold border border-purple-300" title="Bấm vào 1 người chỉ hiện đúng 1 Mẫu 06/TD của người đó">
                         🖨️ 06/TD
                       </button>
-                      <button onclick="openQuickRowSigReviewModal('${r.ma_mon_vay}')" class="px-1.5 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-800 rounded text-[10.5px] font-bold border border-rose-300" title="Xem nhanh chữ ký Điểm GD / cá nhân, tích Sai chữ ký & upload bản đối chiếu cá nhân">
-                        ${sigBadge}
+                      <button onclick="openQuickRowSigReviewModal('${r.ma_mon_vay}')" class="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-[11px] font-bold" title="Đối chiếu chữ ký khách hàng này">
+                        ✍️
                       </button>
                       <button onclick="deleteLoanRow('${r.id}')" class="px-1 py-0.5 text-slate-400 hover:text-rose-600 text-xs" title="${isAdminMode ? 'Xóa dòng này' : 'Chỉ Người Quản Trị mới được xóa dòng'}">✕</button>
                     </div>
@@ -5704,7 +5906,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             <div class="text-[11px] text-slate-600 font-mono">${escapeHtml(r.ma_mon_vay)} • ${formatCurrencyVND(r.so_tien)} đ</div>
             <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.xa_name || '')} - ${escapeHtml(r.dgd_name || '')} • TT: ${escapeHtml(r.to_truong || '-')}</div>
           </div>
-          ${existingThumb ? `<div class="flex flex-col items-end gap-1 flex-shrink-0"><img src="${existingThumb}" alt="CK hiện tại" class="h-11 w-20 object-contain bg-slate-50 border border-slate-300 rounded" /><button type="button" onclick="clearBorrowerSigOrLink('${escapeHtml(soku)}').then(()=>onMobileSigCustomerSelectChange())" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🗑️ ${sig && sig.linkedFromDgdMaster ? 'Gỡ liên kết ĐGD' : 'Xóa CK cũ'}</button></div>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-500 flex-shrink-0">Chưa có ảnh</span>`}
+          ${existingThumb ? `<div class="flex flex-col items-end gap-1 flex-shrink-0"><img src="${existingThumb}" alt="CK hiện tại" class="h-11 w-20 object-contain bg-slate-50 border border-slate-300 rounded" />${canCurrentUserDeleteOrEditSig() ? `<button type="button" onclick="clearBorrowerSigOrLink('${escapeHtml(soku)}').then(()=>onMobileSigCustomerSelectChange())" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🗑️ ${sig && sig.linkedFromDgdMaster ? 'Gỡ liên kết ĐGD' : 'Xóa CK cũ'}</button>` : ''}</div>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-500 flex-shrink-0">Chưa có ảnh</span>`}
         </div>`;
       infoBox.classList.remove("hidden");
       const refCmpImg = document.getElementById("mobileSigRefCompareImg");
@@ -5729,33 +5931,44 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function compressMobileSignatureImage(file, enhanceContrast) {
-      return new Promise((resolve, reject) => {
+      return new Promise(async (resolve, reject) => {
+        const renderSourceToDataUrl = (srcObj, natW, natH) => {
+          const maxDim = 1800;
+          const ratio = Math.min(1, maxDim / Math.max(1, natW), maxDim / Math.max(1, natH));
+          const w = Math.max(1, Math.round(natW * ratio));
+          const h = Math.max(1, Math.round(natH * ratio));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          if (enhanceContrast) {
+            try { ctx.filter = "contrast(1.12) brightness(1.03)"; } catch (e) {}
+          }
+          ctx.drawImage(srcObj, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+          resolve({ dataUrl, width: w, height: h });
+        };
+
+        try {
+          if (typeof createImageBitmap === "function") {
+            const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+            renderSourceToDataUrl(bmp, bmp.width, bmp.height);
+            if (typeof bmp.close === "function") bmp.close();
+            return;
+          }
+        } catch (e) {}
+
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Không thể đọc ảnh đã chọn"));
         reader.onload = (ev) => {
           const img = new Image();
           img.onerror = () => reject(new Error("Định dạng ảnh không hợp lệ"));
           img.onload = () => {
-            const maxW = 900;
-            const maxH = 600;
-            let w = img.naturalWidth || img.width;
-            let h = img.naturalHeight || img.height;
-            const ratio = Math.min(1, maxW / w, maxH / h);
-            w = Math.max(1, Math.round(w * ratio));
-            h = Math.max(1, Math.round(h * ratio));
-
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, w, h);
-            if (enhanceContrast) {
-              ctx.filter = "contrast(1.35) brightness(1.06)";
-            }
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            resolve({ dataUrl, width: w, height: h });
+            renderSourceToDataUrl(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
           };
           img.src = ev.target.result;
         };
@@ -6722,7 +6935,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                          <div class="text-xs font-bold text-rose-700">${escapeHtml(r.ghi_chu || 'Sai chữ ký')}</div>
                          <div class="flex items-center gap-2 mt-1">
                            <button onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="text-[11px] text-rose-700 underline font-bold">🔍 Xem ảnh</button>
-                           ${isAdminMode ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-bold">✕ Xóa sai CK</button>` : `<span class="text-[11px] text-slate-400">🔒 Khóa</span>`}
+                           ${canCurrentUserDeleteOrEditSig() ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-bold">✕ Xóa sai CK</button>` : `<span class="text-[11px] text-slate-400">🔒 Khóa</span>`}
                          </div>
                        </div>
                      </div>`
@@ -6742,7 +6955,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                       </div>
                       <div class="text-right flex-shrink-0">
                         <div class="font-extrabold text-[14.5px] font-mono text-blue-800">${formatCurrencyVND(r.so_tien)} đ</div>
-                        <div class="text-[11px] text-slate-500">GN: ${escapeHtml(r.ngay_gn || '-')} • ${escapeHtml(r.hdt || '')}</div>
+                        <div class="text-[11px] text-slate-500">GN: ${escapeHtml(formatNgayGnDisplay(r.ngay_gn) || '-')} • ${escapeHtml(r.hdt || '')}</div>
                       </div>
                     </div>
 
@@ -6767,9 +6980,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
                       </button>
-                      <button type="button" onclick="openQuickRowSigReviewModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300">
-                        ✍️ Đối chiếu
-                      </button>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="openQuickRowSigReviewModal('${r.ma_mon_vay}')" class="py-2 px-1 rounded-xl text-[11.5px] font-bold bg-rose-50 text-rose-800 border border-rose-300 truncate">
+                          ✍️ Đối chiếu
+                        </button>
+                        <button type="button" onclick="openMobileQuickViewUploadedSigs('${r.ma_mon_vay}', '${escapeHtml(r.xa_code || '')}', '${escapeHtml(r.dgd_name || '')}')" class="py-2 px-1 rounded-xl text-[11.5px] font-extrabold bg-teal-600 text-white border border-teal-700 shadow-sm truncate">
+                          👁️ Xem CK
+                        </button>
+                      </div>
                     </div>
                   </div>`;
               });
@@ -8313,6 +8531,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     async function clearBorrowerSigOrLink(soku) {
+      if (!canCurrentUserDeleteOrEditSig()) {
+        showToast("🔒 Chỉ Quản trị hoặc Cán bộ Kế toán mới có quyền xoá / sửa ảnh chữ ký đã upload!");
+        return;
+      }
       const perm = canUserUploadSigForSoku(soku);
       if (!perm.ok) {
         handleSigPermissionDenied(perm, soku);
@@ -8338,6 +8560,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     async function deleteDgdMasterSignatureSheet() {
+      if (!canCurrentUserDeleteOrEditSig()) {
+        showToast("🔒 Chỉ Quản trị hoặc Cán bộ Kế toán mới có quyền xoá Bảng chữ ký ĐGD!");
+        return;
+      }
       const perm = canUserUploadDgdMaster();
       if (!perm.ok) {
         if (perm.reason === "not_logged_in") openSigAuthGateModal("", "login");
@@ -8753,7 +8979,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <button onclick="openPdfCropperModal('${r.ma_mon_vay}')" class="px-1.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded border border-indigo-200 text-[10.5px] font-bold" title="Soi chồng lớp hoặc cắt từ file PDF">
                 🔍 Soi
               </button>
-              ${(sig.actualSigDataUrl || sig.linkedFromDgdMaster) ? `<button type="button" onclick="clearBorrowerSigOrLink('${r.ma_mon_vay}')" class="px-1.5 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded border border-rose-200 text-[10.5px] font-bold" title="Xóa liên kết ĐGD hoặc ảnh cũ để tải chữ ký cá nhân">🗑️ Xóa</button>` : ""}
+              ${((sig.actualSigDataUrl || sig.linkedFromDgdMaster) && canCurrentUserDeleteOrEditSig()) ? `<button type="button" onclick="clearBorrowerSigOrLink('${r.ma_mon_vay}')" class="px-1.5 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded border border-rose-200 text-[10.5px] font-bold" title="Xóa liên kết ĐGD hoặc ảnh cũ để tải chữ ký cá nhân">🗑️ Xóa</button>` : ""}
             </div>
           </td>
           <td class="border border-slate-200 px-2 py-2 text-center">
@@ -8764,7 +8990,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <button onclick="quickSetSigVerdict('${r.ma_mon_vay}', 'matched')" class="w-full py-1 px-2 rounded font-bold text-xs border transition ${isMatched ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300'}">
                 ☑ ${isMatched ? 'Chữ ký Khớp đúng' : 'Đánh dấu: Khớp đúng'}
               </button>
-              ${(isMismatch || r.ghi_chu) ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="w-full py-0.5 px-2 rounded font-bold text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800">✕ Xóa đánh dấu nhầm</button>` : ''}
+              ${((isMismatch || r.ghi_chu) && canCurrentUserDeleteOrEditSig()) ? `<button onclick="clearRowGhiChuAndWrongSig('${r.id}', '${r.ma_mon_vay}')" class="w-full py-0.5 px-2 rounded font-bold text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800">✕ Xóa đánh dấu nhầm</button>` : ''}
             </div>
           </td>
           <td class="border border-slate-200 px-2.5 py-2">
@@ -8775,10 +9001,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                   <img src="${wrongSigUrl}" alt="Ảnh chữ ký sai" onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="h-12 w-24 object-contain border border-rose-400 rounded bg-rose-50/30 cursor-pointer hover:scale-105 transition" />
                   <div class="flex flex-col gap-1">
                     <button onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="px-2 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded text-[10px] font-bold">🔍 Phóng to ảnh CK sai</button>
-                    <label class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-semibold cursor-pointer text-center border border-slate-300">
+                    ${canCurrentUserDeleteOrEditSig() ? `<label class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-semibold cursor-pointer text-center border border-slate-300">
                       📷 Đổi ảnh CK sai
                       <input type="file" accept=".pdf,image/*" onchange="uploadDirectBorrowerSig(event, '${r.ma_mon_vay}', 'wrong')" class="hidden" />
-                    </label>
+                    </label>` : ''}
                   </div>
                 </div>
               </div>
@@ -9643,31 +9869,332 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       updateCell(rowId, "ngay_gn", normalized);
     }
 
-    function collectUnhanded06TdRows(scope) {
+    function getScopeDisplayLabel(scope) {
+      if (scope === "all_months") return "Tổng hợp tất cả các tháng gộp lại";
+      if (typeof scope === "string" && scope.startsWith("sheet_")) {
+        const idx = Number(scope.slice(6));
+        if (!Number.isNaN(idx) && appSheets[idx]) return appSheets[idx].name;
+      }
+      return appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "Tháng đang mở";
+    }
+
+    function collectUnhanded06TdRows(scope, filterXa, filterDgd, filterSearch) {
       const list = [];
-      const targets = (scope === "all_months")
-        ? appSheets.filter(sh => !String(sh.name || "").toLowerCase().includes("sai sót"))
-        : (appSheets[currentSheetIdx] ? [appSheets[currentSheetIdx]] : []);
+      let targets = [];
+      if (scope === "all_months") {
+        targets = appSheets.filter(sh => !String(sh.name || "").toLowerCase().includes("sai sót"));
+      } else if (typeof scope === "string" && scope.startsWith("sheet_")) {
+        const idx = Number(scope.slice(6));
+        if (!Number.isNaN(idx) && appSheets[idx]) targets = [appSheets[idx]];
+      } else {
+        targets = appSheets[currentSheetIdx] ? [appSheets[currentSheetIdx]] : [];
+      }
+      const q = String(filterSearch || "").trim().toLowerCase();
       targets.forEach(sh => {
         (sh.rows || []).forEach(r => {
-          if (!r.ke_toan_nhan) {
-            list.push({ sheetName: sh.name, row: r });
+          if (r.ke_toan_nhan) return;
+          if (filterXa && filterXa !== "ALL" && r.xa_code !== filterXa) return;
+          if (filterDgd && filterDgd !== "ALL" && r.dgd_name !== filterDgd) return;
+          if (q) {
+            const hay = `${r.ten_kh || ""} ${r.ma_kh || ""} ${r.ma_mon_vay || ""} ${r.to_truong || ""} ${r.dgd_name || ""}`.toLowerCase();
+            if (!hay.includes(q)) return;
           }
+          list.push({ sheetName: sh.name, row: r });
         });
       });
       return list;
     }
 
-    function exportUnhanded06TdXlsx() {
-      const scopeEl = document.getElementById("unhandedReportScope");
-      const scope = scopeEl ? scopeEl.value : "current";
-      const items = collectUnhanded06TdRows(scope);
+    function populateRepUnhandedDgdDropdown() {
+      const xaVal = (document.getElementById("repUnhandedXa") && document.getElementById("repUnhandedXa").value) || "ALL";
+      const dgdSel = document.getElementById("repUnhandedDgd");
+      if (!dgdSel) return;
+      const prev = dgdSel.value;
+      let opts = `<option value="ALL">-- Tất cả Điểm GD --</option>`;
+      STANDARD_HIERARCHY.forEach(xa => {
+        if (xaVal === "ALL" || xaVal === xa.xa_code) {
+          xa.dgds.forEach(d => {
+            opts += `<option value="${escapeHtml(d.dgd_name)}">${xa.xa_code}.${d.dgd_code} - ${escapeHtml(d.dgd_name)}</option>`;
+          });
+        }
+      });
+      dgdSel.innerHTML = opts;
+      dgdSel.value = [...dgdSel.options].some(o => o.value === prev) ? prev : "ALL";
+    }
+
+    function onRepUnhandedXaChange() {
+      populateRepUnhandedDgdDropdown();
+      renderUnhanded06TdReportView();
+    }
+
+    function populateRepUnhandedScopeDropdown() {
+      const scopeSel = document.getElementById("repUnhandedScope");
+      if (!scopeSel) return;
+      let opts = `<option value="all_months">📚 Tổng hợp tất cả các tháng gộp lại</option>`;
+      appSheets.forEach((sh, idx) => {
+        if (!sh || String(sh.name || "").toLowerCase().includes("sai sót")) return;
+        const unhandedCnt = (sh.rows || []).filter(r => !r.ke_toan_nhan).length;
+        opts += `<option value="sheet_${idx}">📅 ${escapeHtml(sh.name)} (${unhandedCnt} chưa BG)</option>`;
+      });
+      scopeSel.innerHTML = opts;
+      const curKey = `sheet_${currentSheetIdx}`;
+      if ([...scopeSel.options].some(o => o.value === curKey)) {
+        scopeSel.value = curKey;
+      } else {
+        scopeSel.value = "all_months";
+      }
+    }
+
+    function openUnhanded06TdReportModal() {
+      const modal = document.getElementById("modalUnhanded06TdReport");
+      if (!modal) return;
+      populateRepUnhandedScopeDropdown();
+      const curXa = (document.getElementById("filterXa") && document.getElementById("filterXa").value) || "ALL";
+      const curDgd = (document.getElementById("filterDgd") && document.getElementById("filterDgd").value) || "ALL";
+      const repXa = document.getElementById("repUnhandedXa");
+      if (repXa) repXa.value = curXa;
+      populateRepUnhandedDgdDropdown();
+      const repDgd = document.getElementById("repUnhandedDgd");
+      if (repDgd && [...repDgd.options].some(o => o.value === curDgd)) repDgd.value = curDgd;
+      const repSearch = document.getElementById("repUnhandedSearch");
+      if (repSearch) repSearch.value = "";
+      renderUnhanded06TdReportView();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function quickFilterRepUnhandedByDgd(xaCode, dgdName) {
+      const repXa = document.getElementById("repUnhandedXa");
+      if (repXa && xaCode) repXa.value = xaCode;
+      populateRepUnhandedDgdDropdown();
+      const repDgd = document.getElementById("repUnhandedDgd");
+      if (repDgd && dgdName && [...repDgd.options].some(o => o.value === dgdName)) {
+        repDgd.value = dgdName;
+      } else if (repDgd && !dgdName) {
+        repDgd.value = "ALL";
+      }
+      renderUnhanded06TdReportView();
+    }
+
+    function closeUnhanded06TdReportModal() {
+      const modal = document.getElementById("modalUnhanded06TdReport");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function getActiveUnhandedReportFilters(fromModal) {
+      if (fromModal) {
+        return {
+          scope: (document.getElementById("repUnhandedScope") && document.getElementById("repUnhandedScope").value) || "current",
+          xa: (document.getElementById("repUnhandedXa") && document.getElementById("repUnhandedXa").value) || "ALL",
+          dgd: (document.getElementById("repUnhandedDgd") && document.getElementById("repUnhandedDgd").value) || "ALL",
+          search: (document.getElementById("repUnhandedSearch") && document.getElementById("repUnhandedSearch").value) || ""
+        };
+      }
+      return {
+        scope: (document.getElementById("unhandedReportScope") && document.getElementById("unhandedReportScope").value) || "current",
+        xa: "ALL",
+        dgd: "ALL",
+        search: ""
+      };
+    }
+
+    function renderUnhanded06TdReportView() {
+      const body = document.getElementById("repUnhandedReportBody");
+      const badge = document.getElementById("repUnhandedSummaryBadge");
+      if (!body) return;
+      const f = getActiveUnhandedReportFilters(true);
+      const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
+      const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+      const scopeLabel = getScopeDisplayLabel(f.scope);
+
+      if (badge) {
+        badge.innerHTML = `📌 ${escapeHtml(scopeLabel)}: <span class="text-rose-700">${items.length} món chưa bàn giao</span> • <span class="font-mono text-blue-900">${formatCurrencyVND(totalAmt)} đ</span>`;
+      }
+
+      if (items.length === 0) {
+        body.innerHTML = `
+          <div class="bg-white rounded-xl border border-emerald-300 p-8 text-center">
+            <div class="text-3xl mb-1">✅</div>
+            <div class="text-sm font-extrabold text-emerald-800">Không có món nào chưa giao nhận Mẫu 06/TD!</div>
+            <div class="text-xs text-slate-500 mt-1">Tất cả các món vay trong phạm vi đã chọn đều đã bàn giao Kế toán.</div>
+          </div>`;
+        return;
+      }
+
+      // Desktop table (md and up)
+      const desktopRows = items.map((it, idx) => {
+        const r = it.row;
+        return `<tr class="border-b border-slate-200 hover:bg-amber-50/60">
+          <td class="px-2 py-1.5 text-center font-mono text-slate-600">${idx + 1}</td>
+          <td class="px-2 py-1.5 text-center whitespace-nowrap font-semibold text-teal-900">${escapeHtml(it.sheetName)}</td>
+          <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(r.xa_name || "")}<div class="text-[10px] text-slate-500">${escapeHtml(r.dgd_name || "")}</div></td>
+          <td class="px-2 py-1.5">${escapeHtml(r.to_truong || "")}</td>
+          <td class="px-2 py-1.5 font-bold text-slate-900">${escapeHtml(r.ten_kh || "")}<div class="text-[10px] font-mono text-slate-500">KH: ${escapeHtml(r.ma_kh || "")}</div></td>
+          <td class="px-2 py-1.5 text-center font-mono text-slate-700">${escapeHtml(r.ma_mon_vay || "")}</td>
+          <td class="px-2 py-1.5 text-center font-semibold text-teal-800">${escapeHtml(r.chuong_trinh || "")}</td>
+          <td class="px-2 py-1.5 text-right font-mono font-bold text-blue-900 whitespace-nowrap">${formatCurrencyVND(r.so_tien)}</td>
+          <td class="px-2 py-1.5 text-center font-mono whitespace-nowrap">${escapeHtml(formatNgayGnDisplay(r.ngay_gn))}</td>
+          <td class="px-2 py-1.5 text-center font-bold">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+          <td class="px-2 py-1.5 text-rose-700 font-semibold">${escapeHtml(r.ghi_chu || "Chưa bàn giao KT")}</td>
+        </tr>`;
+      }).join("");
+
+      const desktopHtml = `
+        <div class="hidden md:block bg-white rounded-xl border border-slate-300 shadow-sm overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-teal-50 text-teal-950 font-extrabold border-b-2 border-teal-700 sticky top-0">
+              <tr>
+                <th class="px-2 py-2 text-center">STT</th>
+                <th class="px-2 py-2 text-center">Tháng</th>
+                <th class="px-2 py-2 text-left">Xã / Điểm GD</th>
+                <th class="px-2 py-2 text-left">Tổ trưởng</th>
+                <th class="px-2 py-2 text-left">Tên KH</th>
+                <th class="px-2 py-2 text-center">Mã món vay</th>
+                <th class="px-2 py-2 text-center">CT</th>
+                <th class="px-2 py-2 text-right">Số tiền GN</th>
+                <th class="px-2 py-2 text-center">Ngày GN</th>
+                <th class="px-2 py-2 text-center">HĐT</th>
+                <th class="px-2 py-2 text-left">Ghi chú / Tình trạng</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${desktopRows}
+              <tr class="bg-slate-900 text-white font-extrabold">
+                <td colspan="5" class="px-2.5 py-2 text-center">TỔNG CỘNG CHƯA GIAO NHẬN 06/TD</td>
+                <td colspan="2" class="px-2 py-2 text-center">${items.length} món</td>
+                <td class="px-2 py-2 text-right font-mono">${formatCurrencyVND(totalAmt)} đ</td>
+                <td colspan="3"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
+
+      // Mobile fitted cards grouped by Xã -> ĐGD (zero horizontal scroll)
+      const grouped = new Map();
+      items.forEach(it => {
+        const key = `${it.row.xa_name || it.row.xa_code || "Khác"} — ${it.row.dgd_name || "Điểm GD"}`;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(it);
+      });
+
+      let mIdx = 0;
+      let mobileGroupsHtml = "";
+      grouped.forEach((grpItems, grpTitle) => {
+        const grpAmt = grpItems.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+        const cardsHtml = grpItems.map(it => {
+          mIdx++;
+          const r = it.row;
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-rose-500 p-2.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10.5px] font-mono font-extrabold">#${mIdx}</span>
+                    <span class="font-extrabold text-[13.5px] text-slate-900 truncate">${escapeHtml(r.ten_kh)}</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-600 mt-0.5 truncate">${escapeHtml(r.ma_mon_vay)} • <strong class="text-teal-800">${escapeHtml(r.chuong_trinh)}</strong></div>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <div class="font-extrabold text-[13px] font-mono text-blue-800">${formatCurrencyVND(r.so_tien)}đ</div>
+                  <div class="text-[10.5px] text-slate-500">${escapeHtml(formatNgayGnDisplay(r.ngay_gn))} • <strong>${escapeHtml(formatHdtDisplay(r.hdt))}</strong></div>
+                </div>
+              </div>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600">
+                <span class="truncate">👤 Tổ: <strong class="text-slate-800">${escapeHtml(r.to_truong || "-")}</strong></span>
+                <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-900 font-bold text-[10px]">📅 ${escapeHtml(it.sheetName)}</span>
+              </div>
+              <div class="mt-1 text-[11px] font-semibold ${r.ghi_chu ? 'text-rose-700' : 'text-amber-800'}">
+                ⚠️ ${escapeHtml(r.ghi_chu || "Chưa bàn giao Kế toán")}
+              </div>
+            </div>`;
+        }).join("");
+
+        mobileGroupsHtml += `
+          <div class="mb-3">
+            <div class="bg-teal-800 text-white rounded-xl px-3 py-1.5 mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold shadow-sm">
+              <span class="truncate">📍 ${escapeHtml(grpTitle)}</span>
+              <span class="font-mono text-amber-300 flex-shrink-0">${grpItems.length} món • ${formatCurrencyVND(grpAmt)}đ</span>
+            </div>
+            <div class="space-y-2">${cardsHtml}</div>
+          </div>`;
+      });
+
+      // Build Xã -> Điểm GD summary breakdown for quick glance at the top (especially on Mobile)
+      const xaSummaryMap = new Map();
+      items.forEach(it => {
+        const r = it.row;
+        const xCode = r.xa_code || "KHAC";
+        const xName = r.xa_name || xCode;
+        const dName = r.dgd_name || "Điểm GD";
+        if (!xaSummaryMap.has(xCode)) {
+          xaSummaryMap.set(xCode, { xaCode: xCode, xaName: xName, count: 0, amount: 0, dgds: new Map() });
+        }
+        const xEntry = xaSummaryMap.get(xCode);
+        xEntry.count++;
+        xEntry.amount += Number(r.so_tien || 0);
+        if (!xEntry.dgds.has(dName)) {
+          xEntry.dgds.set(dName, { dgdName: dName, count: 0, amount: 0 });
+        }
+        const dEntry = xEntry.dgds.get(dName);
+        dEntry.count++;
+        dEntry.amount += Number(r.so_tien || 0);
+      });
+
+      const pad2 = n => String(n).padStart(2, "0");
+      let summaryItemsHtml = "";
+      xaSummaryMap.forEach(xObj => {
+        const dgdLines = [];
+        xObj.dgds.forEach(dObj => {
+          dgdLines.push(`
+            <button type="button" onclick="quickFilterRepUnhandedByDgd('${escapeHtml(xObj.xaCode)}', '${escapeHtml(dObj.dgdName)}')" class="w-full text-left flex items-center justify-between gap-2 pl-3 pr-2 py-1 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200/80 text-[11.5px] transition cursor-pointer">
+              <span class="text-slate-700 truncate">↳ <strong class="text-teal-900">${escapeHtml(dObj.dgdName)}</strong></span>
+              <span class="font-mono font-extrabold text-rose-700 flex-shrink-0">${pad2(dObj.count)} món <span class="text-[10.5px] text-slate-500 font-semibold">(${formatCurrencyVND(dObj.amount)}đ)</span></span>
+            </button>`);
+        });
+        summaryItemsHtml += `
+          <div class="bg-white rounded-xl border border-amber-300/90 p-2.5 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2 cursor-pointer" onclick="quickFilterRepUnhandedByDgd('${escapeHtml(xObj.xaCode)}', '')">
+              <div class="text-xs font-extrabold text-slate-900 leading-snug">
+                📍 ${escapeHtml(xObj.xaName)}: <span class="text-rose-700">tổng ${pad2(xObj.count)} món chưa bàn giao</span>
+              </div>
+              <span class="text-[11px] font-mono font-bold text-blue-800 flex-shrink-0">${formatCurrencyVND(xObj.amount)}đ</span>
+            </div>
+            <div class="space-y-1">${dgdLines.join("")}</div>
+          </div>`;
+      });
+
+      const topSummaryHtml = `
+        <div class="mb-3 bg-amber-50/90 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <div class="text-xs font-extrabold text-amber-950">
+              📊 TỔNG HỢP CHƯA BÀN GIAO — <span class="text-teal-900">${escapeHtml(scopeLabel)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">Tổng: ${items.length} món</span>
+              ${(f.xa !== "ALL" || f.dgd !== "ALL") ? `<button type="button" onclick="quickFilterRepUnhandedByDgd('ALL', '')" class="px-2 py-0.5 rounded-full bg-white border border-amber-400 text-amber-900 text-[10.5px] font-bold cursor-pointer">↺ Xem tất cả xã</button>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${summaryItemsHtml}
+          </div>
+        </div>`;
+
+      const mobileHtml = `<div class="block md:hidden space-y-1">${mobileGroupsHtml}</div>`;
+      body.innerHTML = topSummaryHtml + desktopHtml + mobileHtml;
+    }
+
+    function exportUnhanded06TdXlsx(fromModal) {
+      const f = getActiveUnhandedReportFilters(!!fromModal);
+      const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
       if (items.length === 0) {
         showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
         return;
       }
       const todayStr = getTodayDDMMYYYY();
-      const scopeLabel = (scope === "all_months") ? "Tất cả các tháng" : (appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "Tháng hiện tại");
+      const scopeLabel = getScopeDisplayLabel(f.scope);
       const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
 
       const aoa = [
@@ -9710,16 +10237,15 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showToast(`📗 Đã xuất Excel ${items.length} món chưa giao nhận Mẫu 06/TD!`);
     }
 
-    function exportUnhanded06TdPdf() {
-      const scopeEl = document.getElementById("unhandedReportScope");
-      const scope = scopeEl ? scopeEl.value : "current";
-      const items = collectUnhanded06TdRows(scope);
+    function exportUnhanded06TdPdf(fromModal) {
+      const f = getActiveUnhandedReportFilters(!!fromModal);
+      const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
       if (items.length === 0) {
         showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
         return;
       }
       const todayStr = getTodayDDMMYYYY();
-      const scopeLabel = (scope === "all_months") ? "Tất cả các tháng" : (appSheets[currentSheetIdx] ? appSheets[currentSheetIdx].name : "Tháng hiện tại");
+      const scopeLabel = getScopeDisplayLabel(f.scope);
       const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
 
       const rowsHtml = items.map((it, idx) => {
@@ -13379,6 +13905,12 @@ function loadStateForClient() {
     } else {
       safeBootApp06TD();
     }
+    window.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        closeUnhanded06TdReportModal();
+        closeMobileQuickViewUploadedSigs();
+      }
+    });
     window.addEventListener("load", safeBootApp06TD);
     setTimeout(safeBootApp06TD, 120);
   </script>
