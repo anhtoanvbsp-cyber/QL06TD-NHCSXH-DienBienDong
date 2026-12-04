@@ -4,6 +4,14 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="06/TD NHCSXH">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <title>Phần Mềm Quản Lý Mẫu 06/TD &amp; Đối Chiếu Bảng Chữ Ký Theo Điểm GD (HTNV.exe) - NHCSXH PGD Điện Biên Đông</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -665,6 +673,7 @@
         <span>💬</span>
         <span id="mobileTopChatBadge" class="hidden px-1.5 py-0 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
       </button>
+      <button type="button" id="btnMobileTopInstallPwa" onclick="triggerPwaInstallAction()" class="px-2 py-1.5 rounded-xl bg-amber-400 active:bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm" title="Cài App / Thêm vào Màn hình chính">📲 Cài App</button>
       <button type="button" onclick="syncOldMonthsFromCloudSafe()" class="px-2 py-1.5 rounded-xl bg-emerald-500/90 active:bg-emerald-400 text-slate-950 text-[11px] font-extrabold" title="Đồng bộ T10 trở về trước">📥 T10-</button>
       <button type="button" onclick="pullStateFromCloudSync(false)" class="px-2.5 py-1.5 rounded-xl bg-white/15 active:bg-white/25 text-xs font-bold" title="Đồng bộ Cloud">🔄</button>
     </div>
@@ -2165,6 +2174,37 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- =====================================================================
        MODAL: ĐĂNG NHẬP TÊN ĐĂNG NHẬP CÁN BỘ THEO DÕI ONLINE
        ===================================================================== -->
+  <!-- BANNER CÀI ĐẶT APP / THÊM VÀO MÀN HÌNH CHÍNH (ANDROID & IPHONE) -->
+  <div id="pwaInstallFloatingBanner" class="hidden fixed left-3 right-3 z-[70] bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white border-2 border-amber-400 rounded-2xl shadow-2xl p-3 flex items-center gap-2.5 no-print" style="bottom: max(74px, calc(68px + env(safe-area-inset-bottom))); max-width: 480px; margin: 0 auto;">
+    <div class="w-10 h-10 rounded-xl bg-white text-teal-900 font-black text-base flex items-center justify-center flex-shrink-0 shadow border border-amber-300">06</div>
+    <div class="flex-1 min-w-0">
+      <div id="pwaBannerTitle" class="text-xs font-extrabold text-amber-300 truncate">📲 Cài App 06/TD lên Màn hình chính</div>
+      <div id="pwaBannerDesc" class="text-[11px] text-emerald-100 leading-snug">Mở nhanh như ứng dụng, không bị mất thanh công cụ trình duyệt.</div>
+    </div>
+    <button type="button" id="btnPwaBannerAction" onclick="triggerPwaInstallAction()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex-shrink-0 shadow cursor-pointer">Cài đặt</button>
+    <button type="button" onclick="dismissPwaInstallBanner()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 cursor-pointer" title="Để sau">✕</button>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN CÀI ĐẶT APP TRÊN IPHONE & ANDROID -->
+  <div id="modalPwaInstallGuide" class="fixed inset-0 bg-slate-950/80 z-[80] hidden items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-teal-500 overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-900 to-emerald-800 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📲</span>
+          <div>
+            <div class="text-xs font-extrabold text-amber-300 uppercase">NHCSXH PGD Điện Biên Đông</div>
+            <div class="text-sm font-extrabold">Cài App 06/TD ra Màn Hình Chính</div>
+          </div>
+        </div>
+        <button type="button" onclick="closePwaInstallGuideModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="pwaInstallGuideBody" class="p-4 text-xs text-slate-800 space-y-3 max-h-[75vh] overflow-y-auto"></div>
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closePwaInstallGuideModal()" class="px-4 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold cursor-pointer">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalUnhanded06TdReport" class="fixed inset-0 bg-slate-950/80 z-[65] hidden items-center justify-center p-2 sm:p-4 no-print">
     <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-amber-400 overflow-hidden">
       <!-- Header -->
@@ -13848,7 +13888,7 @@ function loadStateForClient() {
     
     // Explicitly bind key UI handlers to window for Google Apps Script HtmlService compatibility
     Object.assign(window, {
-      openMobileQuickViewUploadedSigs, closeMobileQuickViewUploadedSigs,
+      triggerPwaInstallAction, openPwaInstallGuideModal, closePwaInstallGuideModal, dismissPwaInstallBanner, openMobileQuickViewUploadedSigs, closeMobileQuickViewUploadedSigs,
       openUnhanded06TdReportModal, closeUnhanded06TdReportModal, onRepUnhandedXaChange,
       renderUnhanded06TdReportView, quickFilterRepUnhandedByDgd, exportUnhanded06TdXlsx, exportUnhanded06TdPdf,
       toggleChatEmojiDrawer, switchChatEmojiTab, insertChatEmoji, sendQuickStickerChat, toggleChatMessageReaction,
@@ -13887,6 +13927,165 @@ function loadStateForClient() {
     });
 
     let __appInitialized06TD = false;
+    let deferredPwaInstallPrompt = null;
+
+    function isRunningStandalonePwa() {
+      try {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true ||
+          document.referrer.includes("android-app://");
+      } catch (e) { return false; }
+    }
+
+    function detectMobileOsForPwa() {
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const isIos = /iphone|ipad|ipod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /android/.test(ua);
+      const isInAppBrowser = /zalo|fban|fbav|messenger|line|micromessenger/.test(ua);
+      return { isIos, isAndroid, isMobile: isIos || isAndroid || window.innerWidth < 1024, isInAppBrowser };
+    }
+
+    function showPwaInstallBannerIfEligible() {
+      if (isRunningStandalonePwa()) {
+        const topBtn = document.getElementById("btnMobileTopInstallPwa");
+        if (topBtn) topBtn.classList.add("hidden");
+        return;
+      }
+      try {
+        if (sessionStorage.getItem("nhcsxh_pwa_banner_dismissed") === "1") return;
+      } catch (e) {}
+
+      const env = detectMobileOsForPwa();
+      const banner = document.getElementById("pwaInstallFloatingBanner");
+      const titleEl = document.getElementById("pwaBannerTitle");
+      const descEl = document.getElementById("pwaBannerDesc");
+      const actBtn = document.getElementById("btnPwaBannerAction");
+      if (!banner) return;
+
+      if (deferredPwaInstallPrompt) {
+        if (titleEl) titleEl.textContent = "📲 Cài đặt App 06/TD (Android)";
+        if (descEl) descEl.textContent = "Bấm Cài đặt để tạo biểu tượng App 06/TD ngay trên màn hình chính.";
+        if (actBtn) actBtn.textContent = "⬇️ Cài ngay";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      if (env.isIos) {
+        if (titleEl) titleEl.textContent = "📲 Tạo App 06/TD trên iPhone";
+        if (descEl) descEl.textContent = env.isInAppBrowser
+          ? "Mở bằng Safari rồi bấm Chia sẻ ⬆️ → Thêm vào Màn hình chính."
+          : "Bấm Chia sẻ (⬆️) ở dưới Safari → Thêm vào Màn hình chính.";
+        if (actBtn) actBtn.textContent = "📖 Xem cách cài";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      if (env.isAndroid) {
+        if (titleEl) titleEl.textContent = "📲 Cài App 06/TD trên Android";
+        if (descEl) descEl.textContent = env.isInAppBrowser
+          ? "Bấm dấu ⋮ chọn Mở bằng Chrome để cài đặt ứng dụng ra màn hình chính."
+          : "Bấm dấu ⋮ trên Chrome → Cài đặt ứng dụng / Thêm vào Màn hình chính.";
+        if (actBtn) actBtn.textContent = "📖 Xem cách cài";
+        banner.classList.remove("hidden");
+      }
+    }
+
+    function dismissPwaInstallBanner() {
+      const banner = document.getElementById("pwaInstallFloatingBanner");
+      if (banner) banner.classList.add("hidden");
+      try { sessionStorage.setItem("nhcsxh_pwa_banner_dismissed", "1"); } catch (e) {}
+    }
+
+    async function triggerPwaInstallAction() {
+      if (isRunningStandalonePwa()) {
+        showToast("✅ Ứng dụng 06/TD đã được cài đặt trên màn hình chính!");
+        return;
+      }
+      if (deferredPwaInstallPrompt) {
+        try {
+          deferredPwaInstallPrompt.prompt();
+          const choice = await deferredPwaInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            showToast("🎉 Đang cài đặt App 06/TD vào Màn hình chính...");
+            dismissPwaInstallBanner();
+          }
+          deferredPwaInstallPrompt = null;
+          return;
+        } catch (e) {}
+      }
+      openPwaInstallGuideModal();
+    }
+
+    function openPwaInstallGuideModal() {
+      const modal = document.getElementById("modalPwaInstallGuide");
+      const body = document.getElementById("pwaInstallGuideBody");
+      if (!modal || !body) return;
+      const env = detectMobileOsForPwa();
+      const inAppWarn = env.isInAppBrowser
+        ? `<div class="bg-amber-50 border border-amber-400 rounded-xl p-2.5 text-amber-950 font-semibold">
+             ⚠️ <strong>Bạn đang mở link trong Zalo/Facebook:</strong> Hãy bấm nút <strong>⋯ / ⋮</strong> ở góc màn hình và chọn <strong>"Mở bằng trình duyệt (${env.isIos ? 'Safari' : 'Chrome'})"</strong> trước khi cài App!
+           </div>`
+        : "";
+
+      const iosGuide = `
+        <div class="bg-teal-50/70 border border-teal-300 rounded-xl p-3 space-y-2">
+          <div class="font-extrabold text-teal-950 text-sm">🍎 Cách cài trên iPhone / iPad (Safari)</div>
+          <ol class="list-decimal pl-4 space-y-1.5 leading-relaxed">
+            <li>Mở đường dẫn phần mềm bằng trình duyệt <strong>Safari</strong>.</li>
+            <li>Bấm nút <strong>Chia sẻ (biểu tượng ô vuông có mũi tên lên ⬆️)</strong> ở chính giữa thanh dưới cùng màn hình.</li>
+            <li>Kéo xuống dưới và chọn <strong>➕ Thêm vào Màn hình chính (Add to Home Screen)</strong>.</li>
+            <li>Bấm <strong>Thêm (Add)</strong> ở góc trên phải → Biểu tượng <strong>06/TD NHCSXH</strong> sẽ xuất hiện như 1 ứng dụng độc lập!</li>
+          </ol>
+        </div>`;
+
+      const androidGuide = `
+        <div class="bg-emerald-50/70 border border-emerald-300 rounded-xl p-3 space-y-2">
+          <div class="font-extrabold text-emerald-950 text-sm">🤖 Cách cài trên điện thoại Android (Chrome)</div>
+          <ol class="list-decimal pl-4 space-y-1.5 leading-relaxed">
+            <li>Mở đường dẫn phần mềm bằng trình duyệt <strong>Google Chrome</strong>.</li>
+            <li>Bấm biểu tượng <strong>3 chấm (⋮)</strong> ở góc trên bên phải trình duyệt.</li>
+            <li>Chọn <strong>📲 Cài đặt ứng dụng</strong> (hoặc <strong>Thêm vào Màn hình chính</strong>).</li>
+            <li>Bấm <strong>Cài đặt / Thêm</strong> → Biểu tượng <strong>06/TD NHCSXH</strong> sẽ hiển thị ngay trên màn hình chính!</li>
+          </ol>
+        </div>`;
+
+      body.innerHTML = inAppWarn + (env.isIos ? (iosGuide + androidGuide) : (androidGuide + iosGuide));
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePwaInstallGuideModal() {
+      const modal = document.getElementById("modalPwaInstallGuide");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function initPwaInstallSupport() {
+      try {
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+      } catch (e) {}
+
+      window.addEventListener("beforeinstallprompt", function(e) {
+        e.preventDefault();
+        deferredPwaInstallPrompt = e;
+        showPwaInstallBannerIfEligible();
+      });
+
+      window.addEventListener("appinstalled", function() {
+        deferredPwaInstallPrompt = null;
+        dismissPwaInstallBanner();
+        const topBtn = document.getElementById("btnMobileTopInstallPwa");
+        if (topBtn) topBtn.classList.add("hidden");
+        showToast("🎉 Đã cài đặt App 06/TD ra Màn hình chính thành công!");
+      });
+
+      setTimeout(showPwaInstallBannerIfEligible, 1500);
+    }
+
     function safeBootApp06TD() {
       if (__appInitialized06TD) return;
       if (!document.getElementById("excelGridBody")) return;
@@ -13895,6 +14094,7 @@ function loadStateForClient() {
       if (bDateInp) bDateInp.value = getTodayDDMMYYYY();
       try {
         initAppData();
+        initPwaInstallSupport();
       } catch (err) {
         console.error("Init error:", err);
         try {
@@ -13914,6 +14114,7 @@ function loadStateForClient() {
       if (e.key === "Escape") {
         closeUnhanded06TdReportModal();
         closeMobileQuickViewUploadedSigs();
+        closePwaInstallGuideModal();
       }
     });
     window.addEventListener("load", safeBootApp06TD);
