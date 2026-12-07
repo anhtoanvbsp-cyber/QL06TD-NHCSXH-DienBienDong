@@ -383,12 +383,14 @@
     body.force-mobile-view #mobileSearchBarWrap {
       display: block !important;
     }
+    body.force-mobile-view #searchInputWrap,
     body.force-mobile-view .hide-on-mobile-06td,
     body.force-mobile-view #navTabPrint06,
     body.force-mobile-view #viewPrint06 {
       display: none !important;
     }
     @media (max-width: 1023px) {
+      body:not(.force-desktop-view) #searchInputWrap,
       body:not(.force-desktop-view) .hide-on-mobile-06td,
       body:not(.force-desktop-view) #navTabPrint06,
       body:not(.force-desktop-view) #viewPrint06 {
@@ -838,9 +840,9 @@
     <!-- FILTER & BATCH ACTION TOOLBAR -->
     <div id="collapsibleRedBoxToolbar" class="bg-white rounded-t-lg border border-b-0 border-slate-300 p-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
-        <div class="relative">
+        <div id="searchInputWrap" class="relative">
           <input id="searchInput" type="text" oninput="handleSearchInputWithAutoSheetJump(this.value)" placeholder="🔍 Tìm Tên KH, Mã KH, Mã món vay (tự nhảy sheet)..." class="w-52 sm:w-60 pl-2.5 pr-7 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:border-teal-600">
-          <button onclick="document.getElementById('searchInput').value='';renderCurrentSheet();" class="absolute right-1.5 top-1 text-slate-400 hover:text-slate-600 text-xs">✕</button>
+          <button onclick="handleSearchInputWithAutoSheetJump('')" class="absolute right-1.5 top-1 text-slate-400 hover:text-slate-600 text-xs">✕</button>
         </div>
 
         <select id="filterXa" onchange="onFilterXaChange()" class="py-1 px-2 text-xs border border-slate-300 rounded bg-slate-50 font-medium">
@@ -886,6 +888,9 @@
         <button onclick="resetFilters()" class="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300">
           Đặt lại lọc
         </button>
+        <select id="filterToTruong" onchange="renderCurrentSheet()" class="py-1 px-2 text-xs border border-teal-300 rounded bg-teal-50/70 font-semibold text-teal-950 max-w-full sm:max-w-[190px]" title="Lọc theo tên Tổ trưởng của Điểm giao dịch đang chọn">
+          <option value="ALL">-- Tất cả Tổ trưởng --</option>
+        </select>
 
       </div>
 
@@ -3216,6 +3221,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       const latestIdx = getLatestMonthlySheetIndex();
       currentSheetIdx = latestIdx;
       renderSheetTabs();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
       const s = appSheets[currentSheetIdx];
       if (s) showToast(`📅 Đang hiển thị tháng mới nhất: ${s.name} (${s.rows.length} món)`);
@@ -3250,6 +3256,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           };
         })
       }));
+
+      // Khôi phục tức thì (0ms) các sheet tháng mới đã đồng bộ từ Cloud (Thang 11 2026, Thang 12 2026...)
+      restoreExtraSheetsFromLocalCacheSync();
 
       currentSheetIdx = getLatestMonthlySheetIndex();
 
@@ -3301,6 +3310,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       updateSigBadgeCount();
       renderSheetTabs();
       populateDgdFilterDropdown();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
       renderPrint06View();
       initSignatureViewControls();
@@ -3737,7 +3747,49 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
     function onFilterXaChange() {
       populateDgdFilterDropdown();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
+    }
+
+    function populateToTruongFilterDropdown() {
+      const ttSel = document.getElementById("filterToTruong");
+      if (!ttSel) return;
+      const sheet = appSheets[currentSheetIdx];
+      const fXa = (document.getElementById("filterXa") && document.getElementById("filterXa").value) || "ALL";
+      const fDgd = (document.getElementById("filterDgd") && document.getElementById("filterDgd").value) || "ALL";
+      const prev = ttSel.value || "ALL";
+
+      const counts = new Map();
+      const displayNames = new Map();
+      if (sheet && Array.isArray(sheet.rows)) {
+        sheet.rows.forEach(r => {
+          if (fXa !== "ALL" && r.xa_code !== fXa) return;
+          if (fDgd !== "ALL" && r.dgd_name !== fDgd) return;
+          const rawName = String(r.to_truong || "").trim();
+          if (!rawName) return;
+          const key = rawName.toLowerCase();
+          counts.set(key, (counts.get(key) || 0) + 1);
+          if (!displayNames.has(key)) displayNames.set(key, rawName);
+        });
+      }
+
+      const sortedKeys = Array.from(displayNames.keys()).sort((a, b) =>
+        displayNames.get(a).localeCompare(displayNames.get(b), "vi")
+      );
+      const allLabel = fDgd !== "ALL"
+        ? `-- Tổ trưởng ${fDgd} (${sortedKeys.length}) --`
+        : `-- Tất cả Tổ trưởng (${sortedKeys.length}) --`;
+      let html = `<option value="ALL">${escapeHtml(allLabel)}</option>`;
+      sortedKeys.forEach(k => {
+        const name = displayNames.get(k);
+        html += `<option value="${escapeHtml(k)}">${escapeHtml(name)} (${counts.get(k)})</option>`;
+      });
+      ttSel.innerHTML = html;
+      if (prev !== "ALL" && displayNames.has(prev)) {
+        ttSel.value = prev;
+      } else {
+        ttSel.value = "ALL";
+      }
     }
 
     function populateDgdFilterDropdown() {
@@ -3769,11 +3821,22 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
+      const mobSearch = document.getElementById("mobileQuickSearchInput");
+      if (mobSearch) mobSearch.value = "";
+      const cSearch = document.getElementById("compactSearchInput");
+      if (cSearch) cSearch.value = "";
+      const banner = document.getElementById("crossSheetSearchBanner");
+      if (banner) { banner.classList.add("hidden"); banner.innerHTML = ""; }
       document.getElementById("filterXa").value = "ALL";
       const cXaReset = document.getElementById("compactFilterXa");
       if (cXaReset) cXaReset.value = "ALL";
       populateDgdFilterDropdown();
       document.getElementById("filterDgd").value = "ALL";
+      const cDgdReset = document.getElementById("compactFilterDgd");
+      if (cDgdReset) cDgdReset.value = "ALL";
+      const ttSel = document.getElementById("filterToTruong");
+      if (ttSel) ttSel.value = "ALL";
+      populateToTruongFilterDropdown();
       document.getElementById("filterHdt").value = "ALL";
       document.getElementById("filterProgram").value = "ALL";
       document.getElementById("filterStatus").value = "ALL";
@@ -3790,6 +3853,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const fXa = document.getElementById("filterXa").value;
       const fDgd = document.getElementById("filterDgd").value;
+      const fTt = (document.getElementById("filterToTruong") && document.getElementById("filterToTruong").value) || "ALL";
       const fHdt = document.getElementById("filterHdt").value;
       const fProg = document.getElementById("filterProgram").value;
       const fStatus = document.getElementById("filterStatus").value;
@@ -3797,6 +3861,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       return sheet.rows.filter(r => {
         if (fXa !== "ALL" && r.xa_code !== fXa) return false;
         if (fDgd !== "ALL" && r.dgd_name !== fDgd) return false;
+        if (fTt !== "ALL" && String(r.to_truong || "").trim().toLowerCase() !== fTt) return false;
         if (fHdt !== "ALL") {
           if (normalizeHdtCode(r.hdt) !== normalizeHdtCode(fHdt)) return false;
         }
@@ -3863,6 +3928,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       const sInp = document.getElementById("searchInput");
       if (sInp && sInp.value.trim()) updateCrossSheetSearchBanner(sInp.value.trim().toLowerCase());
       renderSheetTabs();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
       const s = appSheets[currentSheetIdx];
       if (s && s.rows.length > 0) {
@@ -4444,7 +4510,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       document.getElementById("sigLoginPasswordInput").value = "";
       closeSigAuthGateModal();
       updateSigAuthHeaderUI();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
+      // Đảm bảo sau khi đăng nhập luôn giữ nguyên và làm mới danh sách các sheet đã đồng bộ
+      try { pullStateFromCloudSync(true); } catch (eSync) {}
       showToast(`🔓 Xin chào ${acc.fullName}! Đã đăng nhập (${formatScopeSummary(acc)})`);
       if (pendingSigCaptureSokuAfterLogin) {
         openMobileSigCaptureModal(pendingSigCaptureSokuAfterLogin);
@@ -10600,7 +10669,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       updateOfficerHeaderUI();
       updateAdminUI();
       closeOfficerLoginModal();
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
+      // Làm mới âm thầm các sheet tháng đã đồng bộ ngay khi cán bộ đăng nhập
+      try { pullStateFromCloudSync(true); } catch (eSync) {}
       logOfficerAction(`Đăng nhập hệ thống (${isAdminMode ? 'Quản trị viên' : 'Cán bộ'})`);
       showToast(`Xin chào ${fname} (@${uname})!${remember ? ' (Đã lưu đăng nhập)' : ''}`);
     }
@@ -10888,12 +10960,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (mainDgd) {
         mainDgd.value = val;
       }
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
     }
 
     function onFilterDgdChange(val) {
       const cDgd = document.getElementById("compactFilterDgd");
       if (cDgd && cDgd.value !== val) cDgd.value = val;
+      populateToTruongFilterDropdown();
       renderCurrentSheet();
     }
 
@@ -11548,6 +11622,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                 muc_dich: String(r[16] || "").trim()
               }))
             }));
+            // Khôi phục tức thì (0ms) các sheet tháng mới đã đồng bộ từ Cloud (Thang 11 2026, Thang 12 2026...)
+            restoreExtraSheetsFromLocalCacheSync();
             currentSheetIdx = getLatestMonthlySheetIndex();
             restoredAny = true;
           }
@@ -11602,7 +11678,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       } catch (e) {}
 
-      // 2. Asynchronous restore from IndexedDB (full sheets + large uploaded PDF/Image signatures)
+      // 2. Asynchronous restore from IndexedDB (for synced extra sheets + full sheets + large uploaded PDF/Image signatures)
+      try {
+        const cachedExtraIdb = await loadFromIndexedDB("extra_sheets_v1");
+        if (cachedExtraIdb && (Array.isArray(cachedExtraIdb.sheets) || cachedExtraIdb.purposeMap)) {
+          if (mergeExtraSheetsFromCloud(cachedExtraIdb.sheets || [], cachedExtraIdb.purposeMap || null) > 0) {
+            if (!userManuallySelectedSheet) currentSheetIdx = getLatestMonthlySheetIndex();
+            restoredAny = true;
+          }
+        }
+      } catch (eExIdb) {}
+
       const idbState = await loadFromIndexedDB("full_state_v2");
       if (idbState) {
         const idbSavedAtMs = idbState.savedAt ? (Date.parse(idbState.savedAt) || 0) : 0;
@@ -11674,9 +11760,16 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       } catch (e) {}
 
+      // Đảm bảo các sheet tháng mới trong cache luôn được ghép lại sau khi khôi phục IDB
+      if (restoreExtraSheetsFromLocalCacheSync() > 0 && !userManuallySelectedSheet) {
+        currentSheetIdx = getLatestMonthlySheetIndex();
+        restoredAny = true;
+      }
+
       if (restoredAny) {
         updateSigBadgeCount();
         renderSheetTabs();
+        populateToTruongFilterDropdown();
         renderCurrentSheet();
         renderSignatureComparisonView();
         renderPrint06View();
@@ -11707,12 +11800,15 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                       muc_dich: String(r[16] || "").trim()
                     }))
                   }));
+                  // Ghép lại cache các sheet mới đồng bộ để loadStateForClient không bao giờ ghi đè mất sheet tháng mới
+                  restoreExtraSheetsFromLocalCacheSync();
                 }
                 if (gasData.signatureBank) signatureBank = { ...signatureBank, ...gasData.signatureBank };
                 if (Array.isArray(gasData.detailedChangeHistory)) detailedChangeHistory = gasData.detailedChangeHistory;
                 if (Array.isArray(gasData.officerActivityLogs)) officerActivityLogs = gasData.officerActivityLogs;
                 updateSigBadgeCount();
                 renderSheetTabs();
+                populateToTruongFilterDropdown();
                 renderCurrentSheet();
                 renderSignatureComparisonView();
                 renderPrint06View();
@@ -11720,12 +11816,34 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               } catch (e) {}
             })
             .loadStateForClient();
+
+          // QUAN TRỌNG: Khi chạy trong Google Sites / Apps Script, gọi song song getExtraMonthSheetsForClient để tải ngay các sheet mới đồng bộ từ Oracle (Thang 11 2026, Thang 12 2026...)
+          if (typeof google.script.run.getExtraMonthSheetsForClient === "function") {
+            google.script.run
+              .withSuccessHandler(function(rawExtra) {
+                try {
+                  const extraRes = JSON.parse(rawExtra || "{}");
+                  if (extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap)) {
+                    const cnt = mergeExtraSheetsFromCloud(extraRes.sheets || [], extraRes.purposeMap || null);
+                    saveExtraSheetsToLocalCache(extraRes.sheets || [], extraRes.purposeMap || null);
+                    if (!userManuallySelectedSheet) {
+                      currentSheetIdx = getLatestMonthlySheetIndex();
+                    }
+                    if (cnt > 0) {
+                      renderSheetTabs();
+                      populateToTruongFilterDropdown();
+                      renderCurrentSheet();
+                    }
+                  }
+                } catch (eEx) {}
+              })
+              .getExtraMonthSheetsForClient();
+          }
         }
       } catch (e) {}
-    
-      if (!(typeof google !== "undefined" && google.script && google.script.run)) {
-        pullStateFromCloudSync(true);
-      }
+
+      // Luôn kéo đồng bộ Cloud nền (kể cả trên Google Sites embed) để các sheet đồng bộ luôn hiển thị sẵn
+      pullStateFromCloudSync(true);
     }
 function openHistoryReviewModal() {
       renderHistoryReviewTable();
@@ -12480,8 +12598,10 @@ function openHistoryReviewModal() {
           }
         }
         appSheets.splice(currentSheetIdx, 1);
+        removeSheetFromExtraLocalCache(sheetName);
         currentSheetIdx = getLatestMonthlySheetIndex();
         renderSheetTabs();
+        populateToTruongFilterDropdown();
         renderCurrentSheet();
         closeDeleteSheetModal();
         logOfficerAction(`Xoá sheet tháng: ${sheetName}`);
@@ -12495,6 +12615,54 @@ function openHistoryReviewModal() {
       }
     }
 
+    const LS_EXTRA_SHEETS_CACHE_KEY = "nhcsxh_06td_extra_sheets_cache_v1";
+
+    function saveExtraSheetsToLocalCache(extraSheets, purposeMap) {
+      if (!Array.isArray(extraSheets) || extraSheets.length === 0) return;
+      const payload = {
+        savedAt: new Date().toISOString(),
+        sheets: extraSheets,
+        purposeMap: purposeMap || {}
+      };
+      try {
+        localStorage.setItem(LS_EXTRA_SHEETS_CACHE_KEY, JSON.stringify(payload));
+      } catch (eLs) {
+        // Nếu bộ nhớ localStorage đầy thì IndexedDB vẫn lưu đầy đủ 100%
+      }
+      try {
+        saveToIndexedDB("extra_sheets_v1", payload);
+      } catch (eIdb) {}
+    }
+
+    function removeSheetFromExtraLocalCache(sheetName) {
+      const target = String(sheetName || "").trim().toLowerCase();
+      if (!target) return;
+      try {
+        const raw = localStorage.getItem(LS_EXTRA_SHEETS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sheets)) {
+            parsed.sheets = parsed.sheets.filter(s => String((s && s.name) || "").trim().toLowerCase() !== target);
+            localStorage.setItem(LS_EXTRA_SHEETS_CACHE_KEY, JSON.stringify(parsed));
+            try { saveToIndexedDB("extra_sheets_v1", parsed); } catch (eIdb) {}
+          }
+        }
+      } catch (e) {}
+    }
+
+    function restoreExtraSheetsFromLocalCacheSync() {
+      try {
+        const raw = localStorage.getItem(LS_EXTRA_SHEETS_CACHE_KEY);
+        if (!raw) return 0;
+        const parsed = JSON.parse(raw);
+        if (parsed && (Array.isArray(parsed.sheets) || parsed.purposeMap)) {
+          return mergeExtraSheetsFromCloud(parsed.sheets || [], parsed.purposeMap || null);
+        }
+      } catch (e) {}
+      return 0;
+    }
+
+    let __retriedExtraSheetsOnBoot = false;
     async function pullStateFromCloudSync(silentMode) {
       const url = (document.getElementById("cloudSyncWebhookUrl").value || "").trim();
       const badge = document.getElementById("liveCloudSyncBadge");
@@ -12508,14 +12676,21 @@ function openHistoryReviewModal() {
       }
       try {
         const [data, extraRes, oldRes] = await Promise.all([
-          jsonpCallAppsScript(url, { api: "state" }, 12000),
-          jsonpCallAppsScript(url, { api: "extra_sheets" }, 15000).catch(() => null),
+          jsonpCallAppsScript(url, { api: "state" }, 20000),
+          jsonpCallAppsScript(url, { api: "extra_sheets" }, 35000).catch(() => null),
           jsonpCallAppsScript(url, { api: "old_month_sheets" }, 28000).catch(() => null)
         ]);
         pullSigAccountsFromCloud(true);
-        const extraCount = (extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap))
+        const hasExtra = !!(extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap));
+        const extraCount = hasExtra
           ? mergeExtraSheetsFromCloud(extraRes.sheets || [], extraRes.purposeMap || null)
           : 0;
+        if (hasExtra && Array.isArray(extraRes.sheets) && extraRes.sheets.length > 0) {
+          saveExtraSheetsToLocalCache(extraRes.sheets, extraRes.purposeMap || null);
+        } else if (silentMode && !__retriedExtraSheetsOnBoot) {
+          __retriedExtraSheetsOnBoot = true;
+          setTimeout(() => { pullStateFromCloudSync(true); }, 2800);
+        }
         const tickCount = (data && data.tinyTicks) ? Object.keys(data.tinyTicks).length : 0;
         const applied = applyCloudPayloadObject(data);
         if (oldRes && oldRes.status === "ok" && Array.isArray(oldRes.sheets) && oldRes.sheets.length > 0) {
@@ -12535,6 +12710,7 @@ function openHistoryReviewModal() {
           }
         }
         renderSheetTabs();
+        populateToTruongFilterDropdown();
         renderCurrentSheet();
         if (selectedPrintRows && selectedPrintRows.length > 0) {
           const bySoku = {};
@@ -12831,7 +13007,25 @@ function readSheetRowsForExtraApi(sh) {
   return out;
 }
 
+function clearExtraSheetsServerCache() {
+  try {
+    CacheService.getScriptCache().remove("HTNV_EXTRA_SHEETS_V1");
+  } catch (e) {}
+}
+
 function getExtraMonthSheetsObject(includeOld) {
+  if (!includeOld) {
+    try {
+      var cached = CacheService.getScriptCache().get("HTNV_EXTRA_SHEETS_V1");
+      if (cached) {
+        var parsed = JSON.parse(cached);
+        if (parsed && parsed.status === "ok" && Array.isArray(parsed.sheets)) {
+          return parsed;
+        }
+      }
+    } catch (cacheErr) {}
+  }
+
   var sheetsOut = [];
   var purposeMap = {};
   try {
@@ -12870,7 +13064,16 @@ function getExtraMonthSheetsObject(includeOld) {
   } catch (err) {
     return { status: "error", message: String(err), sheets: [], purposeMap: {} };
   }
-  return { status: "ok", version: "v35", sheets: sheetsOut, purposeMap: purposeMap };
+  var resultObj = { status: "ok", version: "v35", sheets: sheetsOut, purposeMap: purposeMap };
+  if (!includeOld) {
+    try {
+      var jsonStr = JSON.stringify(resultObj);
+      if (jsonStr.length < 95000) {
+        CacheService.getScriptCache().put("HTNV_EXTRA_SHEETS_V1", jsonStr, 60);
+      }
+    } catch (putErr) {}
+  }
+  return resultObj;
 }
 
 function getOldMonthSheetsObject(targetSheetName) {
@@ -12936,6 +13139,7 @@ function deleteSheetByNameSafe(sheetName, token) {
       return { status: "error", message: "Không tìm thấy sheet: " + target };
     }
     ss.deleteSheet(sh);
+    clearExtraSheetsServerCache();
     return { status: "ok", deleted: target };
   } catch (err) {
     return { status: "error", message: String(err) };
@@ -13111,6 +13315,10 @@ function syncFromOraclePayload(payload) {
 
       var startWriteRow = Math.max(sh.getLastRow() + 1, 2);
       sh.getRange(startWriteRow, 1, rowsMatrix.length, 16).setValues(rowsMatrix);
+    }
+
+    if (createdNewSheet || toAppend.length > 0 || purposeUpdates.length > 0) {
+      clearExtraSheetsServerCache();
     }
 
     return {
@@ -13900,7 +14108,7 @@ function loadStateForClient() {
       copyAppsScriptBackendCode, pushStateToCloudSync, pullStateFromCloudSync,
       exportQuickSyncJsonFile, importQuickSyncJsonFile, openOfficerLoginModal,
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
-      onFilterXaChange, resetFilters, quickFilterStatus, renderCurrentSheet,
+      onFilterXaChange, populateToTruongFilterDropdown, saveExtraSheetsToLocalCache, removeSheetFromExtraLocalCache, restoreExtraSheetsFromLocalCacheSync, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
       toggleKeToanNhan, toggleCbtdNhan, resendActivationEmailById, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
       syncErrorsToSummarySheet, clearRowGhiChuAndWrongSig, openAddLoanModal,

@@ -1,0 +1,47 @@
+========================================================================
+HƯỚNG DẪN CÀI ĐẶT APP QUẢN LÝ MẪU 06/TD (v20) CHO ANDROID & IPHONE/IPAD
+NHCSXH PHÒNG GIAO DỊCH ĐIỆN BIÊN ĐÔNG
+========================================================================
+
+BỘ FILE TRONG THƯ MỤC NÀY GỒM:
+  1. index.html               : Ứng dụng Quản lý Mẫu 06/TD v20 (tối ưu Mobile/iPad + Bảo mật + Nhắn tin Online/Offline)
+  2. manifest.json            : Cấu hình App cài màn hình chính (icon, tên app, chạy toàn màn hình)
+  3. sw.js                    : Service Worker giúp mở App nhanh và dùng được cả khi Offline
+  4. icons/                   : Bộ biểu tượng App 06/TD NHCSXH chuẩn cho iPhone (180px) & Android (192px, 512px)
+  5. 06TD_AppsScript_v20.gs   : Mã máy chủ Google Apps Script v20 (lưu tài khoản, gửi mail duyệt/khôi phục MK, lưu tin nhắn)
+
+------------------------------------------------------------------------
+BƯỚC 1: CẬP NHẬT GOOGLE APPS SCRIPT LÊN BẢN v20 (LÀM 1 LẦN DUY NHẤT)
+------------------------------------------------------------------------
+  1. Mở file Google Sheet Quản lý 06/TD của bạn -> chọn Tiện ích mở rộng -> Apps Script.
+  2. Mở file "06TD_AppsScript_v20.gs" trong bộ này, copy toàn bộ dán đè vào file mã cũ rồi bấm Lưu (Ctrl+S).
+  3. Bấm "Triển khai" (Deploy) -> "Quản lý các bản triển khai" -> bấm biểu tượng bút chì -> chọn "Phiên bản mới" -> bấm "Triển khai".
+     (Nếu Google hỏi cấp quyền gửi Gmail/Sheet thì chọn Cho phép để bật tính năng gửi email duyệt tài khoản & khôi phục mật khẩu).
+
+------------------------------------------------------------------------
+BƯỚC 2: ĐƯA APP LÊN MẠNG MIỄN PHÍ TRONG 1 PHÚT (CHỌN 1 TRONG 2 CÁCH)
+------------------------------------------------------------------------
+  * CÁCH A — DỄ NHẤT (Cloudflare Pages / Netlify Drop - Kéo thả thư mục):
+    1. Giải nén file ZIP này ra 1 thư mục (chứa index.html, manifest.json, sw.js và thư mục icons).
+    2. Vào https://pages.cloudflare.com (hoặc https://app.netlify.com/drop), đăng nhập miễn phí bằng Google.
+    3. Chọn "Upload assets / Kéo thả thư mục" -> kéo cả thư mục vừa giải nén vào -> nhận ngay link HTTPS (VD: https://06td-dbd.pages.dev).
+
+  * CÁCH B — DÙNG GITHUB PAGES (Miễn phí vĩnh viễn):
+    1. Tạo 1 kho (Repository) mới trên GitHub -> Upload toàn bộ file index.html, manifest.json, sw.js và thư mục icons/.
+    2. Vào Settings -> Pages -> chọn nhánh main (/root) -> Save -> nhận link HTTPS riêng.
+
+  (Mọi dữ liệu vẫn tự động đồng bộ trực tiếp về đúng Google Sheet & Apps Script hiện tại của đơn vị!)
+
+------------------------------------------------------------------------
+BƯỚC 3: CÀI THÀNH APP CÓ ICON RIÊNG TRÊN ĐIỆN THOẠI (GỬI LINK QUA ZALO)
+------------------------------------------------------------------------
+  * TRÊN ĐIỆN THOẠI ANDROID (Chrome / Edge):
+    1. Mở link App bằng trình duyệt Chrome.
+    2. Bấm ngay nút màu vàng "Cài ngay" hiện ở thanh trên cùng (hoặc bấm dấu 3 chấm góc phải -> "Cài đặt ứng dụng").
+    3. Biểu tượng "06/TD NHCSXH" sẽ xuất hiện ngay trên màn hình chính như App thật!
+
+  * TRÊN IPHONE / IPAD (Safari):
+    1. Mở link App bằng trình duyệt Safari (lưu ý mở bằng Safari, không mở trong trình duyệt Zalo).
+    2. Bấm nút Chia sẻ (hình ô vuông có mũi tên hướng lên ở đáy màn hình).
+    3. Kéo xuống chọn "Thêm vào Màn hình chính" (Add to Home Screen) -> bấm "Thêm".
+    4. Biểu tượng "06/TD NHCSXH" xuất hiện ngay trên màn hình chính, mở toàn màn hình không thanh địa chỉ!
