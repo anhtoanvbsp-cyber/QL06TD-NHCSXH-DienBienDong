@@ -728,6 +728,63 @@ function loadChatMessagesServer() {
   return [];
 }
 
+function loadChatReadMapServer() {
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty("INTERNAL_CHAT_READ_MAP_JSON");
+  if (raw) {
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === "object") return obj;
+    } catch (e) {}
+  }
+  return {};
+}
+
+function markChatReadServer(userKey, msgIds) {
+  var uKey = String(userKey || "").trim().toLowerCase();
+  if (!uKey || !Array.isArray(msgIds) || msgIds.length === 0) {
+    return { status: "ok", updated: 0 };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+    var map = loadChatReadMapServer();
+    var existing = Array.isArray(map[uKey]) ? map[uKey] : [];
+    var setObj = {};
+    for (var i = 0; i < existing.length; i++) setObj[String(existing[i])] = true;
+    var added = 0;
+    for (var j = 0; j < msgIds.length; j++) {
+      var idStr = String(msgIds[j] || "").trim();
+      if (idStr && !setObj[idStr]) {
+        setObj[idStr] = true;
+        existing.push(idStr);
+        added++;
+      }
+    }
+    // Chỉ giữ các ID tin nhắn còn tồn tại (tối đa 120 ID/tài khoản) để không vượt giới hạn PropertiesService
+    var activeMsgs = loadChatMessagesServer();
+    if (activeMsgs.length > 0) {
+      var activeIdMap = {};
+      for (var k = 0; k < activeMsgs.length; k++) {
+        if (activeMsgs[k] && activeMsgs[k].id) activeIdMap[String(activeMsgs[k].id)] = true;
+      }
+      var pruned = [];
+      for (var m = 0; m < existing.length; m++) {
+        if (activeIdMap[existing[m]]) pruned.push(existing[m]);
+      }
+      existing = pruned;
+    }
+    if (existing.length > 120) existing = existing.slice(existing.length - 120);
+    map[uKey] = existing;
+    PropertiesService.getScriptProperties().setProperty("INTERNAL_CHAT_READ_MAP_JSON", JSON.stringify(map));
+    return { status: "ok", userKey: uKey, added: added, totalRead: existing.length };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
 function appendChatMessageServer(msg) {
   var lock = LockService.getScriptLock();
   try {
@@ -1145,7 +1202,18 @@ function doGet(e) {
   }
 
   if (p.api === "chat_messages") {
-    return outputJsonOrJsonp({ status: "ok", version: "v19", messages: loadChatMessagesServer() }, cb);
+    var reqUser = String(p.user || "").trim().toLowerCase();
+    var readIdsOut = [];
+    if (reqUser) {
+      var rMap = loadChatReadMapServer();
+      if (Array.isArray(rMap[reqUser])) readIdsOut = rMap[reqUser];
+    }
+    return outputJsonOrJsonp({ status: "ok", version: "v38", messages: loadChatMessagesServer(), readIds: readIdsOut }, cb);
+  }
+
+  if (p.api === "mark_chat_read") {
+    var idsList = String(p.ids || "").split(",").filter(function(x) { return !!String(x || "").trim(); });
+    return outputJsonOrJsonp(markChatReadServer(p.user || "", idsList), cb);
   }
 
   if (p.api === "admin_pass_hash") {
@@ -1208,6 +1276,10 @@ function doPost(e) {
       }
       if (parsed && parsed.action === "sendChatMessage") {
         return ContentService.createTextOutput(JSON.stringify(appendChatMessageServer(parsed.message || null)))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      if (parsed && parsed.action === "markChatRead") {
+        return ContentService.createTextOutput(JSON.stringify(markChatReadServer(parsed.userKey || "", parsed.msgIds || [])))
           .setMimeType(ContentService.MimeType.JSON);
       }
       if (parsed && parsed.action === "saveAdminPassword") {

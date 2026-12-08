@@ -2804,7 +2804,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           </button>
         </div>
         <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
-          <span id="chatReadFilterHint" class="text-slate-600 font-semibold">📩 Đang ẩn tin nhắn bạn đã đọc ở các lần mở trước</span>
+          <span id="chatReadFilterHint" class="text-slate-600 font-semibold">📩 Chỉ hiển thị tin nhắn chưa đọc (đã đọc sẽ tự ẩn với tài khoản này)</span>
           <button type="button" id="btnToggleShowReadChat" onclick="toggleShowAlreadyReadChat()" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-teal-800 font-bold cursor-pointer flex-shrink-0">
             📜 Xem lại tin đã đọc
           </button>
@@ -4371,6 +4371,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       closeMobileSigCaptureModal();
       updateSigAuthHeaderUI();
       renderCurrentSheet();
+      resetChatSessionOnAccountChange();
       showToast("🔒 Đã đăng xuất tài khoản!");
     }
 
@@ -4512,6 +4513,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       updateSigAuthHeaderUI();
       populateToTruongFilterDropdown();
       renderCurrentSheet();
+      resetChatSessionOnAccountChange();
       // Đảm bảo sau khi đăng nhập luôn giữ nguyên và làm mới danh sách các sheet đã đồng bộ
       try { pullStateFromCloudSync(true); } catch (eSync) {}
       showToast(`🔓 Xin chào ${acc.fullName}! Đã đăng nhập (${formatScopeSummary(acc)})`);
@@ -5149,7 +5151,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
     }
 
-    const CHAT_LAST_SEEN_KEY = "nhcsxh_06td_chat_last_seen_v1";
+    const CHAT_LAST_SEEN_KEY = "nhcsxh_06td_chat_last_seen_v1_";
     const CHAT_READ_IDS_PREFIX = "nhcsxh_06td_chat_read_ids_v1_";
     let lastSeenChatIso = "";
     let lastNotifiedMsgId = "";
@@ -5158,6 +5160,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     let globalChatBgPollTimer = null;
     let showAlreadyReadMessages = false;
     let chatSessionVisibleIds = new Set();
+    let __chatReadPushTimer = null;
+    let __chatReadPendingPushIds = new Set();
 
     function getCurrentChatUserStorageSuffix() {
       const user = getEffectiveSigUser();
@@ -5183,16 +5187,68 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       } catch (e) {}
     }
 
+    function pushChatReadIdsToCloud(userKey, msgIds) {
+      if (!userKey || userKey === "guest" || !Array.isArray(msgIds) || msgIds.length === 0) return;
+      msgIds.forEach(id => { if (id) __chatReadPendingPushIds.add(String(id)); });
+      if (__chatReadPushTimer) clearTimeout(__chatReadPushTimer);
+      __chatReadPushTimer = setTimeout(() => {
+        const idsToSend = Array.from(__chatReadPendingPushIds);
+        __chatReadPendingPushIds.clear();
+        if (idsToSend.length === 0 || navigator.onLine === false) return;
+        const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+        if (!url || !url.startsWith("https://")) return;
+        try {
+          fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "markChatRead", userKey: userKey, msgIds: idsToSend })
+          }).catch(() => {});
+        } catch (e) {}
+      }, 600);
+    }
+
+    function markMessagesReadForCurrentAccount(ids) {
+      if (!Array.isArray(ids) || ids.length === 0) return;
+      const userKey = getCurrentChatUserStorageSuffix();
+      if (!userKey || userKey === "guest") return;
+      const readSet = getReadMessageIdSet();
+      const newlyAdded = [];
+      ids.forEach(id => {
+        if (id && !readSet.has(id)) {
+          readSet.add(id);
+          newlyAdded.push(id);
+        }
+      });
+      if (newlyAdded.length > 0) {
+        saveReadMessageIdSet(readSet);
+        pushChatReadIdsToCloud(userKey, newlyAdded);
+        updateChatUnreadBadge();
+      }
+    }
+
     function loadLastSeenChatIso() {
-      try { lastSeenChatIso = localStorage.getItem(CHAT_LAST_SEEN_KEY) || ""; } catch (e) {}
+      try { lastSeenChatIso = localStorage.getItem(CHAT_LAST_SEEN_KEY + getCurrentChatUserStorageSuffix()) || ""; } catch (e) { lastSeenChatIso = ""; }
+    }
+
+    function resetChatSessionOnAccountChange() {
+      chatSessionVisibleIds.clear();
+      showAlreadyReadMessages = false;
+      lastNotifiedMsgId = "";
+      loadLastSeenChatIso();
+      hideIncomingChatBanner();
+      updateChatUnreadBadge();
+      try {
+        if (navigator.onLine !== false) syncChatMessagesWithCloud(true);
+      } catch (e) {}
     }
 
     function markVisibleChatMessagesAsReadOnClose() {
-      const readSet = getReadMessageIdSet();
-      chatSessionVisibleIds.forEach(id => readSet.add(id));
-      saveReadMessageIdSet(readSet);
+      const ids = Array.from(chatSessionVisibleIds);
+      if (ids.length > 0) markMessagesReadForCurrentAccount(ids);
       chatSessionVisibleIds.clear();
-      markAllChatMessagesRead();
+      hideIncomingChatBanner();
+      updateChatUnreadBadge();
     }
 
     function markAllChatMessagesRead() {
@@ -5200,7 +5256,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         ? (internalChatMessages[internalChatMessages.length - 1].createdAt || new Date().toISOString())
         : new Date().toISOString();
       lastSeenChatIso = latestIso;
-      try { localStorage.setItem(CHAT_LAST_SEEN_KEY, latestIso); } catch (e) {}
+      try { localStorage.setItem(CHAT_LAST_SEEN_KEY + getCurrentChatUserStorageSuffix(), latestIso); } catch (e) {}
       hideIncomingChatBanner();
       updateChatUnreadBadge();
     }
@@ -5209,24 +5265,23 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showAlreadyReadMessages = !showAlreadyReadMessages;
       const btn = document.getElementById("btnToggleShowReadChat");
       const hint = document.getElementById("chatReadFilterHint");
-      if (btn) btn.textContent = showAlreadyReadMessages ? "📩 Chỉ xem tin mới" : "📜 Xem lại tin đã đọc";
+      if (btn) btn.textContent = showAlreadyReadMessages ? "📩 Chỉ xem tin chưa đọc" : "📜 Xem lại tin đã đọc";
       if (hint) hint.textContent = showAlreadyReadMessages
         ? "📜 Đang hiện toàn bộ lịch sử tin nhắn (kể cả tin đã đọc)"
-        : "📩 Đang ẩn tin nhắn bạn đã đọc ở các lần mở trước";
+        : "📩 Chỉ hiển thị tin nhắn chưa đọc (đã đọc sẽ tự ẩn với tài khoản này)";
       renderInternalChatMessages();
     }
 
     function getUnreadIncomingMessages() {
       const user = getEffectiveSigUser();
-      const myKey = user ? (user.isAdmin ? "admin" : (user.username || user.email || "").toLowerCase()) : "";
+      if (!user) return [];
+      const myKey = user.isAdmin ? "admin" : (user.username || user.email || "").toLowerCase();
       const readSet = getReadMessageIdSet();
       return internalChatMessages.filter(m => {
         if (!m || !m.id) return false;
         if (readSet.has(m.id)) return false;
-        if (user && !canCurrentUserSeeMessage(m, user)) return false;
-        if (!user && m.mode !== "public") return false;
+        if (!canCurrentUserSeeMessage(m, user)) return false;
         if (myKey && (m.senderKey || "").toLowerCase() === myKey) return false;
-        if (lastSeenChatIso && m.createdAt && String(m.createdAt) <= String(lastSeenChatIso)) return false;
         return true;
       });
     }
@@ -5398,6 +5453,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const roleTxt = user.isAdmin ? "🔐 Quản trị viên" : formatRoleLabel(user.role);
         uLbl.textContent = `${roleTxt}: ${user.fullName} (${user.username || user.email || ''})`;
       }
+      chatSessionVisibleIds.clear();
+      showAlreadyReadMessages = false;
+      const btnRead = document.getElementById("btnToggleShowReadChat");
+      const hintRead = document.getElementById("chatReadFilterHint");
+      if (btnRead) btnRead.textContent = "📜 Xem lại tin đã đọc";
+      if (hintRead) hintRead.textContent = "📩 Chỉ hiển thị tin nhắn chưa đọc (đã đọc sẽ tự ẩn với tài khoản này)";
+      hideIncomingChatBanner();
       updateChatNetworkBadge();
       modal.classList.remove("hidden");
 
@@ -5406,12 +5468,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const tt = document.getElementById("chatTargetTypeSelect");
         if (tt && presetTargetType) tt.value = presetTargetType;
         populateChatTargetRecipients(presetTargetValue || "");
+        renderInternalChatMessages();
       } else {
         switchChatMode(currentChatMode || "public");
       }
 
-      markAllChatMessagesRead();
-      renderInternalChatMessages();
       syncChatMessagesWithCloud(true);
 
       if (chatPollTimer) clearInterval(chatPollTimer);
@@ -5428,7 +5489,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const btn = document.getElementById("btnToggleShowReadChat");
       const hint = document.getElementById("chatReadFilterHint");
       if (btn) btn.textContent = "📜 Xem lại tin đã đọc";
-      if (hint) hint.textContent = "📩 Đang ẩn tin nhắn bạn đã đọc ở các lần mở trước";
+      if (hint) hint.textContent = "📩 Chỉ hiển thị tin nhắn chưa đọc (đã đọc sẽ tự ẩn với tài khoản này)";
       const modal = document.getElementById("internalChatModal");
       if (modal) modal.classList.add("hidden");
       if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
@@ -5512,9 +5573,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const selectedTarget = (document.getElementById("chatTargetRecipientSelect") && document.getElementById("chatTargetRecipientSelect").value) || "";
 
       const readSet = getReadMessageIdSet();
-      const visible = internalChatMessages.filter(m => {
+      const channelMessages = internalChatMessages.filter(m => {
         if (!canCurrentUserSeeMessage(m, user)) return false;
-        if (!showAlreadyReadMessages && readSet.has(m.id) && !chatSessionVisibleIds.has(m.id)) return false;
         if (currentChatMode === "public") return m.mode === "public";
         if (m.mode !== "private") return false;
         // In private mode, show messages matching selected channel OR sent to/by current user
@@ -5527,13 +5587,34 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         return false;
       });
 
-      visible.forEach(m => { if (m && m.id) chatSessionVisibleIds.add(m.id); });
+      const visible = channelMessages.filter(m => {
+        if (!showAlreadyReadMessages && readSet.has(m.id) && !chatSessionVisibleIds.has(m.id)) return false;
+        return true;
+      });
+      const hiddenReadCount = channelMessages.length - visible.length;
+
+      // Ghi nhận ngay các tin nhắn đang hiển thị là ĐÃ ĐỌC cho tài khoản hiện tại (vẫn giữ hiển thị trong phiên mở hiện tại, đóng hộp thoại hoặc F5 sẽ không hiện lại nữa)
+      const modalEl = document.getElementById("internalChatModal");
+      const isModalOpenNow = modalEl && !modalEl.classList.contains("hidden");
+      if (isModalOpenNow && visible.length > 0) {
+        const newlySeenIds = [];
+        visible.forEach(m => {
+          if (m && m.id) {
+            chatSessionVisibleIds.add(m.id);
+            if (!readSet.has(m.id)) newlySeenIds.push(m.id);
+          }
+        });
+        if (newlySeenIds.length > 0) {
+          markMessagesReadForCurrentAccount(newlySeenIds);
+        }
+      }
+
       if (visible.length === 0) {
         box.innerHTML = `
           <div class="text-center py-10 px-4 text-xs text-slate-500">
-            <div class="text-2xl mb-1">${currentChatMode === "public" ? "🌐" : "🔒"}</div>
-            <div>Chưa có tin nhắn nào trong mục này.</div>
-            <div class="mt-1 text-[11px] text-slate-400">Bạn có thể nhắn trao đổi hoặc bấm <strong>📎 CK</strong> để gửi ảnh chữ ký khách hàng (kèm chữ ký gốc NH) cho Hội đoàn thể.</div>
+            <div class="text-2xl mb-1">${hiddenReadCount > 0 ? "✅" : (currentChatMode === "public" ? "🌐" : "🔒")}</div>
+            <div class="font-bold text-slate-700">${hiddenReadCount > 0 ? "Không có tin nhắn chưa đọc mới trong mục này." : "Chưa có tin nhắn nào trong mục này."}</div>
+            <div class="mt-1 text-[11px] text-slate-400">${hiddenReadCount > 0 ? `(${hiddenReadCount} tin nhắn tài khoản này đã đọc đã được tự động ẩn và sẽ không hiển thị lại.)` : "Bạn có thể nhắn trao đổi hoặc bấm <strong>📎 CK</strong> để gửi ảnh chữ ký khách hàng (kèm chữ ký gốc NH) cho Hội đoàn thể."}</div>
           </div>`;
         return;
       }
@@ -5805,6 +5886,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       };
 
       internalChatMessages.push(msgObj);
+      chatSessionVisibleIds.add(msgObj.id);
+      markMessagesReadForCurrentAccount([msgObj.id]);
       if (inp) inp.value = "";
       clearChatPendingSigAttachment();
 
@@ -5880,8 +5963,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         return;
       }
       try {
-        const res = await jsonpCallAppsScript(url, { api: "chat_messages" }, 10000);
+        const currentChatUserKey = getCurrentChatUserStorageSuffix();
+        const res = await jsonpCallAppsScript(url, { api: "chat_messages", user: currentChatUserKey }, 10000);
         if (res && res.status === "ok" && Array.isArray(res.messages)) {
+          if (Array.isArray(res.readIds) && res.readIds.length > 0 && currentChatUserKey !== "guest") {
+            const mergedRead = getReadMessageIdSet();
+            let changedRead = false;
+            res.readIds.forEach(rid => {
+              if (rid && !mergedRead.has(rid)) { mergedRead.add(rid); changedRead = true; }
+            });
+            if (changedRead) saveReadMessageIdSet(mergedRead);
+          }
           const map = new Map();
           res.messages.forEach(m => { if (m && m.id) map.set(m.id, { ...m, pendingOffline: false }); });
           internalChatMessages.forEach(localM => {
@@ -5893,8 +5985,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           const chatModalEl = document.getElementById("internalChatModal");
           const isChatOpen = chatModalEl && !chatModalEl.classList.contains("hidden");
           if (isChatOpen) {
-            markAllChatMessagesRead();
             renderInternalChatMessages();
+            updateChatUnreadBadge();
           } else {
             updateChatUnreadBadge();
             const unreadList = getUnreadIncomingMessages();
@@ -10591,6 +10683,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       updateAdminUI();
       closeOfficerLoginModal();
       renderCurrentSheet();
+      resetChatSessionOnAccountChange();
       showToast("Đã đăng xuất và xoá mật khẩu đã lưu trên trình duyệt.");
     }
 
@@ -10671,6 +10764,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       closeOfficerLoginModal();
       populateToTruongFilterDropdown();
       renderCurrentSheet();
+      resetChatSessionOnAccountChange();
       // Làm mới âm thầm các sheet tháng đã đồng bộ ngay khi cán bộ đăng nhập
       try { pullStateFromCloudSync(true); } catch (eSync) {}
       logOfficerAction(`Đăng nhập hệ thống (${isAdminMode ? 'Quản trị viên' : 'Cán bộ'})`);
@@ -13470,6 +13564,63 @@ function loadChatMessagesServer() {
   return [];
 }
 
+function loadChatReadMapServer() {
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty("INTERNAL_CHAT_READ_MAP_JSON");
+  if (raw) {
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === "object") return obj;
+    } catch (e) {}
+  }
+  return {};
+}
+
+function markChatReadServer(userKey, msgIds) {
+  var uKey = String(userKey || "").trim().toLowerCase();
+  if (!uKey || !Array.isArray(msgIds) || msgIds.length === 0) {
+    return { status: "ok", updated: 0 };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+    var map = loadChatReadMapServer();
+    var existing = Array.isArray(map[uKey]) ? map[uKey] : [];
+    var setObj = {};
+    for (var i = 0; i < existing.length; i++) setObj[String(existing[i])] = true;
+    var added = 0;
+    for (var j = 0; j < msgIds.length; j++) {
+      var idStr = String(msgIds[j] || "").trim();
+      if (idStr && !setObj[idStr]) {
+        setObj[idStr] = true;
+        existing.push(idStr);
+        added++;
+      }
+    }
+    // Chỉ giữ các ID tin nhắn còn tồn tại (tối đa 120 ID/tài khoản) để không vượt giới hạn PropertiesService
+    var activeMsgs = loadChatMessagesServer();
+    if (activeMsgs.length > 0) {
+      var activeIdMap = {};
+      for (var k = 0; k < activeMsgs.length; k++) {
+        if (activeMsgs[k] && activeMsgs[k].id) activeIdMap[String(activeMsgs[k].id)] = true;
+      }
+      var pruned = [];
+      for (var m = 0; m < existing.length; m++) {
+        if (activeIdMap[existing[m]]) pruned.push(existing[m]);
+      }
+      existing = pruned;
+    }
+    if (existing.length > 120) existing = existing.slice(existing.length - 120);
+    map[uKey] = existing;
+    PropertiesService.getScriptProperties().setProperty("INTERNAL_CHAT_READ_MAP_JSON", JSON.stringify(map));
+    return { status: "ok", userKey: uKey, added: added, totalRead: existing.length };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
 function appendChatMessageServer(msg) {
   var lock = LockService.getScriptLock();
   try {
@@ -13887,7 +14038,18 @@ function doGet(e) {
   }
 
   if (p.api === "chat_messages") {
-    return outputJsonOrJsonp({ status: "ok", version: "v19", messages: loadChatMessagesServer() }, cb);
+    var reqUser = String(p.user || "").trim().toLowerCase();
+    var readIdsOut = [];
+    if (reqUser) {
+      var rMap = loadChatReadMapServer();
+      if (Array.isArray(rMap[reqUser])) readIdsOut = rMap[reqUser];
+    }
+    return outputJsonOrJsonp({ status: "ok", version: "v38", messages: loadChatMessagesServer(), readIds: readIdsOut }, cb);
+  }
+
+  if (p.api === "mark_chat_read") {
+    var idsList = String(p.ids || "").split(",").filter(function(x) { return !!String(x || "").trim(); });
+    return outputJsonOrJsonp(markChatReadServer(p.user || "", idsList), cb);
   }
 
   if (p.api === "admin_pass_hash") {
@@ -13950,6 +14112,10 @@ function doPost(e) {
       }
       if (parsed && parsed.action === "sendChatMessage") {
         return ContentService.createTextOutput(JSON.stringify(appendChatMessageServer(parsed.message || null)))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      if (parsed && parsed.action === "markChatRead") {
+        return ContentService.createTextOutput(JSON.stringify(markChatReadServer(parsed.userKey || "", parsed.msgIds || [])))
           .setMimeType(ContentService.MimeType.JSON);
       }
       if (parsed && parsed.action === "saveAdminPassword") {
