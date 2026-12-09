@@ -14,8 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <title>Phần Mềm Quản Lý Mẫu 06/TD &amp; Đối Chiếu Bảng Chữ Ký Theo Điểm GD (HTNV.exe) - NHCSXH PGD Điện Biên Đông</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Tối ưu tốc độ tải: xlsx.full.min.js và pdf.min.js được tải lười (lazy-load) chỉ khi người dùng Xuất/Nhập Excel hoặc mở tệp PDF -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <style>
     body {
@@ -676,7 +675,6 @@
         <span id="mobileTopChatBadge" class="hidden px-1.5 py-0 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
       </button>
       <button type="button" id="btnMobileTopInstallPwa" onclick="triggerPwaInstallAction()" class="px-2 py-1.5 rounded-xl bg-amber-400 active:bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm" title="Cài App / Thêm vào Màn hình chính">📲 Cài App</button>
-      <button type="button" onclick="syncOldMonthsFromCloudSafe()" class="px-2 py-1.5 rounded-xl bg-emerald-500/90 active:bg-emerald-400 text-slate-950 text-[11px] font-extrabold" title="Đồng bộ T10 trở về trước">📥 T10-</button>
       <button type="button" onclick="pullStateFromCloudSync(false)" class="px-2.5 py-1.5 rounded-xl bg-white/15 active:bg-white/25 text-xs font-bold" title="Đồng bộ Cloud">🔄</button>
     </div>
   </div>
@@ -941,9 +939,6 @@
         <span id="liveCloudSyncBadge" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]" title="Trạng thái đồng bộ trực tiếp với Google Apps Script / Drive">☁️ Cloud: Đã tải (52 mục + 1 tháng mới)</span>
         <button onclick="pullStateFromCloudSync(false)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px]" title="Tải ngay dữ liệu mới nhất từ Google Apps Script">
           🔄 Tải Cloud
-        </button>
-        <button id="btnSyncOldMonths06" onclick="syncOldMonthsFromCloudSafe()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]" title="Đồng bộ bổ sung các món vay đã giải ngân các tháng từ T10/2026 trở về trước (giữ nguyên 100% tích Đã nhận)">
-          📥 Đồng bộ T10 trở về trước
         </button>
         <button onclick="testCloudSyncConnection()" class="px-2 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px]" title="Kiểm tra kết nối lưu/đọc thật với Google Apps Script">
           ⚡ Test Cloud
@@ -3011,8 +3006,45 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <div id="toastBox" class="fixed bottom-12 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-xl text-xs font-semibold border border-teal-500 no-print hidden">🔓 Đã mở khóa quyền Người Quản Trị! Anh có thể chỉnh sửa danh sách quản lý.</div>
 
   <script>
-    if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    let __xlsxLoadPromise = null;
+    function ensureXlsxLoaded() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (__xlsxLoadPromise) return __xlsxLoadPromise;
+      __xlsxLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+        s.async = true;
+        s.onload = () => resolve(window.XLSX);
+        s.onerror = () => { __xlsxLoadPromise = null; reject(new Error("Không tải được thư viện Excel (XLSX).")); };
+        document.head.appendChild(s);
+      });
+      return __xlsxLoadPromise;
+    }
+
+    let __pdfJsLoadPromise = null;
+    function ensurePdfJsLoaded() {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        return Promise.resolve(window.pdfjsLib);
+      }
+      if (__pdfJsLoadPromise) return __pdfJsLoadPromise;
+      __pdfJsLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            resolve(window.pdfjsLib);
+          } else {
+            __pdfJsLoadPromise = null;
+            reject(new Error("Không khởi tạo được thư viện PDF."));
+          }
+        };
+        s.onerror = () => { __pdfJsLoadPromise = null; reject(new Error("Không tải được thư viện PDF.")); };
+        document.head.appendChild(s);
+      });
+      return __pdfJsLoadPromise;
     }
 
     const VBSP_LOGO_DATA_URI = "data:image/png;base64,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";
@@ -4476,13 +4508,19 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         return;
       }
 
-      // Sync latest approved accounts from Cloud before validating
-      await pullSigAccountsFromCloud(true);
-
-      const acc = sigUserAccounts.find(a =>
+      // Kiểm tra tức thì (<50ms) trên danh sách tài khoản đã lưu ở máy trước; chỉ gọi Cloud nếu chưa có hoặc chưa khớp mật khẩu/trạng thái
+      const findMatchingAcc = () => sigUserAccounts.find(a =>
         ((a.username || "").toLowerCase() === email) ||
         ((a.email || "").toLowerCase() === email)
       );
+      let acc = findMatchingAcc();
+      const inputHash = hashSigPassword(pass);
+      if (!acc || acc.passwordHash !== inputHash || acc.status !== "approved") {
+        await pullSigAccountsFromCloud(true);
+        acc = findMatchingAcc();
+      } else {
+        setTimeout(() => { try { pullSigAccountsFromCloud(true); } catch (e) {} }, 1200);
+      }
       if (!acc) {
         showErr("❌ Tên đăng nhập hoặc Email này chưa có trong hệ thống. Liên hệ Quản trị viên hoặc chọn tab 'Đăng ký online'!");
         return;
@@ -4514,8 +4552,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       populateToTruongFilterDropdown();
       renderCurrentSheet();
       resetChatSessionOnAccountChange();
-      // Đảm bảo sau khi đăng nhập luôn giữ nguyên và làm mới danh sách các sheet đã đồng bộ
-      try { pullStateFromCloudSync(true); } catch (eSync) {}
+      // Làm mới ngầm danh sách sheet từ Cloud sau 300ms để giao diện phản hồi tức thì
+      setTimeout(() => { try { pullStateFromCloudSync(true); } catch (eSync) {} }, 300);
       showToast(`🔓 Xin chào ${acc.fullName}! Đã đăng nhập (${formatScopeSummary(acc)})`);
       if (pendingSigCaptureSokuAfterLogin) {
         openMobileSigCaptureModal(pendingSigCaptureSokuAfterLogin);
@@ -8826,8 +8864,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const ctrlBar = document.getElementById("dgdMasterPdfControls");
 
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        if (!window.pdfjsLib) {
-          showToast("Thư viện PDF đang tải, vui lòng thử lại!");
+        try {
+          if (!window.pdfjsLib) showToast("⏳ Đang tải thư viện đọc PDF...");
+          await ensurePdfJsLoaded();
+        } catch (pdfErr) {
+          showToast("❌ Không tải được thư viện PDF, vui lòng kiểm tra mạng!");
           return;
         }
         const buf = await file.arrayBuffer();
@@ -9298,6 +9339,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
     async function renderFileToDataUrl(file) {
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        try { await ensurePdfJsLoaded(); } catch (e) {}
         if (window.pdfjsLib) {
           const buf = await file.arrayBuffer();
           const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
@@ -9508,8 +9550,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const ctx = canvas.getContext("2d");
 
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        if (!window.pdfjsLib) {
-          showToast("Thư viện PDF đang tải, vui lòng thử lại!");
+        try {
+          if (!window.pdfjsLib) showToast("⏳ Đang tải thư viện đọc PDF...");
+          await ensurePdfJsLoaded();
+        } catch (pdfErr) {
+          showToast("❌ Không tải được thư viện PDF, vui lòng kiểm tra mạng!");
           return;
         }
         const buf = await file.arrayBuffer();
@@ -9836,7 +9881,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       applyImportedRows(parsedRows);
     }
 
-    function handleHtnvFileUpload(ev) {
+    async function handleHtnvFileUpload(ev) {
       if (!isAdminMode) {
         openAdminAuthModal();
         showToast("🔒 Chỉ Người Quản Trị mới được nạp/sửa danh sách quản lý!");
@@ -9844,6 +9889,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       const file = ev.target.files[0];
       if (!file) return;
+      try {
+        if (!window.XLSX) showToast("⏳ Đang tải thư viện Excel...");
+        await ensureXlsxLoaded();
+      } catch (e) {
+        showToast("❌ Không tải được thư viện Excel, vui lòng kiểm tra mạng!");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
@@ -10387,7 +10439,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       body.innerHTML = topSummaryHtml + desktopHtml + mobileHtml;
     }
 
-    function exportUnhanded06TdXlsx(fromModal) {
+    async function exportUnhanded06TdXlsx(fromModal) {
+      try {
+        if (!window.XLSX) showToast("⏳ Đang tải thư viện xuất Excel...");
+        await ensureXlsxLoaded();
+      } catch (e) {
+        showToast("❌ Không tải được thư viện Excel, vui lòng kiểm tra mạng!");
+        return;
+      }
       const f = getActiveUnhandedReportFilters(!!fromModal);
       const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
       if (items.length === 0) {
@@ -10538,9 +10597,16 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
     }
 
-    function exportCurrentSheetXlsx() {
+    async function exportCurrentSheetXlsx() {
       const sheet = appSheets[currentSheetIdx];
       if (!sheet) return;
+      try {
+        if (!window.XLSX) showToast("⏳ Đang tải thư viện xuất Excel...");
+        await ensureXlsxLoaded();
+      } catch (e) {
+        showToast("❌ Không tải được thư viện Excel, vui lòng kiểm tra mạng!");
+        return;
+      }
       const wb = XLSX.utils.book_new();
       const ws = buildWorksheetFromSheetObj(sheet);
       XLSX.utils.book_append_sheet(wb, ws, sheet.name.slice(0, 31));
@@ -10549,7 +10615,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showToast(`Đã xuất file Excel THEO_DOI_06TD_${safeName}.xlsx kèm công thức =SUBTOTAL(9,...)!`);
     }
 
-    function exportAllSheetsXlsx() {
+    async function exportAllSheetsXlsx() {
+      try {
+        if (!window.XLSX) showToast("⏳ Đang tải thư viện xuất Excel...");
+        await ensureXlsxLoaded();
+      } catch (e) {
+        showToast("❌ Không tải được thư viện Excel, vui lòng kiểm tra mạng!");
+        return;
+      }
       const wb = XLSX.utils.book_new();
       appSheets.forEach(sheet => {
         const ws = buildWorksheetFromSheetObj(sheet);
@@ -10765,8 +10838,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       populateToTruongFilterDropdown();
       renderCurrentSheet();
       resetChatSessionOnAccountChange();
-      // Làm mới âm thầm các sheet tháng đã đồng bộ ngay khi cán bộ đăng nhập
-      try { pullStateFromCloudSync(true); } catch (eSync) {}
+      // Làm mới ngầm các sheet tháng từ Cloud sau 300ms để đăng nhập tức thì
+      setTimeout(() => { try { pullStateFromCloudSync(true); } catch (eSync) {} }, 300);
       logOfficerAction(`Đăng nhập hệ thống (${isAdminMode ? 'Quản trị viên' : 'Cán bộ'})`);
       showToast(`Xin chào ${fname} (@${uname})!${remember ? ' (Đã lưu đăng nhập)' : ''}`);
     }
@@ -12769,43 +12842,53 @@ function openHistoryReviewModal() {
         badge.className = "px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[11px]";
       }
       try {
-        const [data, extraRes, oldRes] = await Promise.all([
-          jsonpCallAppsScript(url, { api: "state" }, 20000),
-          jsonpCallAppsScript(url, { api: "extra_sheets" }, 35000).catch(() => null),
-          jsonpCallAppsScript(url, { api: "old_month_sheets" }, 28000).catch(() => null)
-        ]);
-        pullSigAccountsFromCloud(true);
-        const hasExtra = !!(extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap));
-        const extraCount = hasExtra
-          ? mergeExtraSheetsFromCloud(extraRes.sheets || [], extraRes.purposeMap || null)
-          : 0;
-        if (hasExtra && Array.isArray(extraRes.sheets) && extraRes.sheets.length > 0) {
-          saveExtraSheetsToLocalCache(extraRes.sheets, extraRes.purposeMap || null);
-        } else if (silentMode && !__retriedExtraSheetsOnBoot) {
-          __retriedExtraSheetsOnBoot = true;
-          setTimeout(() => { pullStateFromCloudSync(true); }, 2800);
-        }
-        const tickCount = (data && data.tinyTicks) ? Object.keys(data.tinyTicks).length : 0;
-        const applied = applyCloudPayloadObject(data);
-        if (oldRes && oldRes.status === "ok" && Array.isArray(oldRes.sheets) && oldRes.sheets.length > 0) {
-          try {
-            saveToIndexedDB("old_months_synced_v1", oldRes.sheets);
-            localStorage.setItem("nhcsxh_06td_old_synced_done_v1", "1");
-          } catch (e) {}
-          const oldMerged = mergeOldMonthSheetsAdditive(oldRes.sheets, oldRes.purposeMap || null);
-          if (oldMerged && oldMerged.totalAddedRows > 0) {
-            persistAllStateNow();
+        let tickCount = 0;
+        let extraCount = 0;
+        let applied = false;
+        const refreshAfterCloudPart = () => {
+          if (!userManuallySelectedSheet) {
+            const latestIdx = getLatestMonthlySheetIndex();
+            if (latestIdx !== currentSheetIdx) currentSheetIdx = latestIdx;
           }
-        }
-        if (!userManuallySelectedSheet) {
-          const latestIdx = getLatestMonthlySheetIndex();
-          if (latestIdx !== currentSheetIdx) {
-            currentSheetIdx = latestIdx;
+          renderSheetTabs();
+          populateToTruongFilterDropdown();
+          renderCurrentSheet();
+          if (badge) {
+            const extraLabel = extraCount > 0 ? ` + ${extraCount} tháng mới` : "";
+            badge.textContent = tickCount > 0
+              ? `☁️ Cloud: Đã tải (${tickCount} mục${extraLabel})`
+              : `☁️ Cloud: Đã kết nối (${tickCount} mục${extraLabel})`;
+            badge.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]";
           }
-        }
-        renderSheetTabs();
-        populateToTruongFilterDropdown();
-        renderCurrentSheet();
+        };
+
+        // Chạy song song nhưng cái nào xong trước hiển thị NGAY (đã bỏ tải old_month_sheets gây chậm 15-28s)
+        const statePromise = jsonpCallAppsScript(url, { api: "state" }, 15000).then(data => {
+          tickCount = (data && data.tinyTicks) ? Object.keys(data.tinyTicks).length : 0;
+          applied = applyCloudPayloadObject(data);
+          refreshAfterCloudPart();
+          return data;
+        });
+
+        const extraPromise = jsonpCallAppsScript(url, { api: "extra_sheets" }, 25000).then(extraRes => {
+          const hasExtra = !!(extraRes && extraRes.status === "ok" && (Array.isArray(extraRes.sheets) || extraRes.purposeMap));
+          extraCount = hasExtra
+            ? mergeExtraSheetsFromCloud(extraRes.sheets || [], extraRes.purposeMap || null)
+            : 0;
+          if (hasExtra && Array.isArray(extraRes.sheets) && extraRes.sheets.length > 0) {
+            saveExtraSheetsToLocalCache(extraRes.sheets, extraRes.purposeMap || null);
+            refreshAfterCloudPart();
+          } else if (silentMode && !__retriedExtraSheetsOnBoot) {
+            __retriedExtraSheetsOnBoot = true;
+            setTimeout(() => { pullStateFromCloudSync(true); }, 2800);
+          }
+          return extraRes;
+        }).catch(() => null);
+
+        // Đồng bộ danh sách tài khoản nhẹ nhàng sau 1.5s để không nghẽn luồng Apps Script
+        setTimeout(() => { try { pullSigAccountsFromCloud(true); } catch (e) {} }, 1500);
+
+        await Promise.all([statePromise, extraPromise]);
         if (selectedPrintRows && selectedPrintRows.length > 0) {
           const bySoku = {};
           appSheets.forEach(sh => (sh.rows || []).forEach(r => { if (r.ma_mon_vay) bySoku[r.ma_mon_vay] = r; }));
@@ -13435,11 +13518,28 @@ function syncFromOraclePayload(payload) {
 }
 
 // --- v18: QUẢN LÝ TÀI KHOẢN CHỤP CHỮ KÝ & GỬI EMAIL XÁC NHẬN ---
+function clearSigAccountsServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_SIG_ACC_CACHE_V1"); } catch (e) {}
+}
+
 function loadSigAccountsServer() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_SIG_ACC_CACHE_V1");
+    if (cached) {
+      var arr = JSON.parse(cached);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (ce) {}
   var props = PropertiesService.getScriptProperties();
   var raw = props.getProperty("SIG_ACCOUNTS_JSON");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        try { if (raw.length < 90000) CacheService.getScriptCache().put("HTNV_SIG_ACC_CACHE_V1", raw, 60); } catch (pe) {}
+        return parsed;
+      }
+    } catch (e) {}
   }
   return [];
 }
@@ -13480,6 +13580,7 @@ function registerSigUserServer(accJson, adminEmail) {
     acc.status = "pending";
     list.unshift(acc);
     PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(list));
+    clearSigAccountsServerCache();
     syncSigAccountsToSheet(list);
     var mailToAdminOk = false;
     var mailToUserOk = false;
@@ -13532,6 +13633,7 @@ function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
   try {
     lock.waitLock(10000);
     PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(accounts || []));
+    clearSigAccountsServerCache();
     syncSigAccountsToSheet(accounts || []);
     if (notifyApprovedAccount && notifyApprovedAccount.email) {
       try {
@@ -13555,11 +13657,28 @@ function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
 }
 
 // --- v19: NHẮN TIN NỘI BỘ & GỬI CHỮ KÝ CHO HỘI ĐOÀN THỂ ---
+function clearChatMessagesServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_CHAT_CACHE_V1"); } catch (e) {}
+}
+
 function loadChatMessagesServer() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_CHAT_CACHE_V1");
+    if (cached) {
+      var arr = JSON.parse(cached);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (ce) {}
   var props = PropertiesService.getScriptProperties();
   var raw = props.getProperty("INTERNAL_CHAT_JSON");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        try { if (raw.length < 90000) CacheService.getScriptCache().put("HTNV_CHAT_CACHE_V1", raw, 30); } catch (pe) {}
+        return parsed;
+      }
+    } catch (e) {}
   }
   return [];
 }
@@ -13636,6 +13755,7 @@ function appendChatMessageServer(msg) {
       list.push(msg);
       if (list.length > 100) list = list.slice(list.length - 100);
       PropertiesService.getScriptProperties().setProperty("INTERNAL_CHAT_JSON", JSON.stringify(list));
+      clearChatMessagesServerCache();
       try {
         var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
         var sh = ss.getSheetByName("TIN_NHAN_NOI_BO");
@@ -13985,6 +14105,7 @@ function doGet(e) {
     var ktNum = p.kt === "1" ? 1 : 0;
     var val = JSON.stringify([ktNum, p.bg || "", p.gc || "", p.cb || "", p.hg || ""]);
     props.setProperty("T_" + p.k, val);
+    clearStateObjectServerCache();
     if (p.sh && p.soku) {
       writeTickToGoogleSheet(p.sh, p.soku, ktNum, p.bg || "", p.gc || "", p.cb || "");
     }
@@ -14144,6 +14265,7 @@ function saveSingleTickFromClient(key, kt, bg, gc, cb, sheetName, soku) {
   var props = PropertiesService.getScriptProperties();
   var ktNum = kt ? 1 : 0;
   props.setProperty("T_" + key, JSON.stringify([ktNum, bg || "", gc || "", cb || ""]));
+  clearStateObjectServerCache();
   if (sheetName && soku) {
     writeTickToGoogleSheet(sheetName, soku, ktNum, bg || "", gc || "", cb || "");
   }
@@ -14173,7 +14295,18 @@ function saveStateFromClient(jsonStr) {
   return "OK";
 }
 
+function clearStateObjectServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_STATE_CACHE_V1"); } catch (e) {}
+}
+
 function loadStateObject() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_STATE_CACHE_V1");
+    if (cached) {
+      var parsed = JSON.parse(cached);
+      if (parsed && parsed.status === "ok" && parsed.tinyTicks) return parsed;
+    }
+  } catch (ce) {}
   var resultObj = { status: "ok", version: "v17", tinyTicks: {} };
   try {
     var allProps = PropertiesService.getScriptProperties().getProperties();
@@ -14185,6 +14318,10 @@ function loadStateObject() {
         } catch (eParse) {}
       }
     });
+    try {
+      var str = JSON.stringify(resultObj);
+      if (str.length < 95000) CacheService.getScriptCache().put("HTNV_STATE_CACHE_V1", str, 60);
+    } catch (pe) {}
   } catch (err2) {}
   return resultObj;
 }

@@ -599,11 +599,28 @@ function syncFromOraclePayload(payload) {
 }
 
 // --- v18: QUẢN LÝ TÀI KHOẢN CHỤP CHỮ KÝ & GỬI EMAIL XÁC NHẬN ---
+function clearSigAccountsServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_SIG_ACC_CACHE_V1"); } catch (e) {}
+}
+
 function loadSigAccountsServer() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_SIG_ACC_CACHE_V1");
+    if (cached) {
+      var arr = JSON.parse(cached);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (ce) {}
   var props = PropertiesService.getScriptProperties();
   var raw = props.getProperty("SIG_ACCOUNTS_JSON");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        try { if (raw.length < 90000) CacheService.getScriptCache().put("HTNV_SIG_ACC_CACHE_V1", raw, 60); } catch (pe) {}
+        return parsed;
+      }
+    } catch (e) {}
   }
   return [];
 }
@@ -644,6 +661,7 @@ function registerSigUserServer(accJson, adminEmail) {
     acc.status = "pending";
     list.unshift(acc);
     PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(list));
+    clearSigAccountsServerCache();
     syncSigAccountsToSheet(list);
     var mailToAdminOk = false;
     var mailToUserOk = false;
@@ -696,6 +714,7 @@ function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
   try {
     lock.waitLock(10000);
     PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(accounts || []));
+    clearSigAccountsServerCache();
     syncSigAccountsToSheet(accounts || []);
     if (notifyApprovedAccount && notifyApprovedAccount.email) {
       try {
@@ -719,11 +738,28 @@ function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
 }
 
 // --- v19: NHẮN TIN NỘI BỘ & GỬI CHỮ KÝ CHO HỘI ĐOÀN THỂ ---
+function clearChatMessagesServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_CHAT_CACHE_V1"); } catch (e) {}
+}
+
 function loadChatMessagesServer() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_CHAT_CACHE_V1");
+    if (cached) {
+      var arr = JSON.parse(cached);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (ce) {}
   var props = PropertiesService.getScriptProperties();
   var raw = props.getProperty("INTERNAL_CHAT_JSON");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        try { if (raw.length < 90000) CacheService.getScriptCache().put("HTNV_CHAT_CACHE_V1", raw, 30); } catch (pe) {}
+        return parsed;
+      }
+    } catch (e) {}
   }
   return [];
 }
@@ -800,6 +836,7 @@ function appendChatMessageServer(msg) {
       list.push(msg);
       if (list.length > 100) list = list.slice(list.length - 100);
       PropertiesService.getScriptProperties().setProperty("INTERNAL_CHAT_JSON", JSON.stringify(list));
+      clearChatMessagesServerCache();
       try {
         var ss = SpreadsheetApp.openById(HTNV_SPREADSHEET_ID);
         var sh = ss.getSheetByName("TIN_NHAN_NOI_BO");
@@ -1149,6 +1186,7 @@ function doGet(e) {
     var ktNum = p.kt === "1" ? 1 : 0;
     var val = JSON.stringify([ktNum, p.bg || "", p.gc || "", p.cb || "", p.hg || ""]);
     props.setProperty("T_" + p.k, val);
+    clearStateObjectServerCache();
     if (p.sh && p.soku) {
       writeTickToGoogleSheet(p.sh, p.soku, ktNum, p.bg || "", p.gc || "", p.cb || "");
     }
@@ -1308,6 +1346,7 @@ function saveSingleTickFromClient(key, kt, bg, gc, cb, sheetName, soku) {
   var props = PropertiesService.getScriptProperties();
   var ktNum = kt ? 1 : 0;
   props.setProperty("T_" + key, JSON.stringify([ktNum, bg || "", gc || "", cb || ""]));
+  clearStateObjectServerCache();
   if (sheetName && soku) {
     writeTickToGoogleSheet(sheetName, soku, ktNum, bg || "", gc || "", cb || "");
   }
@@ -1337,7 +1376,18 @@ function saveStateFromClient(jsonStr) {
   return "OK";
 }
 
+function clearStateObjectServerCache() {
+  try { CacheService.getScriptCache().remove("HTNV_STATE_CACHE_V1"); } catch (e) {}
+}
+
 function loadStateObject() {
+  try {
+    var cached = CacheService.getScriptCache().get("HTNV_STATE_CACHE_V1");
+    if (cached) {
+      var parsed = JSON.parse(cached);
+      if (parsed && parsed.status === "ok" && parsed.tinyTicks) return parsed;
+    }
+  } catch (ce) {}
   var resultObj = { status: "ok", version: "v17", tinyTicks: {} };
   try {
     var allProps = PropertiesService.getScriptProperties().getProperties();
@@ -1349,6 +1399,10 @@ function loadStateObject() {
         } catch (eParse) {}
       }
     });
+    try {
+      var str = JSON.stringify(resultObj);
+      if (str.length < 95000) CacheService.getScriptCache().put("HTNV_STATE_CACHE_V1", str, 60);
+    } catch (pe) {}
   } catch (err2) {}
   return resultObj;
 }
