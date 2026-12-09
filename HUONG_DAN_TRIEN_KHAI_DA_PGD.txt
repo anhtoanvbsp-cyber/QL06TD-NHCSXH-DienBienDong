@@ -1,0 +1,43 @@
+===========================================================================
+HƯỚNG DẪN TRIỂN KHAI APP QUẢN LÝ MẪU 06/TD ĐA PGD — TOÀN CHI NHÁNH ĐIỆN BIÊN
+Phiên bản: v36 Multi-PGD (Phương án 1: 1 App dùng chung — Dữ liệu tách riêng 10 PGD)
+===========================================================================
+
+1. AN TOÀN TUYỆT ĐỐI CHO PGD ĐIỆN BIÊN ĐÔNG (006310):
+   - Toàn bộ Google Sheet gốc (ID: 1_64muyijk9bCbxF6pAwnrK6ER1-5MNXIWOlthcxwGtk),
+     tất cả tích Đã nhận (T_...), Kho ảnh chữ ký (KHO_ANH_CHU_KY), Tin nhắn nội bộ
+     (INTERNAL_CHAT_JSON) và Tài khoản (SIG_ACCOUNTS_JSON) được GIỮ NGUYÊN 100%,
+     KHÔNG MẤT 1 DÒNG DỮ LIỆU NÀO!
+
+2. BƯỚC 1 — CẬP NHẬT GOOGLE APPS SCRIPT (CHỈ LÀM 1 LẦN DUY NHẤT):
+   - Mở dự án Google Apps Script đang chạy của App 06/TD (link hiện tại giữ nguyên,
+     KHÔNG cần tạo dự án mới hay đổi link Web App!).
+   - Xoá hết mã cũ trong file 06TD.gs -> Dán toàn bộ nội dung file:
+       06TD_AppsScript_v36_MultiPGD.gs
+   - Bấm Lưu (Ctrl+S).
+   - Bấm "Triển khai" (Deploy) -> "Quản lý các bản triển khai" (Manage deployments)
+     -> Bấm biểu tượng bút chì ✏️ -> Phiên bản: "Phiên bản mới" -> Bấm "Triển khai".
+   - (Nếu Google hỏi cấp quyền mở rộng để tự tạo Google Sheet cho các PGD khác, chọn
+     hàm capQuyenGuiEmail -> bấm Run 1 lần và nhấn Cho phép).
+
+3. BƯỚC 2 — CẬP NHẬT WEB/PWA LÊN HOSTING (CLOUDFLARE PAGES / GITHUB PAGES / SITES):
+   - Upload toàn bộ thư mục App_Quan_Ly_06TD_v36_MultiPGD (gồm index.html, manifest.json,
+     sw.js và thư mục icons/) lên nơi anh đang chạy App 06/TD (hoặc giải nén file
+     App_Quan_Ly_06TD_v36_MultiPGD.zip).
+   - Service Worker mới (nhcsxh-06td-pwa-v40-multipgd) sẽ tự động làm mới trên điện thoại
+     Android & iPhone của các cán bộ!
+
+4. BƯỚC 3 — CÁCH 9 PGD CÒN LẠI SỬ DỤNG NGAY:
+   - Trên máy tính PGD (VD: Tuần Giáo 006304, Mường Chà 006302, Hội sở 006309...):
+     Mở HTNV.Desktop (phiên bản 2026.12.09.6 trở lên) -> Chọn đơn vị PGD của mình
+     -> Vào mục "QL mẫu 06TD" -> Chọn tháng -> Bấm "☁ Đồng bộ Oracle → Online".
+   - Lần đồng bộ đầu tiên của mỗi PGD, hệ thống sẽ TỰ ĐỘNG tạo 1 Google Sheet riêng
+     ("THEO DÕI 06TD - PGD Tuần Giáo (006304)"...) tách biệt hoàn toàn dữ liệu, chữ ký
+     và tin nhắn nội bộ với các PGD khác.
+   - Trên App 06/TD Online:
+     + Quản trị viên / Tài khoản Toàn Chi nhánh (*): chọn PGD ở hộp chọn góc trên cùng
+       để xem hoặc phân quyền cho từng PGD (chọn PGD nào sẽ tự nạp đúng Xã/Phường &
+       Điểm GD của PGD đó theo Nghị quyết 1661/NQ-UBTVQH15).
+     + Cán bộ / Hội đoàn thể của PGD nào khi Đăng nhập sẽ tự động chuyển vào đúng PGD đó
+       và bị khóa phạm vi, không nhìn thấy dữ liệu hay tin nhắn của PGD khác.
+===========================================================================

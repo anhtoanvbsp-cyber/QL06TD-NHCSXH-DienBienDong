@@ -1,7 +1,7 @@
 {
-  "name": "Quản Lý Mẫu 06/TD — NHCSXH Điện Biên Đông",
+  "name": "Quản Lý Mẫu 06/TD — NHCSXH Chi nhánh tỉnh Điện Biên",
   "short_name": "06/TD NHCSXH",
-  "description": "Phần mềm theo dõi Mẫu 06/TD, chụp & đối chiếu chữ ký phân quyền và nhắn tin nội bộ NHCSXH PGD Điện Biên Đông.",
+  "description": "Phần mềm theo dõi Mẫu 06/TD, chụp & đối chiếu chữ ký phân quyền và nhắn tin nội bộ toàn Chi nhánh NHCSXH tỉnh Điện Biên (10 PGD).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
