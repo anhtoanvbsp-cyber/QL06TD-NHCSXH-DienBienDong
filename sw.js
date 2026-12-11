@@ -1,7 +1,8 @@
-const CACHE_NAME = "nhcsxh-06td-pwa-v41-strictauth";
+const CACHE_NAME = "nhcsxh-06td-pwa-v43-fast";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./tailwind-06td.css",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -25,19 +26,35 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url || "";
-  // Always bypass cache for Google Apps Script Cloud Sync & non-GET requests
-  if (event.request.method !== "GET" || url.includes("script.google.com") || url.includes("script.googleusercontent.com")) {
+  // Always bypass cache for Google Apps Script Cloud Sync, explicit .gs fetch, and non-GET requests
+  if (
+    event.request.method !== "GET" ||
+    url.includes("script.google.com") ||
+    url.includes("script.googleusercontent.com") ||
+    url.includes(".gs")
+  ) {
     return;
   }
+
+  // Stale-While-Revalidate for app shell & static assets -> instant load from cache, background refresh
   event.respondWith(
-    fetch(event.request)
-      .then((resp) => {
-        if (resp && resp.status === 200) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.match(event.request, { ignoreSearch: true }).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              cache.put(event.request, resp.clone()).catch(() => {});
+            }
+            return resp;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkFetch);
+          return cached;
         }
-        return resp;
-      })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./index.html")))
+        return networkFetch.then((resp) => resp || cache.match("./index.html"));
+      });
+    })
   );
 });

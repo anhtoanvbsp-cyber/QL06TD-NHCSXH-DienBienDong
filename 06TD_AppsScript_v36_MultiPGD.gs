@@ -660,29 +660,133 @@ function readSheetRowsForExtraApi(sh, unitCode) {
   return out;
 }
 
+var CACHE_CHUNK_LEN_06 = 85000;
+var MAX_CACHE_CHUNKS_06 = 25;
+
+function getRevisionProp06(kind, unitCode) {
+  try {
+    var key = (kind === "ACC") ? "HTNV_SIG_ACC_REV_V1" : ("REV_" + kind + "_" + normalizeUnitCode06(unitCode, true));
+    var v = PropertiesService.getScriptProperties().getProperty(key);
+    if (!v) {
+      v = String(Date.now());
+      PropertiesService.getScriptProperties().setProperty(key, v);
+    }
+    return String(v);
+  } catch (e) {
+    return "";
+  }
+}
+
+function bumpRevisionProp06(kind, unitCode) {
+  var v = String(Date.now()) + "_" + Math.floor(Math.random() * 1000);
+  try {
+    var key = (kind === "ACC") ? "HTNV_SIG_ACC_REV_V1" : ("REV_" + kind + "_" + normalizeUnitCode06(unitCode, true));
+    PropertiesService.getScriptProperties().setProperty(key, v);
+  } catch (e) {}
+  return v;
+}
+
+function putChunkedCacheJson06(baseKey, obj, ttlSec) {
+  try {
+    var s = JSON.stringify(obj);
+    if (!s) return false;
+    var cache = CacheService.getScriptCache();
+    if (s.length <= CACHE_CHUNK_LEN_06) {
+      cache.put(baseKey, s, ttlSec || 180);
+      return true;
+    }
+    var n = Math.ceil(s.length / CACHE_CHUNK_LEN_06);
+    if (n > MAX_CACHE_CHUNKS_06) return false;
+    var map = {};
+    map[baseKey + "_META"] = JSON.stringify({ n: n, len: s.length });
+    for (var i = 0; i < n; i++) {
+      map[baseKey + "_C" + i] = s.substring(i * CACHE_CHUNK_LEN_06, (i + 1) * CACHE_CHUNK_LEN_06);
+    }
+    cache.putAll(map, ttlSec || 180);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getChunkedCacheJson06(baseKey) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var direct = cache.get(baseKey);
+    if (direct) return JSON.parse(direct);
+    var metaRaw = cache.get(baseKey + "_META");
+    if (!metaRaw) return null;
+    var meta = JSON.parse(metaRaw);
+    if (!meta || !meta.n || meta.n > MAX_CACHE_CHUNKS_06) return null;
+    var keys = [];
+    for (var i = 0; i < meta.n; i++) keys.push(baseKey + "_C" + i);
+    var partsMap = cache.getAll(keys);
+    var full = "";
+    for (var j = 0; j < meta.n; j++) {
+      var part = partsMap[baseKey + "_C" + j];
+      if (typeof part !== "string") return null;
+      full += part;
+    }
+    return JSON.parse(full);
+  } catch (e) {
+    return null;
+  }
+}
+
+function removeChunkedCache06(baseKey) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var keys = [baseKey, baseKey + "_META"];
+    for (var i = 0; i < MAX_CACHE_CHUNKS_06; i++) keys.push(baseKey + "_C" + i);
+    cache.removeAll(keys);
+  } catch (e) {}
+}
+
 function clearExtraSheetsServerCache(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
+  bumpRevisionProp06("EXTRA", uc);
+  removeChunkedCache06("HTNV_EXTRA_SHEETS_V2_" + uc);
+  removeChunkedCache06("HTNV_EXTRA_SHEETS_V3_" + uc);
+  if (uc === DEFAULT_UNIT_CODE) {
+    removeChunkedCache06("HTNV_EXTRA_SHEETS_V1");
+    removeChunkedCache06("HTNV_OLD_PURPOSE_006310_V1");
+  }
+}
+
+function getCachedOldPurposeMap006310(ss) {
+  var pCacheKey = "HTNV_OLD_PURPOSE_006310_V1";
+  var cachedMap = getChunkedCacheJson06(pCacheKey);
+  if (cachedMap && typeof cachedMap === "object") return cachedMap;
+  var purposeMap = {};
   try {
-    CacheService.getScriptCache().remove("HTNV_EXTRA_SHEETS_V2_" + uc);
-    if (uc === DEFAULT_UNIT_CODE) {
-      CacheService.getScriptCache().remove("HTNV_EXTRA_SHEETS_V1");
+    var allSheets = ss.getSheets();
+    for (var i = 0; i < allSheets.length; i++) {
+      var sh = allSheets[i];
+      var order = parseMonthOrderFromSheetName(sh.getName());
+      if (order > 0 && order <= 202610 && sh.getLastRow() >= 2 && sh.getLastColumn() >= 16) {
+        var oldVals = sh.getRange(2, 7, sh.getLastRow() - 1, 10).getDisplayValues();
+        for (var o = 0; o < oldVals.length; o++) {
+          var sokuOld = String(oldVals[o][0] || "").trim();
+          var mdOld = String(oldVals[o][9] || "").trim();
+          if (sokuOld && mdOld) purposeMap[sokuOld] = mdOld;
+        }
+      }
     }
+    putChunkedCacheJson06(pCacheKey, purposeMap, 21600);
   } catch (e) {}
+  return purposeMap;
 }
 
 function getExtraMonthSheetsObject(includeOld, unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
-  var cacheKey = "HTNV_EXTRA_SHEETS_V2_" + uc;
+  var cacheKey = "HTNV_EXTRA_SHEETS_V3_" + uc;
+  var curRev = getRevisionProp06("EXTRA", uc);
   if (!includeOld) {
-    try {
-      var cached = CacheService.getScriptCache().get(cacheKey);
-      if (cached) {
-        var parsed = JSON.parse(cached);
-        if (parsed && parsed.status === "ok" && Array.isArray(parsed.sheets)) {
-          return parsed;
-        }
-      }
-    } catch (cacheErr) {}
+    var cached = getChunkedCacheJson06(cacheKey);
+    if (cached && cached.status === "ok" && Array.isArray(cached.sheets)) {
+      cached.rev = curRev;
+      return cached;
+    }
   }
 
   var sheetsOut = [];
@@ -691,7 +795,7 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
   try {
     var ss = getSpreadsheetForUnit(uc, false);
     if (!ss) {
-      return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, spreadsheetId: "", sheets: [], purposeMap: {} };
+      return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, spreadsheetId: "", sheets: [], purposeMap: {} };
     }
     spreadsheetId = ss.getId();
     var allSheets = ss.getSheets();
@@ -701,18 +805,14 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
       var sh = allSheets[i];
       var name = sh.getName();
       var order = parseMonthOrderFromSheetName(name);
-      // 006310: sheet <= 202610 đã nhúng sẵn offline trong PWA, chỉ kéo > 202610 trừ khi includeOld=true
+      // 006310: sheet <= 202610 đã tách cache offline, chỉ kéo > 202610 trừ khi includeOld=true
       // 9 PGD còn lại: CHỈ kéo các sheet tháng từ Tháng 11/2026 (202611) trở đi
       if ((!isDefault && order >= 202611) || (isDefault && (order > 202610 || (includeOld && order > 0)))) {
         candidates.push({ sh: sh, name: name, order: order });
-      } else if (isDefault && order > 0 && sh.getLastRow() >= 2 && sh.getLastColumn() >= 16) {
-        var oldVals = sh.getRange(2, 7, sh.getLastRow() - 1, 10).getDisplayValues();
-        for (var o = 0; o < oldVals.length; o++) {
-          var sokuOld = String(oldVals[o][0] || "").trim();
-          var mdOld = String(oldVals[o][9] || "").trim();
-          if (sokuOld && mdOld) purposeMap[sokuOld] = mdOld;
-        }
       }
+    }
+    if (isDefault && !includeOld) {
+      purposeMap = getCachedOldPurposeMap006310(ss);
     }
     candidates.sort(function(a, b) { return a.order - b.order; });
     for (var j = 0; j < candidates.length; j++) {
@@ -729,14 +829,9 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
   } catch (err) {
     return { status: "error", unitCode: uc, message: String(err), sheets: [], purposeMap: {} };
   }
-  var resultObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, spreadsheetId: spreadsheetId, sheets: sheetsOut, purposeMap: purposeMap };
+  var resultObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, spreadsheetId: spreadsheetId, sheets: sheetsOut, purposeMap: purposeMap };
   if (!includeOld) {
-    try {
-      var jsonStr = JSON.stringify(resultObj);
-      if (jsonStr.length < 95000) {
-        CacheService.getScriptCache().put(cacheKey, jsonStr, 60);
-      }
-    } catch (putErr) {}
+    putChunkedCacheJson06(cacheKey, resultObj, 180);
   }
   return resultObj;
 }
@@ -1053,6 +1148,7 @@ function syncFromOraclePayload(payload) {
 
 // --- QUẢN LÝ TÀI KHOẢN CHỤP CHỮ KÝ & PHÂN QUYỀN ĐA PGD TOÀN CHI NHÁNH ---
 function clearSigAccountsServerCache() {
+  bumpRevisionProp06("ACC", DEFAULT_UNIT_CODE);
   try { CacheService.getScriptCache().remove("HTNV_SIG_ACC_CACHE_V2"); } catch (e) {}
   try { CacheService.getScriptCache().remove("HTNV_SIG_ACC_CACHE_V1"); } catch (e) {}
 }
@@ -1801,15 +1897,62 @@ function doGet(e) {
     }
   }
 
+  if (p.api === "bootstrap") {
+    var accChkBoot = verifyUnitAccessServer(p, uc);
+    if (!accChkBoot.ok) return outputJsonOrJsonp(accChkBoot, cb);
+    var curStateRev = getRevisionProp06("STATE", uc);
+    var curExtraRev = getRevisionProp06("EXTRA", uc);
+    var forceBoot = (p.force === "1");
+    var statePayload = (!forceBoot && p.stateRev && p.stateRev === curStateRev)
+      ? { status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: curStateRev }
+      : loadStateObject(uc);
+    var extraPayload = (!forceBoot && p.extraRev && p.extraRev === curExtraRev)
+      ? { status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: curExtraRev }
+      : getExtraMonthSheetsObject(false, uc);
+    var bootOut = {
+      status: "ok",
+      version: SCRIPT_VERSION,
+      unitCode: uc,
+      state: statePayload,
+      extra: extraPayload
+    };
+    if (p.wantAccounts === "1") {
+      var curAccRev = getRevisionProp06("ACC", DEFAULT_UNIT_CODE);
+      bootOut.accountsRev = curAccRev;
+      if (forceBoot || !p.accRev || p.accRev !== curAccRev) {
+        bootOut.accounts = loadSigAccountsServer();
+      } else {
+        bootOut.accountsUnchanged = true;
+      }
+    }
+    if (p.wantChat === "1") {
+      var readMapB = loadChatReadMapServer(uc);
+      var reqUserB = String(p.user || "").trim().toLowerCase();
+      bootOut.chat = {
+        messages: loadChatMessagesServer(uc),
+        readIds: (reqUserB && Array.isArray(readMapB[reqUserB])) ? readMapB[reqUserB] : []
+      };
+    }
+    return outputJsonOrJsonp(bootOut, cb);
+  }
+
   if (p.api === "state") {
     var accChkState = verifyUnitAccessServer(p, uc);
     if (!accChkState.ok) return outputJsonOrJsonp(accChkState, cb);
+    var sRevNow = getRevisionProp06("STATE", uc);
+    if (p.force !== "1" && p.rev && p.rev === sRevNow) {
+      return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: sRevNow }, cb);
+    }
     return outputJsonOrJsonp(loadStateObject(uc), cb);
   }
 
   if (p.api === "extra_sheets") {
     var accChkExtra = verifyUnitAccessServer(p, uc);
     if (!accChkExtra.ok) return outputJsonOrJsonp(accChkExtra, cb);
+    var eRevNow = getRevisionProp06("EXTRA", uc);
+    if (p.includeOld !== "1" && p.force !== "1" && p.rev && p.rev === eRevNow) {
+      return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: eRevNow }, cb);
+    }
     return outputJsonOrJsonp(getExtraMonthSheetsObject(p.includeOld === "1", uc), cb);
   }
 
@@ -1827,7 +1970,11 @@ function doGet(e) {
   }
 
   if (p.api === "sig_accounts") {
-    return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, accounts: loadSigAccountsServer() }, cb);
+    var curAccRevOnly = getRevisionProp06("ACC", DEFAULT_UNIT_CODE);
+    if (p.force !== "1" && p.rev && p.rev === curAccRevOnly) {
+      return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unchanged: true, rev: curAccRevOnly }, cb);
+    }
+    return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, rev: curAccRevOnly, accounts: loadSigAccountsServer() }, cb);
   }
 
   if (p.api === "register_sig_user" && p.acc) {
@@ -1980,22 +2127,21 @@ function doPost(e) {
 
 function clearStateServerCache(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
-  try {
-    CacheService.getScriptCache().remove("HTNV_STATE_CACHE_V2_" + uc);
-    if (uc === DEFAULT_UNIT_CODE) CacheService.getScriptCache().remove("HTNV_STATE_CACHE_V1");
-  } catch (e) {}
+  bumpRevisionProp06("STATE", uc);
+  removeChunkedCache06("HTNV_STATE_CACHE_V2_" + uc);
+  removeChunkedCache06("HTNV_STATE_CACHE_V3_" + uc);
+  if (uc === DEFAULT_UNIT_CODE) removeChunkedCache06("HTNV_STATE_CACHE_V1");
 }
 
 function loadStateObject(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
-  var cacheKey = "HTNV_STATE_CACHE_V2_" + uc;
-  try {
-    var cached = CacheService.getScriptCache().get(cacheKey);
-    if (cached) {
-      var obj = JSON.parse(cached);
-      if (obj && obj.tinyTicks) return obj;
-    }
-  } catch (ce) {}
+  var cacheKey = "HTNV_STATE_CACHE_V3_" + uc;
+  var curRev = getRevisionProp06("STATE", uc);
+  var cached = getChunkedCacheJson06(cacheKey);
+  if (cached && cached.tinyTicks) {
+    cached.rev = curRev;
+    return cached;
+  }
   var allProps = PropertiesService.getScriptProperties().getProperties();
   var prefix = getTickPrefixForUnit(uc);
   var tinyTicks = {};
@@ -2004,11 +2150,8 @@ function loadStateObject(unitCode) {
       try { tinyTicks[k.substring(prefix.length)] = JSON.parse(allProps[k]); } catch (e) {}
     }
   });
-  var resObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, tinyTicks: tinyTicks };
-  try {
-    var s = JSON.stringify(resObj);
-    if (s.length < 95000) CacheService.getScriptCache().put(cacheKey, s, 60);
-  } catch (pe) {}
+  var resObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, tinyTicks: tinyTicks };
+  putChunkedCacheJson06(cacheKey, resObj, 180);
   return resObj;
 }
 
