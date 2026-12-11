@@ -49,8 +49,8 @@
       background: #0f766e;
     }
     body.top-panel-collapsed .excel-table-container {
-      max-height: calc(100vh - 84px) !important;
-      min-height: calc(100vh - 84px) !important;
+      max-height: calc(100vh - 68px) !important;
+      min-height: calc(100vh - 68px) !important;
     }
     body.top-panel-collapsed #collapsibleRedBoxHeader,
     body.top-panel-collapsed #collapsibleRedBoxKpi,
@@ -641,6 +641,10 @@
         <option value="ALL">-- Tất cả Điểm GD --</option>
       </select>
       <input id="compactSearchInput" type="text" oninput="syncCompactSearch(this.value)" placeholder="🔍 Tìm nhanh KH, Mã vay..." class="w-36 px-2 py-0.5 text-xs text-slate-900 bg-white rounded border border-slate-300">
+      <span class="text-xs font-bold text-teal-200">Tổ trưởng:</span>
+      <select id="compactFilterToTruong" onchange="syncCompactToTruong(this.value)" class="px-2 py-0.5 text-xs font-bold text-slate-900 bg-white rounded border border-teal-400 cursor-pointer max-w-[165px]" title="Lọc nhanh theo Tổ trưởng">
+        <option value="ALL">-- Tất cả Tổ trưởng --</option>
+      </select>
     </div>
     <div class="flex items-center gap-1.5 flex-wrap">
       <button onclick="openAdminAuthModal()" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer" title="Mở khóa / Khóa quyền Quản trị">
@@ -901,7 +905,7 @@
         <button onclick="resetFilters()" class="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300">
           Đặt lại lọc
         </button>
-        <select id="filterToTruong" onchange="renderCurrentSheet()" class="py-1 px-2 text-xs border border-teal-300 rounded bg-teal-50/70 font-semibold text-teal-950 max-w-full sm:max-w-[190px]" title="Lọc theo tên Tổ trưởng của Điểm giao dịch đang chọn">
+        <select id="filterToTruong" onchange="onFilterToTruongChange(this.value)" class="py-1 px-2 text-xs border border-teal-300 rounded bg-teal-50/70 font-semibold text-teal-950 max-w-full sm:max-w-[190px]" title="Lọc theo tên Tổ trưởng của Điểm giao dịch đang chọn">
           <option value="ALL">-- Tất cả Tổ trưởng --</option>
         </select>
 
@@ -4383,6 +4387,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         ttSel.value = prev;
       } else {
         ttSel.value = "ALL";
+      }
+      const cTt = document.getElementById("compactFilterToTruong");
+      if (cTt) {
+        cTt.innerHTML = html;
+        cTt.value = ttSel.value;
       }
     }
 
@@ -11902,6 +11911,18 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       renderCurrentSheet();
     }
 
+    function syncCompactToTruong(val) {
+      const mainTt = document.getElementById("filterToTruong");
+      if (mainTt) mainTt.value = val;
+      renderCurrentSheet();
+    }
+
+    function onFilterToTruongChange(val) {
+      const cTt = document.getElementById("compactFilterToTruong");
+      if (cTt && cTt.value !== val) cTt.value = val;
+      renderCurrentSheet();
+    }
+
     function loadSavedAdminEmailFromStorage() {
       try {
         const saved = localStorage.getItem("nhcsxh_saved_admin_google_email");
@@ -13931,7 +13952,7 @@ function openHistoryReviewModal() {
       openUnhanded06TdReportModal, closeUnhanded06TdReportModal, onRepUnhandedXaChange,
       renderUnhanded06TdReportView, quickFilterRepUnhandedByDgd, exportUnhanded06TdXlsx, exportUnhanded06TdPdf,
       toggleChatEmojiDrawer, switchChatEmojiTab, insertChatEmoji, sendQuickStickerChat, toggleChatMessageReaction,
-      syncCompactDgd, onFilterDgdChange, handleSearchInputWithAutoSheetJump, logoutSavedOfficerSession,
+      syncCompactDgd, syncCompactToTruong, onFilterToTruongChange, onFilterDgdChange, handleSearchInputWithAutoSheetJump, logoutSavedOfficerSession,
       updateNgayGnCell, formatNgayGnDisplay, syncOldMonthsFromCloudSafe, switchMainView, selectSheet, jumpToLatestMonthlySheet, toggleCollapseTopRedBox, toggleMobileCardMode, adjustDgdInlineZoom, resetDgdInlineZoom, openDgdMasterZoomModal, uploadCurrentDgdMasterToCloudManual, openQuickRowSigReviewModal, closeQuickRowSigReviewModal, quickRowSetVerdict, handleQuickRowPersonalUpload, clearQuickRowPersonalSig, openQuickRowImageZoom, clearBorrowerSigOrLink, deleteDgdMasterSignatureSheet, closeDgdMasterZoomModal, setDgdModalZoom, stepDgdModalZoom, rotateDgdModalZoom, applyDgdModalZoomTransform, loadDgdMasterSheetFromCloudIfPresent, openMobileSigCaptureModal, openSigAuthGateModal, openInternalChatModal, toggleShowAlreadyReadChat, openIncomingChatFromBanner, hideIncomingChatBanner, requestChatNotificationPermission, toggleChangeAdminPassBox, submitChangeAdminPassword, requestAdminPasswordRecoveryEmail, closeInternalChatModal, switchChatMode, populateChatTargetRecipients, renderInternalChatMessages, toggleChatSigPickerDrawer, populateChatSigPickerOptions, attachSelectedCustomerSigToChat, clearChatPendingSigAttachment, sendCapturedSigToHoiFromModal, sendInternalChatMessage, syncChatMessagesWithCloud, openChatSigLightbox, closeSigAuthGateModal, switchSigAuthTab, populateSigRegDgdSelect, submitSigUserLogin, submitSigUserRegistration, logoutSigUserAccount, openAdminSigAccountsModal, closeAdminSigAccountsModal, setAdminAccFilter, toggleAdminCreateAccForm, closeAdminAccEditor, openAdminAccEditor, onToggleScopeAllXa, onScopeXaItemChange, onToggleScopeAllDgd, onScopeDgdItemChange, onToggleScopeAllHdt, onScopeHdtItemChange, saveAdminSigAccountForm, toggleLockSigAccount, deleteSigAccount, pullSigAccountsFromCloud, closeMobileSigCaptureModal, filterMobileSigCustomerOptions, onMobileSigCustomerSelectChange, setMobileSigSlot, handleMobileSigFileSelected, reprocessMobileSigPreview, saveMobileCapturedSignature, syncCompactSearch, syncCompactXa,
       openAdminAuthModal, closeAdminAuthModal, confirmUnlockAdminMode, lockAdminMode,
       saveAdminGoogleEmailOnly, saveAndLinkGoogleAdminAccount, toggleAutoPublishGoogleSites,
