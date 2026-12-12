@@ -1348,6 +1348,190 @@ function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
   }
 }
 
+// --- BĂM MẬT KHẨU & ĐỔI / QUÊN MẬT KHẨU NGƯỜI DÙNG 06/TD ---
+function hashSigPasswordServer06(raw) {
+  var s = "NHCSXH_DBD_06TD::" + String(raw || "");
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    if (typeof Math.imul === "function") {
+      h = Math.imul(h, 16777619);
+    } else {
+      h = ((h & 0xffff) * 16777619) + ((((h >>> 16) * 16777619) & 0xffff) << 16);
+    }
+  }
+  return "h_" + (h >>> 0).toString(16);
+}
+
+function maskEmailServer06(email) {
+  var e = String(email || "").trim();
+  var at = e.indexOf("@");
+  if (at <= 1) return e;
+  var head = e.substring(0, Math.min(2, at));
+  return head + "***" + e.substring(at);
+}
+
+function maskPhoneServer06(phone) {
+  var d = String(phone || "").replace(/[^0-9]/g, "");
+  if (d.length < 6) return phone;
+  return d.substring(0, 3) + "****" + d.substring(d.length - 3);
+}
+
+function generateTempPasswordServer06() {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var out = "VB";
+  for (var i = 0; i < 6; i++) {
+    out += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return out;
+}
+
+function changeSigUserPasswordServer(userKey, oldHash, newHash) {
+  var uk = String(userKey || "").trim().toLowerCase();
+  var oh = String(oldHash || "").trim();
+  var nh = String(newHash || "").trim();
+  if (!uk || !oh || !nh) {
+    return { status: "error", message: "Thiếu thông tin xác thực để đổi mật khẩu." };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadSigAccountsServer();
+    var foundIdx = -1;
+    for (var i = 0; i < list.length; i++) {
+      var a = normalizeSigAccountRecord(list[i]);
+      if (!a) continue;
+      if (String(a.username || "").trim().toLowerCase() === uk || String(a.email || "").trim().toLowerCase() === uk) {
+        foundIdx = i;
+        break;
+      }
+    }
+    if (foundIdx < 0) {
+      return { status: "error", message: "Không tìm thấy tài khoản trên hệ thống." };
+    }
+    var target = normalizeSigAccountRecord(list[foundIdx]);
+    if (target.status !== "approved") {
+      return { status: "error", message: "Tài khoản chưa được duyệt hoặc đang bị khóa." };
+    }
+    if (String(target.passwordHash || "") !== oh) {
+      return { status: "error", message: "Mật khẩu hiện tại không chính xác!" };
+    }
+    target.passwordHash = nh;
+    target.passwordChangedAt = new Date().toISOString();
+    list[foundIdx] = target;
+    PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(list));
+    clearSigAccountsServerCache();
+    syncSigAccountsToSheet(list);
+    if (target.email && String(target.email).indexOf("@") > 0) {
+      try {
+        MailApp.sendEmail({
+          to: String(target.email).trim(),
+          subject: "[06/TD NHCSXH] Thông báo đổi mật khẩu thành công",
+          body: "Chào " + (target.fullName || target.username) + ",\n\n"
+            + "Mật khẩu đăng nhập App Quản lý Mẫu 06/TD của tài khoản (" + (target.username || target.email) + ") vừa được thay đổi thành công lúc " + new Date().toLocaleString("vi-VN") + ".\n\n"
+            + "Nếu không phải bạn thực hiện, vui lòng liên hệ ngay Quản trị viên để khóa và cấp lại mật khẩu."
+        });
+      } catch (me) {}
+    }
+    return { status: "ok", version: SCRIPT_VERSION, message: "Đổi mật khẩu thành công!" };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function forgotSigUserPasswordServer(identifier, adminEmail) {
+  var rawId = String(identifier || "").trim();
+  var idLow = rawId.toLowerCase();
+  var idDigits = rawId.replace(/[^0-9]/g, "");
+  if (!rawId) {
+    return { status: "error", message: "Vui lòng nhập Tên đăng nhập, Email hoặc Số điện thoại đã đăng ký!" };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadSigAccountsServer();
+    var foundIdx = -1;
+    for (var i = 0; i < list.length; i++) {
+      var a = normalizeSigAccountRecord(list[i]);
+      if (!a) continue;
+      var uMatch = String(a.username || "").trim().toLowerCase() === idLow;
+      var eMatch = String(a.email || "").trim().toLowerCase() === idLow;
+      var pDigits = String(a.phone || "").replace(/[^0-9]/g, "");
+      var pMatch = (idDigits.length >= 9 && pDigits.length >= 9 && pDigits.slice(-9) === idDigits.slice(-9));
+      if (uMatch || eMatch || pMatch) {
+        foundIdx = i;
+        break;
+      }
+    }
+    if (foundIdx < 0) {
+      return { status: "error", message: "Không tìm thấy tài khoản khớp với Tên đăng nhập / Email / SĐT này!" };
+    }
+    var target = normalizeSigAccountRecord(list[foundIdx]);
+    if (target.status === "pending") {
+      return { status: "error", message: "Tài khoản của bạn đang CHỜ Quản trị viên duyệt, chưa kích hoạt." };
+    }
+    if (target.status === "locked") {
+      return { status: "error", message: "Tài khoản đang bị KHÓA. Vui lòng liên hệ Quản trị viên hoặc Lãnh đạo PGD." };
+    }
+    var adm = String(adminEmail || SUPER_ADMIN_EMAIL_06).trim() || SUPER_ADMIN_EMAIL_06;
+    var unitLabel = (target.pgdUnit === "*") ? "Toàn Chi nhánh Điện Biên" : (getUnitInfo06(target.pgdUnit).name + " (" + target.pgdUnit + ")");
+    if (target.email && String(target.email).indexOf("@") > 0) {
+      var tempPass = generateTempPasswordServer06();
+      target.passwordHash = hashSigPasswordServer06(tempPass);
+      target.passwordResetAt = new Date().toISOString();
+      list[foundIdx] = target;
+      PropertiesService.getScriptProperties().setProperty("SIG_ACCOUNTS_JSON", JSON.stringify(list));
+      clearSigAccountsServerCache();
+      syncSigAccountsToSheet(list);
+      try {
+        MailApp.sendEmail({
+          to: String(target.email).trim(),
+          subject: "[06/TD NHCSXH] Cấp lại mật khẩu tạm thời — App Quản lý Mẫu 06/TD",
+          body: "Chào " + (target.fullName || target.username) + ",\n\n"
+            + "Hệ thống App Quản lý Mẫu 06/TD (" + unitLabel + ") đã tiếp nhận yêu cầu Quên mật khẩu của bạn:\n"
+            + "- Tên đăng nhập: " + (target.username || target.email) + "\n"
+            + "- Mật khẩu tạm thời mới: " + tempPass + "\n\n"
+            + "Vui lòng đăng nhập bằng mật khẩu tạm thời trên, sau đó bấm nút [🔑 Đổi MK] ở góc trên màn hình để đặt mật khẩu riêng bảo mật cho tài khoản."
+        });
+      } catch (me) {
+        return { status: "error", message: "Không gửi được email cấp lại mật khẩu: " + String(me) };
+      }
+      return {
+        status: "ok",
+        mode: "email_sent",
+        maskedEmail: maskEmailServer06(target.email),
+        message: "Đã cấp mật khẩu tạm thời mới và gửi về email " + maskEmailServer06(target.email) + "!"
+      };
+    }
+    // Tài khoản chưa có Email (chỉ có SĐT) -> báo về Quản trị viên để cấp lại & gửi qua SĐT/Zalo
+    try {
+      MailApp.sendEmail({
+        to: adm,
+        subject: "[06/TD NHCSXH] Yêu cầu cấp lại mật khẩu qua SĐT (" + unitLabel + ") — " + (target.fullName || target.username),
+        body: "Cán bộ / Tổ chức Hội yêu cầu cấp lại mật khẩu (tài khoản chưa gắn Email, chỉ có SĐT):\n\n"
+          + "- Họ tên: " + (target.fullName || "") + "\n"
+          + "- Tên đăng nhập: " + (target.username || "") + "\n"
+          + "- Số điện thoại: " + (target.phone || "Chưa có") + "\n"
+          + "- Đơn vị: " + unitLabel + "\n\n"
+          + "Vui lòng mở mục Quản trị -> Phân quyền TK -> Sửa mật khẩu mới và bấm [📱 Gửi SĐT/Zalo] để gửi về số điện thoại cho người dùng."
+      });
+    } catch (me2) {}
+    return {
+      status: "ok",
+      mode: "phone_notify_admin",
+      maskedPhone: maskPhoneServer06(target.phone || ""),
+      adminEmail: adm,
+      message: "Tài khoản của bạn chưa gắn Email nên hệ thống đã gửi yêu cầu tới Quản trị viên (" + adm + ") để cấp lại mật khẩu và gửi về số điện thoại " + maskPhoneServer06(target.phone || "") + " (SMS/Zalo)."
+    };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // --- NHẮN TIN NỘI BỘ TÁCH BIỆT THEO TỪNG PGD (006310 GIỮ NGUYÊN KEY CŨ) ---
 function getChatPropKey(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
@@ -2069,6 +2253,14 @@ function doGet(e) {
 
   if (p.api === "register_sig_user" && p.acc) {
     return outputJsonOrJsonp(registerSigUserServer(p.acc, p.adminEmail || ""), cb);
+  }
+
+  if (p.api === "change_sig_user_password") {
+    return outputJsonOrJsonp(changeSigUserPasswordServer(p.u || p.au || "", p.oh || "", p.nh || ""), cb);
+  }
+
+  if (p.api === "forgot_sig_user_password") {
+    return outputJsonOrJsonp(forgotSigUserPasswordServer(p.id || "", p.adminEmail || ""), cb);
   }
 
   if (p.api === "chat_messages") {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "nhcsxh-06td-pwa-v47-hoiscope";
+const CACHE_NAME = "nhcsxh-06td-pwa-v48-passreset";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -655,6 +655,9 @@
       <button id="btnCompactPgdAdminManage" type="button" onclick="openAdminSigAccountsModal()" class="hidden px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer" title="Quản trị PGD: Duyệt &amp; phân quyền cán bộ trong PGD">
         🛡️ Phân quyền PGD
       </button>
+      <button id="btnCompactChangeSigPass" type="button" onclick="openChangeSigPassModal()" class="hidden px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold cursor-pointer" title="Đổi mật khẩu tài khoản của bạn">
+        🔑 Đổi MK
+      </button>
       <span class="px-2 py-0.5 rounded bg-emerald-900/90 border border-emerald-500/50 text-[11px] text-emerald-200 font-semibold">
         🟢 <strong id="lblCompactAdminEmail">anhtoanvbsp@gmail.com</strong>
       </span>
@@ -778,6 +781,7 @@
         <div id="headerSigAuthLoggedBox" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/50 text-xs font-bold text-emerald-100">
           <span id="headerSigAuthUserText">👤 Đã đăng nhập</span>
           <button id="btnPgdAdminManageAccounts" type="button" onclick="openAdminSigAccountsModal()" class="hidden px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold cursor-pointer" title="Quản trị PGD: Duyệt &amp; phân quyền tài khoản cán bộ trong PGD này">🛡️ Phân quyền PGD</button>
+          <button id="btnHeaderChangeSigPass" type="button" onclick="openChangeSigPassModal()" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold cursor-pointer" title="Đổi mật khẩu tài khoản để bảo mật">🔑 Đổi MK</button>
           <button type="button" onclick="logoutSigUserAccount()" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Thoát</button>
         </div>
         <button id="navTabInternalChat" onclick="openInternalChatModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm border border-emerald-200 transition flex items-center gap-1">
@@ -2460,7 +2464,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             <div id="mobileSigAuthUserTitle" class="text-xs font-extrabold text-emerald-950 truncate">🔓 Đã xác thực tài khoản</div>
             <div id="mobileSigAuthScopeText" class="text-[11px] text-emerald-800 truncate">Phạm vi: Toàn đơn vị</div>
           </div>
-          <button type="button" id="btnMobileSigLogout" onclick="logoutSigUserAccount()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-bold flex-shrink-0">Đăng xuất</button>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" id="btnMobileSigChangePass" onclick="openChangeSigPassModal()" class="px-2 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-bold">🔑 Đổi MK</button>
+            <button type="button" id="btnMobileSigLogout" onclick="logoutSigUserAccount()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-bold">Đăng xuất</button>
+          </div>
         </div>
 
         <!-- Bước 1: Chọn khách hàng -->
@@ -2587,8 +2594,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             🔓 Đăng Nhập Hệ Thống 06/TD
           </button>
 
-          <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px]">
-            <button type="button" onclick="switchSigAuthTab('register')" class="text-sky-700 font-bold underline">Chưa có tài khoản? Đăng ký online</button>
+          <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="switchSigAuthTab('register')" class="text-sky-700 font-bold underline cursor-pointer">Chưa có TK? Đăng ký</button>
+              <button type="button" onclick="openForgotSigPassModal()" class="text-rose-700 font-bold underline cursor-pointer">🔓 Quên mật khẩu?</button>
+            </div>
             <button id="btnSigGateAdminShortcut" type="button" onclick="openAdminAuthFromGate()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold cursor-pointer">🔐 Quản trị viên</button>
           </div>
         </div>
@@ -2805,10 +2815,16 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-              <input id="chkSendApproveEmail" type="checkbox" checked class="accent-emerald-600" />
-              <span>📧 Gửi email thông báo kích hoạt &amp; phạm vi quyền tới tài khoản này</span>
-            </label>
+            <div class="flex flex-col gap-1">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="chkSendApproveEmail" type="checkbox" checked class="accent-emerald-600" />
+                <span>📧 Tự động gửi Email kích hoạt &amp; phạm vi quyền</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 cursor-pointer">
+                <input id="chkOpenPhoneActivationAfterSave" type="checkbox" class="accent-teal-600" />
+                <span>📱 Mở bảng gửi thông tin kích hoạt qua SĐT (SMS / Zalo) sau khi lưu</span>
+              </label>
+            </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeAdminAccEditor()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">Hủy</button>
               <button type="button" onclick="saveAdminSigAccountForm()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
@@ -2820,6 +2836,102 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
         <!-- Danh sách tài khoản -->
         <div id="adminSigAccountsList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU NGƯỜI DÙNG -->
+  <div id="changeSigPassModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-600 to-teal-800 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">🔑 Đổi Mật Khẩu Tài Khoản</h3>
+          <p id="changeSigPassUserSub" class="text-[11px] text-amber-100 mt-0.5">Bảo mật tài khoản đăng nhập 06/TD</p>
+        </div>
+        <button type="button" onclick="closeChangeSigPassModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🔒 Mật khẩu hiện tại *</label>
+          <input id="changeSigOldPass" type="password" placeholder="Nhập mật khẩu đang dùng" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🆕 Mật khẩu mới (tối thiểu 4 ký tự) *</label>
+          <input id="changeSigNewPass" type="password" placeholder="Nhập mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">✅ Nhập lại mật khẩu mới *</label>
+          <input id="changeSigConfirmPass" type="password" placeholder="Nhập lại mật khẩu mới" onkeydown="if(event.key==='Enter') submitChangeSigPassword()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div id="changeSigPassFeedback" class="hidden text-xs rounded-lg p-2.5 font-semibold"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeChangeSigPassModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Đóng</button>
+          <button type="button" onclick="submitChangeSigPassword()" class="px-4 py-2 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-extrabold shadow-sm">💾 Lưu Mật Khẩu Mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUÊN MẬT KHẨU -->
+  <div id="forgotSigPassModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-700 to-amber-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">🔓 Quên Mật Khẩu Đăng Nhập</h3>
+          <p class="text-[11px] text-rose-100 mt-0.5">Cấp lại mật khẩu tạm về Email hoặc báo Quản trị gửi qua SĐT/Zalo</p>
+        </div>
+        <button type="button" onclick="closeForgotSigPassModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11.5px] text-amber-950 leading-relaxed">
+          • Nếu tài khoản có <strong>Email</strong>: hệ thống tự động tạo mật khẩu tạm mới và gửi ngay về hộp thư của bạn.<br/>
+          • Nếu tài khoản chỉ có <strong>Số điện thoại</strong>: hệ thống gửi yêu cầu tới Quản trị viên để cấp lại và nhắn qua <strong>SMS / Zalo</strong>.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">👤 Tên đăng nhập, Email hoặc Số điện thoại đã đăng ký *</label>
+          <input id="forgotSigIdentifierInput" type="text" placeholder="VD: hnd_chiengso hoặc email@gmail.com hoặc 09xx..." onkeydown="if(event.key==='Enter') submitForgotSigPassword()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div id="forgotSigPassFeedback" class="hidden text-xs rounded-lg p-2.5 font-semibold leading-relaxed"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeForgotSigPassModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Đóng</button>
+          <button type="button" onclick="submitForgotSigPassword()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold shadow-sm">📨 Gửi Yêu Cầu Cấp Lại MK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GỬI THÔNG TIN KÍCH HOẠT QUA EMAIL HOẶC SĐT (SMS / ZALO) -->
+  <div id="sendActivationPhoneModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-800 to-teal-800 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">📱 Gửi Thông Tin Kích Hoạt Qua Email / SĐT (SMS &amp; Zalo)</h3>
+          <p id="actPhoneTargetLabel" class="text-[11px] text-sky-100 mt-0.5">Chọn kênh gửi thuận tiện cho cán bộ / Tổ chức Hội</p>
+        </div>
+        <button type="button" onclick="closeSendActivationPhoneModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <input id="actPhoneAccountId" type="hidden" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">📱 Số điện thoại nhận (SMS / Zalo)</label>
+            <input id="actPhoneNumberInput" type="tel" placeholder="VD: 0944064422" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">📧 Email nhận thông báo</label>
+            <input id="actEmailAddressInput" type="email" placeholder="canbo@gmail.com" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">📝 Nội dung tin nhắn kích hoạt (có thể sửa trước khi gửi)</label>
+          <textarea id="actPhoneMessageBox" rows="7" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-slate-50 leading-relaxed"></textarea>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button type="button" onclick="sendActivationViaZalo()" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm">💬 Gửi Zalo</button>
+          <button type="button" onclick="sendActivationViaSms()" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">✉️ Gửi SMS</button>
+          <button type="button" onclick="sendActivationViaEmailFromModal()" class="py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm">📧 Gửi Email</button>
+          <button type="button" onclick="copyActivationMessageText()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow-sm">📋 Copy tin</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5254,6 +5366,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       const mobAdminBtn = document.getElementById("mobileNavAdminBtn");
       const pgdAdmBtn = document.getElementById("btnPgdAdminManageAccounts");
       const compactPgdAdmBtn = document.getElementById("btnCompactPgdAdminManage");
+      const compactChangePassBtn = document.getElementById("btnCompactChangeSigPass");
       const isNonAdminUser = Boolean(user && !user.isAdmin);
       const isPgdAdm = isPgdAdmin06Td();
 
@@ -5269,6 +5382,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       }
       if (pgdAdmBtn) pgdAdmBtn.classList.toggle("hidden", !isPgdAdm);
       if (compactPgdAdmBtn) compactPgdAdmBtn.classList.toggle("hidden", !isPgdAdm);
+      if (compactChangePassBtn) compactChangePassBtn.classList.toggle("hidden", !isNonAdminUser);
       if (typeof populateXaFilterDropdowns === "function") populateXaFilterDropdowns();
       if (typeof populateDgdFilterDropdown === "function") populateDgdFilterDropdown();
       if (typeof populateSigDgdDropdown === "function") populateSigDgdDropdown();
@@ -5629,6 +5743,260 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         showToast("⚠️ Chưa kết nối được API gửi mail v22 — hãy dán 06TD_AppsScript_v22.gs, chạy capQuyenGuiEmail() rồi Triển khai bản mới!");
         return { ok: false, message: e.message };
       }
+    }
+
+    // --- ĐỔI MẬT KHẨU & QUÊN MẬT KHẨU NGƯỜI DÙNG ---
+    function openChangeSigPassModal() {
+      const user = getEffectiveSigUser();
+      if (!user || user.isAdmin) {
+        showToast("ℹ️ Quản trị viên tổng đổi mật khẩu tại mục Quản trị → Đổi mật khẩu Admin.");
+        return;
+      }
+      const modal = document.getElementById("changeSigPassModal");
+      if (!modal) return;
+      const sub = document.getElementById("changeSigPassUserSub");
+      if (sub) sub.textContent = `Tài khoản: ${user.username || user.email} (${user.fullName})`;
+      ["changeSigOldPass", "changeSigNewPass", "changeSigConfirmPass"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const fb = document.getElementById("changeSigPassFeedback");
+      if (fb) fb.classList.add("hidden");
+      modal.classList.remove("hidden");
+    }
+
+    function closeChangeSigPassModal() {
+      const modal = document.getElementById("changeSigPassModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function submitChangeSigPassword() {
+      const user = getEffectiveSigUser();
+      if (!user || user.isAdmin) return;
+      const oldPass = (document.getElementById("changeSigOldPass") && document.getElementById("changeSigOldPass").value || "").trim();
+      const newPass = (document.getElementById("changeSigNewPass") && document.getElementById("changeSigNewPass").value || "").trim();
+      const confirmPass = (document.getElementById("changeSigConfirmPass") && document.getElementById("changeSigConfirmPass").value || "").trim();
+      const fb = document.getElementById("changeSigPassFeedback");
+      const showFb = (ok, msg) => {
+        if (!fb) return;
+        fb.className = ok
+          ? "text-xs rounded-lg p-2.5 font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900"
+          : "text-xs rounded-lg p-2.5 font-bold bg-rose-50 border border-rose-200 text-rose-700";
+        fb.textContent = msg;
+        fb.classList.remove("hidden");
+      };
+      if (!oldPass || !newPass || !confirmPass) {
+        showFb(false, "⚠️ Vui lòng nhập đầy đủ Mật khẩu hiện tại và Mật khẩu mới!");
+        return;
+      }
+      if (newPass.length < 4) {
+        showFb(false, "⚠️ Mật khẩu mới phải có ít nhất 4 ký tự!");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showFb(false, "⚠️ Mật khẩu nhập lại không khớp!");
+        return;
+      }
+      if (oldPass === newPass) {
+        showFb(false, "⚠️ Mật khẩu mới phải khác mật khẩu hiện tại!");
+        return;
+      }
+      const oldHash = hashSigPassword(oldPass);
+      const newHash = hashSigPassword(newPass);
+      if (user.passwordHash && user.passwordHash !== oldHash) {
+        showFb(false, "❌ Mật khẩu hiện tại không đúng!");
+        return;
+      }
+      const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+      if (url && url.startsWith("https://")) {
+        showFb(true, "⏳ Đang cập nhật mật khẩu mới lên máy chủ...");
+        try {
+          const res = await jsonpCallAppsScript(url, {
+            api: "change_sig_user_password",
+            u: (user.username || user.email || "").toLowerCase(),
+            oh: oldHash,
+            nh: newHash
+          }, 15000);
+          if (!res || res.status !== "ok") {
+            showFb(false, "❌ " + ((res && res.message) || "Không đổi được mật khẩu trên máy chủ!"));
+            return;
+          }
+        } catch (err) {
+          showFb(false, "❌ Lỗi kết nối máy chủ khi đổi mật khẩu: " + (err && err.message ? err.message : err));
+          return;
+        }
+      }
+      const sessKey = (user.username || user.email || "").toLowerCase();
+      sigUserAccounts.forEach(a => {
+        if (((a.username || "").toLowerCase() === sessKey) || ((a.email || "").toLowerCase() === sessKey)) {
+          a.passwordHash = newHash;
+        }
+      });
+      if (currentSigUserSession) {
+        currentSigUserSession.passwordHash = newHash;
+        try { localStorage.setItem(SIG_SESSION_STORAGE_KEY, JSON.stringify(currentSigUserSession)); } catch (e) {}
+      }
+      saveSigAccountsToStorage();
+      showFb(true, "✅ Đổi mật khẩu thành công! Phiên đăng nhập của bạn đã được cập nhật.");
+      showToast("✅ Đã đổi mật khẩu tài khoản thành công!");
+      setTimeout(() => closeChangeSigPassModal(), 1200);
+    }
+
+    function openForgotSigPassModal() {
+      const modal = document.getElementById("forgotSigPassModal");
+      if (!modal) return;
+      const inp = document.getElementById("forgotSigIdentifierInput");
+      const loginVal = (document.getElementById("sigLoginEmailInput") && document.getElementById("sigLoginEmailInput").value || "").trim();
+      if (inp) inp.value = loginVal;
+      const fb = document.getElementById("forgotSigPassFeedback");
+      if (fb) fb.classList.add("hidden");
+      modal.classList.remove("hidden");
+    }
+
+    function closeForgotSigPassModal() {
+      const modal = document.getElementById("forgotSigPassModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function submitForgotSigPassword() {
+      const identifier = (document.getElementById("forgotSigIdentifierInput") && document.getElementById("forgotSigIdentifierInput").value || "").trim();
+      const fb = document.getElementById("forgotSigPassFeedback");
+      const showFb = (ok, htmlMsg) => {
+        if (!fb) return;
+        fb.className = ok
+          ? "text-xs rounded-lg p-2.5 font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900 leading-relaxed"
+          : "text-xs rounded-lg p-2.5 font-bold bg-rose-50 border border-rose-200 text-rose-700 leading-relaxed";
+        fb.innerHTML = htmlMsg;
+        fb.classList.remove("hidden");
+      };
+      if (!identifier) {
+        showFb(false, "⚠️ Vui lòng nhập Tên đăng nhập, Email hoặc Số điện thoại đã đăng ký!");
+        return;
+      }
+      const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+      if (!url || !url.startsWith("https://")) {
+        showFb(false, "⚠️ Chưa cấu hình kết nối Cloud để cấp lại mật khẩu tự động. Vui lòng liên hệ Quản trị viên!");
+        return;
+      }
+      showFb(true, "⏳ Đang kiểm tra tài khoản & gửi yêu cầu cấp lại mật khẩu...");
+      try {
+        const res = await jsonpCallAppsScript(url, {
+          api: "forgot_sig_user_password",
+          id: identifier,
+          adminEmail: savedAdminGoogleEmail || "anhtoanvbsp@gmail.com"
+        }, 18000);
+        if (!res || res.status !== "ok") {
+          showFb(false, "❌ " + escapeHtml((res && res.message) || "Không thể xử lý yêu cầu quên mật khẩu!"));
+          return;
+        }
+        if (res.mode === "email_sent") {
+          showFb(true, `✅ <strong>Đã cấp lại mật khẩu tạm thời thành công!</strong><br/>Mật khẩu mới đã được gửi về email <strong>${escapeHtml(res.maskedEmail || "")}</strong>.<br/>Hãy mở hộp thư (kể cả mục Thư rác/Spam), đăng nhập lại rồi bấm <strong>🔑 Đổi MK</strong> để đặt mật khẩu riêng.`);
+          pullSigAccountsFromCloud(true);
+        } else {
+          showFb(true, `📱 <strong>Đã gửi yêu cầu tới Quản trị viên!</strong><br/>${escapeHtml(res.message || "")}<br/>Quản trị viên hoặc Lãnh đạo PGD sẽ cấp lại mật khẩu và gửi về SĐT <strong>${escapeHtml(res.maskedPhone || "")}</strong> qua SMS/Zalo.`);
+        }
+      } catch (err) {
+        showFb(false, "❌ Lỗi kết nối máy chủ: " + escapeHtml(err && err.message ? err.message : String(err)));
+      }
+    }
+
+    // --- GỬI THÔNG TIN KÍCH HOẠT QUA EMAIL HOẶC SỐ ĐIỆN THOẠI (SMS / ZALO) ---
+    function buildActivationMessageText(acc, plainPassOptional) {
+      const appLink = (window.location && window.location.href && window.location.href.startsWith("http"))
+        ? window.location.href.split("#")[0]
+        : "https://sites.google.com/view/06tdvbspdien-bien-dong";
+      const lines = [
+        `[NHCSXH] THÔNG BÁO KÍCH HOẠT TÀI KHOẢN QUẢN LÝ MẪU 06/TD`,
+        `Chào ${acc.fullName || acc.username || "bạn"},`,
+        `Tài khoản sử dụng phần mềm Quản lý Mẫu 06/TD của bạn đã được duyệt:`,
+        `- Vai trò: ${formatRoleLabel(acc.role)}`,
+        `- Tên đăng nhập: ${acc.username || acc.email || ""}`,
+        plainPassOptional ? `- Mật khẩu đăng nhập: ${plainPassOptional}` : `- Mật khẩu: (theo mật khẩu đã đăng ký / cấp)`,
+        `- Phạm vi quản lý: ${formatScopeSummary(acc)}`,
+        `- Link truy cập: ${appLink}`,
+        `Lưu ý: Sau khi đăng nhập, vui lòng bấm nút [🔑 Đổi MK] ở góc trên màn hình để đặt mật khẩu riêng bảo mật thông tin.`
+      ];
+      return lines.join("\n");
+    }
+
+    function openSendActivationPhoneModal(accountId, plainPassOptional) {
+      const acc = sigUserAccounts.find(a => a.id === accountId);
+      if (!acc) return;
+      const modal = document.getElementById("sendActivationPhoneModal");
+      if (!modal) return;
+      const idInp = document.getElementById("actPhoneAccountId");
+      const phoneInp = document.getElementById("actPhoneNumberInput");
+      const emailInp = document.getElementById("actEmailAddressInput");
+      const msgBox = document.getElementById("actPhoneMessageBox");
+      const lbl = document.getElementById("actPhoneTargetLabel");
+      if (idInp) idInp.value = acc.id;
+      if (phoneInp) phoneInp.value = acc.phone || "";
+      if (emailInp) emailInp.value = acc.email || "";
+      if (msgBox) msgBox.value = buildActivationMessageText(acc, plainPassOptional || "");
+      if (lbl) lbl.textContent = `${acc.fullName} (${acc.username || acc.email || ""}) — ${formatPgdUnitLabel(acc.pgdUnit)}`;
+      modal.classList.remove("hidden");
+    }
+
+    function closeSendActivationPhoneModal() {
+      const modal = document.getElementById("sendActivationPhoneModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function copyActivationMessageText() {
+      const msg = (document.getElementById("actPhoneMessageBox") && document.getElementById("actPhoneMessageBox").value) || "";
+      if (!msg) return;
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("📋 Đã copy nội dung tin nhắn kích hoạt! Bạn có thể dán vào Zalo / SMS.");
+      } catch (e) {
+        const ta = document.getElementById("actPhoneMessageBox");
+        if (ta) { ta.select(); document.execCommand("copy"); }
+        showToast("📋 Đã copy nội dung tin nhắn kích hoạt!");
+      }
+    }
+
+    async function sendActivationViaZalo() {
+      const phoneRaw = (document.getElementById("actPhoneNumberInput") && document.getElementById("actPhoneNumberInput").value || "").trim();
+      const digits = phoneRaw.replace(/[^0-9]/g, "");
+      if (digits.length < 9) {
+        showToast("⚠️ Vui lòng nhập Số điện thoại hợp lệ để gửi qua Zalo!");
+        return;
+      }
+      await copyActivationMessageText();
+      window.open(`https://zalo.me/${digits}`, "_blank", "noopener");
+      showToast(`💬 Đã copy tin kích hoạt & mở Zalo số ${digits} — chỉ cần Dán (Ctrl+V) và Gửi!`);
+    }
+
+    function sendActivationViaSms() {
+      const phoneRaw = (document.getElementById("actPhoneNumberInput") && document.getElementById("actPhoneNumberInput").value || "").trim();
+      const digits = phoneRaw.replace(/[^0-9]/g, "");
+      if (digits.length < 9) {
+        showToast("⚠️ Vui lòng nhập Số điện thoại hợp lệ để gửi SMS!");
+        return;
+      }
+      const msg = (document.getElementById("actPhoneMessageBox") && document.getElementById("actPhoneMessageBox").value) || "";
+      const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || "");
+      const sep = isIOS ? "&" : "?";
+      window.location.href = `sms:${digits}${sep}body=${encodeURIComponent(msg)}`;
+      showToast(`✉️ Đang mở ứng dụng SMS tới số ${digits}...`);
+    }
+
+    async function sendActivationViaEmailFromModal() {
+      const accId = (document.getElementById("actPhoneAccountId") && document.getElementById("actPhoneAccountId").value) || "";
+      const emailOverride = (document.getElementById("actEmailAddressInput") && document.getElementById("actEmailAddressInput").value || "").trim();
+      const acc = sigUserAccounts.find(a => a.id === accId);
+      const targetEmail = emailOverride || (acc && acc.email) || "";
+      if (!targetEmail || !targetEmail.includes("@")) {
+        showToast("⚠️ Vui lòng nhập địa chỉ Email hợp lệ để gửi mail kích hoạt!");
+        return;
+      }
+      showToast(`⏳ Đang gửi email kích hoạt tới ${targetEmail}...`);
+      await sendActivationEmailViaAppsScript({
+        email: targetEmail,
+        username: (acc && (acc.username || acc.email)) || targetEmail,
+        fullName: (acc && acc.fullName) || "",
+        scopeText: acc ? formatScopeSummary(acc) : ""
+      });
     }
 
     async function resendActivationEmailById(accountId) {
@@ -6029,8 +6397,12 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         scopeText: formatScopeSummary(savedAcc)
       } : null);
 
+      const shouldOpenPhoneAct = Boolean(document.getElementById("chkOpenPhoneActivationAfterSave") && document.getElementById("chkOpenPhoneActivationAfterSave").checked);
       logOfficerAction(`Admin cấp/duyệt TK (${formatRoleLabel(savedAcc.role)}): ${savedAcc.username} (${formatScopeSummary(savedAcc)})`);
       showToast(`✅ Đã lưu tài khoản ${savedAcc.fullName} (TK: ${savedAcc.username})!`);
+      if (shouldOpenPhoneAct || (!savedAcc.email && savedAcc.phone)) {
+        openSendActivationPhoneModal(savedAcc.id, rawPass || "");
+      }
     }
 
     async function toggleLockSigAccount(accountId) {
@@ -6126,7 +6498,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                 <button type="button" onclick="openAdminAccEditor('${acc.id}')" class="px-2.5 py-1.5 rounded-lg ${acc.status === 'pending' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'} text-xs font-bold shadow-sm">
                   ${acc.status === 'pending' ? '✅ Duyệt &amp; Phân quyền' : '✏️ Sửa quyền'}
                 </button>
-                <button type="button" onclick="resendActivationEmailById('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">📧 Gửi mail kích hoạt</button>
+                <button type="button" onclick="resendActivationEmailById('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">📧 Gửi mail</button>
+                <button type="button" onclick="openSendActivationPhoneModal('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm" title="Gửi thông tin kích hoạt qua Số điện thoại (Zalo / SMS) hoặc Email">📱 Gửi SĐT/Zalo</button>
                 <button type="button" onclick="toggleLockSigAccount('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold">
                   ${acc.status === 'locked' ? '🔓 Mở' : '🔒 Khóa'}
                 </button>
@@ -14248,7 +14621,7 @@ function openHistoryReviewModal() {
       copyAppsScriptBackendCode, pushStateToCloudSync, pullStateFromCloudSync,
       exportQuickSyncJsonFile, importQuickSyncJsonFile, openOfficerLoginModal,
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
-      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser,
+      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser, openChangeSigPassModal, closeChangeSigPassModal, submitChangeSigPassword, openForgotSigPassModal, closeForgotSigPassModal, submitForgotSigPassword, openSendActivationPhoneModal, closeSendActivationPhoneModal, copyActivationMessageText, sendActivationViaZalo, sendActivationViaSms, sendActivationViaEmailFromModal,
       onFilterXaChange, populateToTruongFilterDropdown, saveExtraSheetsToLocalCache, removeSheetFromExtraLocalCache, restoreExtraSheetsFromLocalCacheSync, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
       toggleKeToanNhan, toggleCbtdNhan, resendActivationEmailById, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
