@@ -747,6 +747,7 @@ function clearExtraSheetsServerCache(unitCode) {
   bumpRevisionProp06("EXTRA", uc);
   removeChunkedCache06("HTNV_EXTRA_SHEETS_V2_" + uc);
   removeChunkedCache06("HTNV_EXTRA_SHEETS_V3_" + uc);
+  removeChunkedCache06("HTNV_EXTRA_SHEETS_V4_" + uc);
   if (uc === DEFAULT_UNIT_CODE) {
     removeChunkedCache06("HTNV_EXTRA_SHEETS_V1");
     removeChunkedCache06("HTNV_OLD_PURPOSE_006310_V1");
@@ -779,7 +780,7 @@ function getCachedOldPurposeMap006310(ss) {
 
 function getExtraMonthSheetsObject(includeOld, unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
-  var cacheKey = "HTNV_EXTRA_SHEETS_V3_" + uc;
+  var cacheKey = "HTNV_EXTRA_SHEETS_V4_" + uc;
   var curRev = getRevisionProp06("EXTRA", uc);
   if (!includeOld) {
     var cached = getChunkedCacheJson06(cacheKey);
@@ -805,9 +806,9 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
       var sh = allSheets[i];
       var name = sh.getName();
       var order = parseMonthOrderFromSheetName(name);
-      // 006310: sheet <= 202610 đã tách cache offline, chỉ kéo > 202610 trừ khi includeOld=true
+      // 006310 (PGD Điện Biên Đông): LUÔN tải đầy đủ TẤT CẢ các sheet tháng lịch sử từ trước đến nay (order > 0)
       // 9 PGD còn lại: CHỈ kéo các sheet tháng từ Tháng 11/2026 (202611) trở đi
-      if ((!isDefault && order >= 202611) || (isDefault && (order > 202610 || (includeOld && order > 0)))) {
+      if ((isDefault && order > 0) || (!isDefault && order >= 202611)) {
         candidates.push({ sh: sh, name: name, order: order });
       }
     }
