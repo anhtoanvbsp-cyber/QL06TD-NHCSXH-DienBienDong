@@ -1,8 +1,7 @@
-const CACHE_NAME = "nhcsxh-06td-pwa-v44-fast";
+const CACHE_NAME = "nhcsxh-06td-pwa-v47-hoiscope";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./tailwind-06td.css",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

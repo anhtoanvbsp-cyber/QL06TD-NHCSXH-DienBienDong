@@ -1238,12 +1238,21 @@ function registerSigUserServer(accJson, adminEmail) {
     var mailErrTxt = "";
     var adm = adminEmail || "anhtoanvbsp@gmail.com";
     var unitLabel = (acc.pgdUnit === "*") ? "Toàn Chi nhánh Điện Biên" : (getUnitInfo06(acc.pgdUnit).name + " (" + acc.pgdUnit + ")");
+    var roleNameMap06 = {
+      hoi: "🤝 Tổ chức Hội (chỉ xem 06/TD thuộc Xã / ĐGD / Hội quản lý)",
+      cbtd: "🏦 Cán bộ tín dụng (CBTD)",
+      kt: "📊 Kế toán / Kiểm soát",
+      lanhdao: "👑 Lãnh đạo đơn vị",
+      admin_pgd: "🛡️ Quản trị PGD"
+    };
+    var regRoleLabel = roleNameMap06[acc.role] || acc.role || "cbtd";
     try {
       MailApp.sendEmail({
         to: adm,
         subject: "[06/TD NHCSXH] Yêu cầu duyệt tài khoản (" + unitLabel + "): " + (acc.fullName || emailLow),
         body: "Có yêu cầu đăng ký tài khoản online mới đang CHỜ DUYỆT:\n\n"
           + "- Đơn vị PGD: " + unitLabel + "\n"
+          + "- Vai trò đăng ký: " + regRoleLabel + "\n"
           + "- Họ tên: " + (acc.fullName || "") + "\n"
           + "- Email đăng ký: " + emailLow + "\n"
           + "- SĐT: " + (acc.phone || "") + "\n"
@@ -1279,6 +1288,35 @@ function registerSigUserServer(accJson, adminEmail) {
   } finally {
     lock.releaseLock();
   }
+}
+
+var SUPER_ADMIN_EMAIL_06 = "anhtoanvbsp@gmail.com";
+
+function saveSigAccountsScopedForPgdAdminServer(incomingAccounts, pgdUnit, notifyApprovedAccount, actorLabel) {
+  var targetUc = normalizeUnitCode06(pgdUnit, false);
+  var existing = loadSigAccountsServer();
+  var preserved = [];
+  for (var i = 0; i < existing.length; i++) {
+    var ex = normalizeSigAccountRecord(existing[i]);
+    if (!ex) continue;
+    var exPgd = (ex.pgdUnit === "*" || ex.pgdUnit === "ALL_PGD") ? "*" : normalizeUnitCode06(ex.pgdUnit, true);
+    // Giữ nguyên tuyệt đối mọi tài khoản PGD khác, tài khoản Toàn CN (*) và mọi tài khoản Quản trị PGD (admin_pgd)
+    if (exPgd !== targetUc || ex.role === "admin_pgd") {
+      preserved.push(ex);
+    }
+  }
+  var managed = [];
+  var listIn = Array.isArray(incomingAccounts) ? incomingAccounts : [];
+  for (var j = 0; j < listIn.length; j++) {
+    var item = normalizeSigAccountRecord(listIn[j]);
+    if (!item) continue;
+    var itemPgd = (item.pgdUnit === "*" || item.pgdUnit === "ALL_PGD") ? "*" : normalizeUnitCode06(item.pgdUnit, true);
+    // Quản trị PGD không thể tự phong/sửa quyền admin_pgd hoặc chạm sang PGD khác
+    if (itemPgd !== targetUc || item.role === "admin_pgd") continue;
+    managed.push(item);
+  }
+  var merged = managed.concat(preserved);
+  return saveSigAccountsServer(merged, notifyApprovedAccount, actorLabel || targetUc);
 }
 
 function saveSigAccountsServer(accounts, notifyApprovedAccount, adminEmail) {
@@ -1783,13 +1821,64 @@ function commitSigAssetChunksServer(assetId, assetType, rawKey, slot, fileName, 
   }
 }
 
+function filterExtraPayloadForHoiUserServer(payload, authInfo) {
+  if (!payload || payload.unchanged || !Array.isArray(payload.sheets)) return payload;
+  if (!authInfo || authInfo.isAdmin || !authInfo.user || authInfo.user.role !== "hoi") return payload;
+  var u = authInfo.user;
+  var allowedXas = Array.isArray(u.allowedXaCodes) ? u.allowedXaCodes : [];
+  var allowedDgds = Array.isArray(u.allowedDgdNames) ? u.allowedDgdNames : [];
+  var allowedHdts = Array.isArray(u.allowedHdts) ? u.allowedHdts : [];
+  var allXa = allowedXas.indexOf("ALL") >= 0;
+  var allDgd = allowedDgds.indexOf("ALL") >= 0;
+  var allHdt = allowedHdts.indexOf("ALL") >= 0;
+  var normAllowedHdts = [];
+  for (var h = 0; h < allowedHdts.length; h++) {
+    normAllowedHdts.push(normalizeHdtServer(allowedHdts[h]));
+  }
+  var keptSoku = {};
+  var filteredSheets = [];
+  for (var s = 0; s < payload.sheets.length; s++) {
+    var sh = payload.sheets[s];
+    var srcRows = (sh && Array.isArray(sh.rows)) ? sh.rows : [];
+    var keptRows = [];
+    for (var r = 0; r < srcRows.length; r++) {
+      var row = srcRows[r];
+      if (!row) continue;
+      var xaOk = (allowedXas.length > 0) && (allXa || allowedXas.indexOf(row[0]) >= 0);
+      if (!xaOk) continue;
+      var dgdOk = (allowedDgds.length > 0) && (allDgd || allowedDgds.indexOf(row[3]) >= 0);
+      if (!dgdOk) continue;
+      var hdtOk = (allowedHdts.length > 0) && (allHdt || normAllowedHdts.indexOf(normalizeHdtServer(row[11])) >= 0);
+      if (!hdtOk) continue;
+      keptRows.push(row);
+      if (row[7]) keptSoku[row[7]] = true;
+    }
+    filteredSheets.push({ name: sh.name, order: sh.order, rows: keptRows });
+  }
+  var srcPurpose = payload.purposeMap || {};
+  var filteredPurpose = {};
+  Object.keys(keptSoku).forEach(function(k) {
+    if (srcPurpose[k]) filteredPurpose[k] = srcPurpose[k];
+  });
+  return {
+    status: payload.status,
+    version: payload.version,
+    unitCode: payload.unitCode,
+    rev: payload.rev,
+    spreadsheetId: payload.spreadsheetId || "",
+    sheets: filteredSheets,
+    purposeMap: filteredPurpose,
+    hoiScoped: true
+  };
+}
+
 // --- KIỂM SOÁT QUYỀN TRUY CẬP PGD DO QUẢN TRỊ VIÊN PHÂN (BẮT BUỘC ĐĂNG NHẬP) ---
 function verifyUnitAccessServer(params, requestedUnit) {
   var uc = normalizeUnitCode06(requestedUnit, true);
   var p = params || {};
   var admh = String(p.admh || p.adminHash || "").trim();
   if (admh && admh === getAdminPassHashServer()) {
-    return { ok: true, isAdmin: true, unitCode: uc };
+    return { ok: true, isAdmin: true, isSuperAdmin: true, unitCode: uc };
   }
   var au = String(p.au || p.authUser || "").trim().toLowerCase();
   var ah = String(p.ah || p.authHash || "").trim();
@@ -1815,7 +1904,8 @@ function verifyUnitAccessServer(params, requestedUnit) {
           message: "🔒 Tài khoản của bạn chỉ được Quản trị viên phân quyền xem " + getUnitInfo06(accPgd).name + " (" + accPgd + "), không có quyền xem " + getUnitInfo06(uc).name + " (" + uc + ")."
         };
       }
-      return { ok: true, isAdmin: false, unitCode: uc, user: a };
+      var isPgdAdm = (a.role === "admin_pgd" && accPgd !== "*");
+      return { ok: true, isAdmin: false, isSuperAdmin: false, isPgdAdmin: isPgdAdm, pgdUnit: accPgd, unitCode: uc, user: a };
     }
     return { ok: false, status: "denied", message: "🔒 Tài khoản không tồn tại hoặc đã bị Quản trị viên thu hồi quyền." };
   }
@@ -1908,7 +1998,7 @@ function doGet(e) {
       : loadStateObject(uc);
     var extraPayload = (!forceBoot && p.extraRev && p.extraRev === curExtraRev)
       ? { status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: curExtraRev }
-      : getExtraMonthSheetsObject(false, uc);
+      : filterExtraPayloadForHoiUserServer(getExtraMonthSheetsObject(false, uc), accChkBoot);
     var bootOut = {
       status: "ok",
       version: SCRIPT_VERSION,
@@ -1953,7 +2043,7 @@ function doGet(e) {
     if (p.includeOld !== "1" && p.force !== "1" && p.rev && p.rev === eRevNow) {
       return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: eRevNow }, cb);
     }
-    return outputJsonOrJsonp(getExtraMonthSheetsObject(p.includeOld === "1", uc), cb);
+    return outputJsonOrJsonp(filterExtraPayloadForHoiUserServer(getExtraMonthSheetsObject(p.includeOld === "1", uc), accChkExtra), cb);
   }
 
   if (p.api === "old_month_sheets") {
@@ -1962,7 +2052,7 @@ function doGet(e) {
     if (uc !== DEFAULT_UNIT_CODE) {
       return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, sheets: [], purposeMap: {} }, cb);
     }
-    return outputJsonOrJsonp(getOldMonthSheetsObject(p.sh || "", uc), cb);
+    return outputJsonOrJsonp(filterExtraPayloadForHoiUserServer(getOldMonthSheetsObject(p.sh || "", uc), accChkOld), cb);
   }
 
   if (p.api === "delete_sheet") {
@@ -2074,8 +2164,29 @@ function doPost(e) {
     if (parsed && parsed.action === "saveSigAccounts") {
       if (String(parsed.strict || "") === "1") {
         var admChk = verifyUnitAccessServer(parsed, uc);
-        if (!admChk.ok || !admChk.isAdmin) {
-          return outputJsonOrJsonp({ status: "denied", message: "🔒 Chỉ Quản trị viên mới được phân quyền & lưu danh sách tài khoản." }, "");
+        if (!admChk.ok || (!admChk.isSuperAdmin && !admChk.isPgdAdmin)) {
+          return outputJsonOrJsonp({ status: "denied", message: "🔒 Chỉ Quản trị tổng (anhtoanvbsp@gmail.com) hoặc Quản trị PGD mới được phân quyền tài khoản." }, "");
+        }
+        if (admChk.isPgdAdmin && !admChk.isSuperAdmin) {
+          var actorName = (admChk.user && (admChk.user.email || admChk.user.username)) || admChk.pgdUnit;
+          return outputJsonOrJsonp(saveSigAccountsScopedForPgdAdminServer(parsed.accounts || [], admChk.pgdUnit, parsed.notifyApprovedAccount || null, actorName), "");
+        }
+        // Super Admin: chỉ anhtoanvbsp@gmail.com mới được cấp vai trò admin_pgd
+        var reqAdmEmail = String(parsed.adminEmail || SUPER_ADMIN_EMAIL_06).trim().toLowerCase();
+        var incomingArr = Array.isArray(parsed.accounts) ? parsed.accounts : [];
+        if (reqAdmEmail !== SUPER_ADMIN_EMAIL_06) {
+          var existingAccs = loadSigAccountsServer();
+          var existingPgdAdmins = {};
+          for (var eIdx = 0; eIdx < existingAccs.length; eIdx++) {
+            if (existingAccs[eIdx] && existingAccs[eIdx].role === "admin_pgd") {
+              existingPgdAdmins[String(existingAccs[eIdx].id || "")] = true;
+            }
+          }
+          for (var cIdx = 0; cIdx < incomingArr.length; cIdx++) {
+            if (incomingArr[cIdx] && incomingArr[cIdx].role === "admin_pgd" && !existingPgdAdmins[String(incomingArr[cIdx].id || "")]) {
+              return outputJsonOrJsonp({ status: "denied", message: "🔒 Chỉ tài khoản quản trị tổng anhtoanvbsp@gmail.com mới được phép cấp quyền Quản trị PGD!" }, "");
+            }
+          }
         }
       }
       return outputJsonOrJsonp(saveSigAccountsServer(parsed.accounts || [], parsed.notifyApprovedAccount || null, parsed.adminEmail || ""), "");
