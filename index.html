@@ -1024,16 +1024,16 @@
             <th style="width: 102px;">Xã, ĐGD<br><span class="text-[9.5px] font-normal text-slate-600">(C)</span></th>
             <th style="width: 108px;">Tổ trưởng<br><span class="text-[9.5px] font-normal text-slate-600">(D - Quản trị)</span></th>
             <th style="width: 80px;">Mã KH<br><span class="text-[9.5px] font-normal text-slate-600">(E - Quản trị)</span></th>
-            <th style="width: 146px;">Tên KH<br><span class="text-[9.5px] font-normal text-slate-600">(F - Quản trị)</span></th>
-            <th style="width: 138px;">Mã món vay<br><span class="text-[9.5px] font-normal text-slate-600">(G - Quản trị)</span></th>
-            <th style="width: 60px;" class="text-[10px] leading-tight">Chương trình<br><span class="text-[9px] font-normal text-slate-600">(H)</span></th>
-            <th style="width: 100px;">Số tiền GN<br><span class="text-[9.5px] font-normal text-slate-600">(I = SUBTOTAL)</span></th>
-            <th style="width: 72px;">Ngày GN<br><span class="text-[9.5px] font-normal text-slate-600">(J - dd/mm/yy)</span></th>
-            <th style="width: 56px;">HĐT<br><span class="text-[9.5px] font-normal text-slate-600">(K)</span></th>
-            <th style="width: 94px;">Ngày BG Kế Toán<br><span class="text-[10px] font-normal text-slate-600">(L - dd/mm/yyyy)</span></th>
-            <th style="width: 114px;">Kế Toán đã nhận<br><span class="text-[10px] font-normal text-slate-600">(M - Tích chọn)</span></th>
-            <th style="width: 84px;" title="Ghi chú kèm ảnh chữ ký sai — Di chuột vào (có ghi chú) để xem nội dung">GHI CHÚ<br><span class="text-[9.5px] font-normal text-rose-700">(N - Di chuột)</span></th>
-            <th style="width: 84px;">CBTD nhận ngày<br><span class="text-[10px] font-normal text-slate-600">(O - dd/mm/yyyy)</span></th>
+            <th style="width: 136px;">Tên KH<br><span class="text-[9.5px] font-normal text-slate-600">(F - Quản trị)</span></th>
+            <th style="width: 130px;">Mã món vay<br><span class="text-[9.5px] font-normal text-slate-600">(G - Quản trị)</span></th>
+            <th style="width: 58px;" class="text-[10px] leading-tight">Chương trình<br><span class="text-[9px] font-normal text-slate-600">(H)</span></th>
+            <th style="width: 96px;">Số tiền GN<br><span class="text-[9.5px] font-normal text-slate-600">(I = SUBTOTAL)</span></th>
+            <th style="width: 68px;">Ngày GN<br><span class="text-[9.5px] font-normal text-slate-600">(J - dd/mm/yy)</span></th>
+            <th style="width: 54px;">HĐT<br><span class="text-[9.5px] font-normal text-slate-600">(K)</span></th>
+            <th style="width: 92px;">Ngày BG Kế Toán<br><span class="text-[10px] font-normal text-slate-600">(L - dd/mm/yyyy)</span></th>
+            <th style="width: 110px;">Kế Toán đã nhận<br><span class="text-[10px] font-normal text-slate-600">(M - Tích chọn)</span></th>
+            <th style="width: 82px;" title="Ghi chú kèm ảnh chữ ký sai — Di chuột vào (có ghi chú) để xem nội dung">GHI CHÚ<br><span class="text-[9.5px] font-normal text-rose-700">(N - Di chuột)</span></th>
+            <th style="width: 104px;">CBTD nhận ngày<br><span class="text-[10px] font-normal text-slate-600">(O - dd/mm/yyyy)</span></th>
             <th style="width: 114px;">Thao tác<br><span class="text-[10px] font-normal text-slate-600">06/TD &amp; Chữ ký</span></th>
           </tr>
         </thead>
@@ -2524,14 +2524,14 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">2. Lưu vào mục chữ ký</div>
           <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="mSigSlotRef" onclick="setMobileSigSlot('ref')" class="py-2.5 px-2 rounded-lg text-xs font-bold border border-teal-400 bg-white text-teal-800 text-center transition">
+              📌 Mẫu gốc (Hồ sơ gốc)
+            </button>
             <button type="button" id="mSigSlotWrong" onclick="setMobileSigSlot('wrong')" class="py-2.5 px-2 rounded-lg text-xs font-extrabold border-2 border-rose-600 bg-rose-600 text-white text-center transition">
               ⚠️ Sai CK (Vừa chụp)
             </button>
-            <button type="button" id="mSigSlotRef" onclick="setMobileSigSlot('ref')" class="py-2.5 px-2 rounded-lg text-xs font-bold border border-teal-400 bg-white text-teal-800 text-center transition">
-              📌 Mẫu gốc (Hồ sơ gốc — Bên trái)
-            </button>
           </div>
-          <div id="mSigSlotHint" class="text-[11px] text-rose-700 font-semibold">Lưu ảnh chữ ký vừa chụp / Sai CK (hiển thị ở khung phải để đối chiếu với Mẫu gốc bên trái).</div>
+          <div id="mSigSlotHint" class="text-[11px] text-rose-700 font-semibold">⚠️ Sai CK (Vừa chụp): ảnh upload lên sẽ hiển thị ở mục Ảnh vừa chụp.</div>
         </div>
 
         <!-- Bước 3: Chụp ảnh / Chọn từ thư viện -->
@@ -2558,13 +2558,15 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           <!-- Khung đối chiếu chữ ký gốc & xem trước ảnh vừa chụp -->
           <div id="mobileSigPreviewBox" class="hidden bg-white border-2 border-dashed border-sky-400 rounded-xl p-2.5 space-y-2">
             <div class="grid grid-cols-2 gap-2 text-center">
-              <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
-                <div class="text-[10.5px] font-bold text-teal-800 mb-1">📄 Chữ ký mẫu gốc</div>
-                <img id="mobileSigRefCompareImg" src="" alt="Chữ ký mẫu gốc" class="max-h-28 mx-auto object-contain rounded bg-white border border-slate-200" />
+              <div id="mobileSigRefSlotBox" class="bg-teal-50/60 border border-teal-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]">
+                <div class="text-[10.5px] font-bold text-teal-800 mb-1">📌 Chữ ký gốc</div>
+                <img id="mobileSigRefCompareImg" src="" alt="Chữ ký gốc" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-teal-200" />
+                <div id="mobileSigRefEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có chữ ký gốc</div>
               </div>
-              <div class="bg-sky-50 border border-sky-200 rounded-lg p-1.5">
-                <div class="text-[10.5px] font-bold text-sky-800 mb-1">📷 Ảnh vừa chụp</div>
-                <img id="mobileSigPreviewImg" src="" alt="Preview chữ ký" class="max-h-28 mx-auto object-contain rounded bg-white border border-sky-300" />
+              <div id="mobileSigWrongSlotBox" class="bg-rose-50/50 border border-rose-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]">
+                <div class="text-[10.5px] font-bold text-rose-800 mb-1">📷 Ảnh vừa chụp</div>
+                <img id="mobileSigPreviewImg" src="" alt="Ảnh vừa chụp" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-rose-300" />
+                <div id="mobileSigWrongEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có ảnh vừa chụp</div>
               </div>
             </div>
             <div id="mobileSigFileMeta" class="text-[11px] text-slate-500 text-center"></div>
@@ -5477,9 +5479,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                     ${ghiChuCellHtml}
                   </td>
                   <td class="${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'bg-emerald-50/70' : (r.hdt_da_giao_cbtd ? 'bg-rose-100 border-rose-400' : '')}" title="${r.hdt_da_giao_cbtd && !r.cbtd_nhan_ngay ? '🔴 Hội ĐT báo đã giao ngày ' + escapeHtml(r.hdt_da_giao_cbtd) + ' — CBTD chưa tích!' : ''}">
-                    <div class="flex items-center justify-center gap-1 px-1">
-                      <input type="checkbox" ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'checked' : ''} onchange="toggleCbtdNhan('${r.id}')" title="Tích để tự điền & lưu ngày CBTD nhận hôm nay" class="w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0" />
-                      <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" ${!canUserToggleCbtdForRow(r).ok ? 'readonly' : ''} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
+                    <div class="flex items-center justify-center gap-0.5 px-0.5">
+                      <input type="checkbox" ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'checked' : ''} onchange="toggleCbtdNhan('${r.id}')" title="Tích để tự điền & lưu ngày CBTD nhận hôm nay" class="w-3.5 h-3.5 accent-emerald-600 cursor-pointer flex-shrink-0" />
+                      <input type="text" maxlength="10" value="${escapeHtml(r.cbtd_nhan_ngay)}" ${!canUserToggleCbtdForRow(r).ok ? 'readonly' : ''} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'cbtd_nhan_ngay', this.value)" placeholder="dd/mm/yyyy" style="font-size:11px;padding:1px 2px;letter-spacing:-0.3px;min-width:74px;width:76px;" class="cell-input text-center font-mono ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? 'text-emerald-800 font-bold' : ''}" />
                     </div>
                   </td>
                   <td class="text-center">
@@ -8183,15 +8185,48 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           ${existingThumb ? `<div class="flex flex-col items-end gap-1 flex-shrink-0"><img src="${existingThumb}" alt="CK hiện tại" class="h-11 w-20 object-contain bg-slate-50 border border-slate-300 rounded" />${canCurrentUserDeleteOrEditSig() ? `<button type="button" onclick="clearBorrowerSigOrLink('${escapeHtml(soku)}').then(()=>onMobileSigCustomerSelectChange())" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🗑️ ${sig && sig.linkedFromDgdMaster ? 'Gỡ liên kết ĐGD' : 'Xóa CK cũ'}</button>` : ''}</div>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-500 flex-shrink-0">Chưa có ảnh</span>`}
         </div>`;
       infoBox.classList.remove("hidden");
-      const refCmpImg = document.getElementById("mobileSigRefCompareImg");
-      if (refCmpImg) {
-        if (sig && sig.refSigDataUrl && !String(sig.refSigDataUrl).includes("NHCSXH_SAMPLE_SIG")) {
-          refCmpImg.src = sig.refSigDataUrl;
-          refCmpImg.classList.remove("hidden");
-        } else {
-          refCmpImg.removeAttribute("src");
-          refCmpImg.classList.add("hidden");
-        }
+      renderMobileSigDualPreview06();
+    }
+
+    function renderMobileSigDualPreview06() {
+      const sel = document.getElementById("mobileSigCustomerSelect");
+      const soku = sel ? sel.value : "";
+      const sig = soku ? (signatureBank[soku] || null) : null;
+      const existingRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl)) ? sig.refSigDataUrl : "";
+      const existingWrong = (sig && sig.isPersonalUpload && (sig.wrongSigDataUrl || sig.actualSigDataUrl)) ? (sig.wrongSigDataUrl || sig.actualSigDataUrl) : "";
+
+      const refUrl = (mobileSigActiveSlot === "ref" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : existingRef;
+      const wrongUrl = (mobileSigActiveSlot === "wrong" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : existingWrong;
+
+      const refImg = document.getElementById("mobileSigRefCompareImg");
+      const refEmpty = document.getElementById("mobileSigRefEmpty");
+      const wrongImg = document.getElementById("mobileSigPreviewImg");
+      const wrongEmpty = document.getElementById("mobileSigWrongEmpty");
+      const refBox = document.getElementById("mobileSigRefSlotBox");
+      const wrongBox = document.getElementById("mobileSigWrongSlotBox");
+      const boxEl = document.getElementById("mobileSigPreviewBox");
+
+      if (refImg) {
+        if (refUrl) { refImg.src = refUrl; refImg.classList.remove("hidden"); }
+        else { refImg.removeAttribute("src"); refImg.classList.add("hidden"); }
+      }
+      if (refEmpty) refEmpty.classList.toggle("hidden", Boolean(refUrl));
+
+      if (wrongImg) {
+        if (wrongUrl) { wrongImg.src = wrongUrl; wrongImg.classList.remove("hidden"); }
+        else { wrongImg.removeAttribute("src"); wrongImg.classList.add("hidden"); }
+      }
+      if (wrongEmpty) wrongEmpty.classList.toggle("hidden", Boolean(wrongUrl));
+
+      if (refBox) refBox.className = (mobileSigActiveSlot === "ref")
+        ? "bg-teal-50 border-2 border-teal-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px] shadow-sm"
+        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]";
+      if (wrongBox) wrongBox.className = (mobileSigActiveSlot === "wrong")
+        ? "bg-rose-50 border-2 border-rose-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px] shadow-sm"
+        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]";
+
+      if (boxEl && (mobileSigProcessedDataUrl || existingRef || existingWrong)) {
+        boxEl.classList.remove("hidden");
       }
     }
 
@@ -8199,15 +8234,19 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const normalized = (slot === "ref") ? "ref" : "wrong";
       mobileSigActiveSlot = normalized;
       const styles = {
-        wrong:  { id: "mSigSlotWrong",  on: "py-2.5 px-2.5 rounded-lg text-xs font-extrabold border-2 border-rose-600 bg-rose-600 text-white text-center transition shadow-sm", off: "py-2.5 px-2.5 rounded-lg text-xs font-bold border border-rose-300 bg-white text-rose-700 text-center transition", hint: "⚠️ Sai CK (Vừa chụp): ảnh vừa chụp sẽ hiển thị ở mục Đối chiếu bên phải (ảnh mới nhất lên đầu)." },
-        ref:    { id: "mSigSlotRef",    on: "py-2.5 px-2.5 rounded-lg text-xs font-extrabold border-2 border-teal-700 bg-teal-700 text-white text-center transition shadow-sm", off: "py-2.5 px-2.5 rounded-lg text-xs font-bold border border-teal-300 bg-white text-teal-800 text-center transition", hint: "📌 Mẫu gốc (Hồ sơ gốc): chữ ký gốc của khách hàng tại hồ sơ gốc, hiển thị ở khung BÊN TRÁI để đối chiếu." }
+        ref:    { id: "mSigSlotRef",    on: "py-2.5 px-2.5 rounded-lg text-xs font-extrabold border-2 border-teal-700 bg-teal-700 text-white text-center transition shadow-sm", off: "py-2.5 px-2.5 rounded-lg text-xs font-bold border border-teal-300 bg-white text-teal-800 text-center transition", hint: "📌 Mẫu gốc (Hồ sơ gốc): ảnh upload lên sẽ hiển thị ở mục Chữ ký gốc." },
+        wrong:  { id: "mSigSlotWrong",  on: "py-2.5 px-2.5 rounded-lg text-xs font-extrabold border-2 border-rose-600 bg-rose-600 text-white text-center transition shadow-sm", off: "py-2.5 px-2.5 rounded-lg text-xs font-bold border border-rose-300 bg-white text-rose-700 text-center transition", hint: "⚠️ Sai CK (Vừa chụp): ảnh upload lên sẽ hiển thị ở mục Ảnh vừa chụp." }
       };
       Object.keys(styles).forEach(k => {
         const el = document.getElementById(styles[k].id);
         if (el) el.className = (k === normalized) ? styles[k].on : styles[k].off;
       });
       const hintEl = document.getElementById("mSigSlotHint");
-      if (hintEl && styles[normalized]) hintEl.textContent = styles[normalized].hint;
+      if (hintEl && styles[normalized]) {
+        hintEl.textContent = styles[normalized].hint;
+        hintEl.className = normalized === "ref" ? "text-[11px] text-teal-800 font-semibold" : "text-[11px] text-rose-700 font-semibold";
+      }
+      renderMobileSigDualPreview06();
     }
 
     function compressMobileSignatureImage(file, enhanceContrast) {
@@ -8272,14 +8311,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const baseName = (mobileSigRawFile.name || "Chup_Chu_Ky.jpg").replace(/\.[^.]+$/, "");
         mobileSigProcessedFileName = `${baseName}_mobile.jpg`;
 
-        const imgEl = document.getElementById("mobileSigPreviewImg");
-        const boxEl = document.getElementById("mobileSigPreviewBox");
         const metaEl = document.getElementById("mobileSigFileMeta");
         const saveBtn = document.getElementById("btnSaveMobileSig");
-        if (imgEl) imgEl.src = mobileSigProcessedDataUrl;
-        if (boxEl) boxEl.classList.remove("hidden");
+        renderMobileSigDualPreview06();
         const kb = Math.round((mobileSigProcessedDataUrl.length * 3) / 4 / 1024);
-        if (metaEl) metaEl.textContent = `${res.width}×${res.height}px • ~${kb} KB (sẵn sàng lưu)`;
+        if (metaEl) metaEl.textContent = `${res.width}×${res.height}px • ~${kb} KB (sẵn sàng lưu vào mục ${mobileSigActiveSlot === "ref" ? "📌 Chữ ký gốc" : "📷 Ảnh vừa chụp"})`;
         if (saveBtn) saveBtn.disabled = false;
       } catch (err) {
         showToast("Lỗi xử lý ảnh chữ ký: " + err.message);
@@ -8819,15 +8855,20 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       refreshQuickRowSigModalUI();
     }
 
-    async function openQuickRowSigReviewModal(soku) {
+    async function openQuickRowSigReviewModal(soku, opts) {
+      opts = opts || {};
       activeQuickReviewSoku = soku;
       const r = findRowBySoku(soku);
       if (!r) return;
       const modal = document.getElementById("quickRowSigReviewModal");
       if (!modal) return;
 
-      document.getElementById("qrsTitle").textContent = `✍️ Đối chiếu chữ ký: ${r.ten_kh}`;
-      document.getElementById("qrsSub").textContent = `Mã MV: ${r.ma_mon_vay} • ${r.xa_name || ''} - ${r.dgd_name || ''} • Hội: ${r.hdt || '-'} • ${formatCurrencyVND(r.so_tien)} đ`;
+      document.getElementById("qrsTitle").textContent = opts.alertCheck
+        ? `⚠️ Kiểm tra chữ ký khách hàng: ${r.ten_kh} — Bảng chữ ký ${r.dgd_name || 'Điểm GD'}`
+        : `✍️ Đối chiếu chữ ký: ${r.ten_kh}`;
+      document.getElementById("qrsSub").textContent = opts.alertCheck
+        ? `CBTD vừa tích Đã nhận • Vui lòng kiểm tra chữ ký KH trên Bảng chữ ký ${r.dgd_name || 'Điểm GD'} • Mã MV: ${r.ma_mon_vay} • ${formatCurrencyVND(r.so_tien)} đ`
+        : `Mã MV: ${r.ma_mon_vay} • ${r.xa_name || ''} - ${r.dgd_name || ''} • Hội: ${r.hdt || '-'} • ${formatCurrencyVND(r.so_tien)} đ`;
 
       const inp = document.getElementById("qrsPersonalUploadInput");
       if (inp) inp.value = "";
@@ -8850,11 +8891,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (isRealRefSigUrl06(sig.refSigDataUrl)) {
         qrsRefSigDataUrl = sig.refSigDataUrl;
         qrsRefLoadingState = false;
-        qrsLeftSourceMode = "ref";
+        qrsLeftSourceMode = (opts.forceLeftMode === "dgd") ? "dgd" : "ref";
       } else {
         qrsRefSigDataUrl = "";
         qrsRefLoadingState = Boolean(cloudSigAssetIndex && cloudSigAssetIndex[refAssetId]);
-        qrsLeftSourceMode = qrsRefLoadingState ? "ref" : "dgd";
+        qrsLeftSourceMode = (opts.forceLeftMode === "dgd") ? "dgd" : (qrsRefLoadingState ? "ref" : "dgd");
       }
 
       // Khởi tạo danh sách trang Bảng ĐGD tức thì nếu đã có sẵn trong RAM
@@ -8899,7 +8940,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           qrsRefSigDataUrl = rUrl;
           if (!signatureBank[soku]) signatureBank[soku] = { refSigDataUrl: rUrl, actualSigDataUrl: "", wrongSigDataUrl: "", status: "unverified", uploads: [] };
           else signatureBank[soku].refSigDataUrl = rUrl;
-          qrsLeftSourceMode = "ref";
+          if (opts.forceLeftMode !== "dgd") qrsLeftSourceMode = "ref";
         }
         qrsRefLoadingState = false;
         refreshQuickRowSigModalUI(r);
@@ -10730,7 +10771,36 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       );
       triggerAutoPublishGoogleSites("Cập nhật ngày CBTD nhận");
       renderCurrentSheet();
-      showToast(r.cbtd_nhan_ngay ? `☑ Đã lưu CBTD nhận ngày ${r.cbtd_nhan_ngay} (${r.ten_kh})` : `☐ Đã bỏ tích CBTD nhận (${r.ten_kh})`);
+
+      if (r.cbtd_nhan_ngay) {
+        const hasDgdOrKhSig = hasSignatureForRowOrDgd06(r);
+        if (hasDgdOrKhSig) {
+          showToast(`⚠️ Đã lưu CBTD nhận (${r.cbtd_nhan_ngay}). ${r.dgd_name || 'ĐGD'} đã có chữ ký — Vui lòng kiểm tra chữ ký KH ${r.ten_kh}!`);
+          openQuickRowSigReviewModal(r.ma_mon_vay, { forceLeftMode: "dgd", alertCheck: true });
+        } else {
+          showToast(`☑ Đã lưu CBTD nhận ngày ${r.cbtd_nhan_ngay} (${r.ten_kh})`);
+        }
+      } else {
+        showToast(`☐ Đã bỏ tích CBTD nhận (${r.ten_kh})`);
+      }
+    }
+
+    function hasSignatureForRowOrDgd06(r) {
+      if (!r) return false;
+      const dgdKey = getDgdKeyForRow(r);
+      const dgdAssetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+      const dgdEntry = dgdMasterSheetBank[dgdKey];
+      if (dgdEntry && (dgdEntry.customDataUrl || (Array.isArray(dgdEntry.pages) && dgdEntry.pages.length > 0))) return true;
+      if (cloudSigAssetIndex && cloudSigAssetIndex[dgdAssetId]) return true;
+      const soku = r.ma_mon_vay;
+      const sig = soku ? signatureBank[soku] : null;
+      if (sig && (isRealRefSigUrl06(sig.refSigDataUrl) || sig.isPersonalUpload || (Array.isArray(sig.uploads) && sig.uploads.length > 0))) return true;
+      if (soku && cloudSigAssetIndex) {
+        const bId = "borrower_sig_" + sanitizeCloudKey(soku);
+        const refId = "borrower_sig_" + sanitizeCloudKey(`${soku}__ref`);
+        if (cloudSigAssetIndex[bId] || cloudSigAssetIndex[refId]) return true;
+      }
+      return false;
     }
 
     function markEntireDgdReceived(xaCode, dgdName) {
