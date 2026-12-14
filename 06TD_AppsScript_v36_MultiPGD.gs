@@ -1533,6 +1533,92 @@ function forgotSigUserPasswordServer(identifier, adminEmail) {
   }
 }
 
+// --- NHẬT KÝ LỊCH SỬ TÍCH NHẬN THEO MÃ USER (LƯU TRÊN GOOGLE SHEET LICH_SU_TICH_NHAN) ---
+function appendAuditLogServer(unitCode, entry) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  if (!entry || typeof entry !== "object") return { status: "error", message: "Thiếu dữ liệu nhật ký" };
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+    var ss = getSpreadsheetForUnit(uc, false);
+    if (!ss) return { status: "ok", skipped: true, unitCode: uc };
+    var shName = "LICH_SU_TICH_NHAN";
+    var sh = ss.getSheetByName(shName);
+    if (!sh) {
+      sh = ss.insertSheet(shName);
+      sh.getRange(1, 1, 1, 13).setValues([[
+        "Thời gian", "Ngày (YYYY-MM-DD)", "Tháng (YYYY-MM)", "Mã User", "Họ tên", "Vai trò",
+        "Loại", "Tháng 06/TD", "Điểm GD", "Tên KH", "Mã món vay", "Số tiền", "Nội dung thao tác"
+      ]]).setFontWeight("bold").setBackground("#0f172a").setFontColor("#ffffff");
+      sh.setFrozenRows(1);
+    }
+    var now = new Date();
+    var ts = String(entry.timestampStr || Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "HH:mm:ss dd/MM/yyyy"));
+    var dKey = String(entry.dateKey || Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "yyyy-MM-dd"));
+    var mKey = String(entry.monthKey || dKey.substring(0, 7));
+    sh.appendRow([
+      ts,
+      dKey,
+      mKey,
+      String(entry.officerUser || ""),
+      String(entry.officerName || ""),
+      String(entry.officerRole || ""),
+      String(entry.category || "edit"),
+      String(entry.sheetName || ""),
+      String(entry.dgdName || ""),
+      String(entry.tenKh || ""),
+      "'" + String(entry.soku || ""),
+      Number(entry.soTien || 0),
+      String(entry.description || "")
+    ]);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function loadAuditLogsServer(unitCode, maxRows) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var limit = Math.min(Math.max(Number(maxRows || 600), 50), 1500);
+  try {
+    var ss = getSpreadsheetForUnit(uc, false);
+    if (!ss) return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, logs: [] };
+    var sh = ss.getSheetByName("LICH_SU_TICH_NHAN");
+    if (!sh || sh.getLastRow() < 2) return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, logs: [] };
+    var lastRow = sh.getLastRow();
+    var startRow = Math.max(2, lastRow - limit + 1);
+    var numRows = lastRow - startRow + 1;
+    var vals = sh.getRange(startRow, 1, numRows, 13).getDisplayValues();
+    var logs = [];
+    for (var i = vals.length - 1; i >= 0; i--) {
+      var r = vals[i];
+      if (!r[0] && !r[3]) continue;
+      logs.push({
+        id: "cloud_" + (startRow + i),
+        timestampStr: r[0] || "",
+        dateKey: r[1] || "",
+        monthKey: r[2] || "",
+        officerUser: r[3] || "",
+        officerName: r[4] || "",
+        officerRole: r[5] || "",
+        category: r[6] || "edit",
+        sheetName: r[7] || "",
+        dgdName: r[8] || "",
+        tenKh: r[9] || "",
+        soku: String(r[10] || "").replace(/^'/, ""),
+        soTien: Number(String(r[11] || "0").replace(/[^0-9.-]/g, "")) || 0,
+        description: r[12] || "",
+        fromCloud: true
+      });
+    }
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, logs: logs };
+  } catch (err) {
+    return { status: "error", unitCode: uc, message: String(err), logs: [] };
+  }
+}
+
 // --- NHẮN TIN NỘI BỘ TÁCH BIỆT THEO TỪNG PGD (006310 GIỮ NGUYÊN KEY CŨ) ---
 function getChatPropKey(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
@@ -2262,6 +2348,22 @@ function doGet(e) {
 
   if (p.api === "forgot_sig_user_password") {
     return outputJsonOrJsonp(forgotSigUserPasswordServer(p.id || "", p.adminEmail || ""), cb);
+  }
+
+  if (p.api === "audit_logs") {
+    var accChkAud = verifyUnitAccessServer(p, uc);
+    if (!accChkAud.ok) return outputJsonOrJsonp(accChkAud, cb);
+    return outputJsonOrJsonp(loadAuditLogsServer(uc, p.limit || 600), cb);
+  }
+
+  if (p.api === "append_audit_log" && p.e) {
+    var accChkAudAdd = verifyUnitAccessServer(p, uc);
+    if (!accChkAudAdd.ok) return outputJsonOrJsonp(accChkAudAdd, cb);
+    try {
+      return outputJsonOrJsonp(appendAuditLogServer(uc, JSON.parse(p.e)), cb);
+    } catch (eAud) {
+      return outputJsonOrJsonp({ status: "error", message: String(eAud) }, cb);
+    }
   }
 
   if (p.api === "chat_messages") {

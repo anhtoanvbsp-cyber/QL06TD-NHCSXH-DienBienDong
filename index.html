@@ -2388,15 +2388,35 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         </div>
       </div>
 
-      <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="p-3 bg-slate-50 border-b border-slate-200 space-y-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
-          <input id="historySearchInput" type="text" oninput="renderHistoryReviewTable()" placeholder="🔍 Tìm theo tên KH, Mã món vay, loại thay đổi..." class="px-2.5 py-1.5 border border-slate-300 rounded bg-white w-64">
-          <select id="historyFilterType" onchange="renderHistoryReviewTable()" class="px-2.5 py-1.5 border border-slate-300 rounded bg-white font-semibold">
-            <option value="ALL">-- Tất cả loại thay đổi --</option>
-            <option value="ke_toan_nhan">☑ Tích / Bỏ Kế toán Đã nhận</option>
-            <option value="signature">✍️ Tải / Lưu hình ảnh chữ ký &amp; Đánh dấu Sai CK</option>
-            <option value="edit">📝 Sửa Ghi chú / Thông tin món vay</option>
+          <input id="historySearchInput" type="text" oninput="renderHistoryReviewTable()" placeholder="🔍 Tìm tên KH, Mã món vay, nội dung..." class="px-2.5 py-1.5 border border-slate-300 rounded bg-white w-56">
+          <select id="historyFilterUser" onchange="renderHistoryReviewTable()" class="px-2.5 py-1.5 border border-indigo-300 rounded bg-indigo-50/50 font-bold text-indigo-950">
+            <option value="ALL">👤 Tất cả Mã User</option>
           </select>
+          <select id="historyFilterMonth" onchange="renderHistoryReviewTable()" class="px-2.5 py-1.5 border border-teal-300 rounded bg-teal-50/50 font-bold text-teal-950">
+            <option value="ALL">📅 Tất cả Tháng</option>
+          </select>
+          <select id="historyFilterType" onchange="renderHistoryReviewTable()" class="px-2.5 py-1.5 border border-slate-300 rounded bg-white font-semibold">
+            <option value="ALL">-- Tất cả thao tác --</option>
+            <option value="ke_toan_nhan">☑ Tích / Bỏ Kế toán Đã nhận</option>
+            <option value="signature">✍️ Chữ ký &amp; Sai CK</option>
+            <option value="edit">📝 Sửa Ghi chú / CBTD nhận</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-slate-600">📆 Từ ngày:</span>
+            <input id="historyFilterFromDate" type="date" onchange="renderHistoryReviewTable()" class="px-2 py-1 border border-slate-300 rounded bg-white font-mono text-[11px]">
+            <span class="font-bold text-slate-600">đến:</span>
+            <input id="historyFilterToDate" type="date" onchange="renderHistoryReviewTable()" class="px-2 py-1 border border-slate-300 rounded bg-white font-mono text-[11px]">
+            <button type="button" onclick="resetHistoryReviewFilters()" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px]">Đặt lại</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="pullAuditLogsFromCloud(false)" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px]">🔄 Tải lịch sử Cloud</button>
+            <button type="button" onclick="printHistoryAuditReport()" class="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-[11px] shadow-sm">🖨️ In Báo Cáo Lịch Sử (A4)</button>
+            <button type="button" onclick="exportHistoryAuditXlsx()" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px]">⬇ Xuất Excel</button>
+          </div>
         </div>
         <div class="text-[11px] text-slate-600">
           Trạng thái bộ nhớ: <strong id="lblStorageSummary" class="text-emerald-700">Đã lưu an toàn trên trình duyệt</strong>
@@ -3139,8 +3159,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             <button type="button" id="qrsBtnMismatch" onclick="quickRowSetVerdict('mismatch')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border border-rose-300 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-800 transition cursor-pointer">
               ⚠️ Tích SAI CHỮ KÝ
             </button>
-            <button type="button" id="qrsBtnMatched" onclick="quickRowSetVerdict('matched')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 transition cursor-pointer">
-              ✅ Chữ ký Khớp đúng
+            <button type="button" id="qrsBtnMatched" onclick="quickRowSetVerdict('matched')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border border-emerald-400 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+              ✅ Đã hoàn thiện mục sai chữ ký
             </button>
             <span id="qrsStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">Chưa đối chiếu</span>
           </div>
@@ -3155,17 +3175,28 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
         <!-- Khung xem song song: Bảng chữ ký Điểm GD (trái) & Bản đối chiếu cá nhân (phải) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <!-- Trái: Bảng chữ ký toàn Điểm GD hoặc mẫu gốc -->
+          <!-- Trái: Bảng chữ ký toàn Điểm GD -->
           <div class="bg-white border-2 border-teal-200 rounded-xl p-2.5 flex flex-col">
             <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
               <div class="min-w-0">
                 <div id="qrsLeftHeading" class="text-xs font-extrabold text-teal-900 truncate">📄 Bảng chữ ký toàn Điểm GD</div>
                 <div id="qrsLeftHint" class="text-[10.5px] text-slate-500 truncate">Tải nhanh từ bộ nhớ đệm &amp; Cloud</div>
               </div>
-              <button type="button" onclick="openQuickRowImageZoom('left')" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold flex-shrink-0">🔍 Phóng to</button>
+              <button id="qrsLeftZoomBtn" type="button" onclick="openQuickRowImageZoom('left')" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold flex-shrink-0">🔍 Phóng to</button>
             </div>
-            <div class="flex-1 bg-slate-100 rounded-lg p-2 flex items-center justify-center min-h-[220px] max-h-[360px] overflow-auto">
-              <img id="qrsLeftImg" src="" alt="Bảng chữ ký ĐGD" onclick="openQuickRowImageZoom('left')" class="max-w-full max-h-[340px] object-contain bg-white rounded shadow cursor-pointer" />
+            <!-- Thanh phân trang đa trang (tự hiện khi có > 1 trang, tối ưu cả Web & Mobile) -->
+            <div id="qrsLeftPager" class="hidden flex flex-wrap items-center justify-between gap-1.5 mb-2 px-2 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-xs"></div>
+            <div class="flex-1 bg-slate-100 rounded-lg p-2 flex items-center justify-center min-h-[220px] max-h-[380px] overflow-auto relative">
+              <div id="qrsLeftLoading" class="hidden flex flex-col items-center justify-center gap-2 text-center p-4">
+                <div class="w-7 h-7 border-3 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+                <div class="text-xs font-extrabold text-teal-900">⏳ Chữ ký đang được tải trên hệ thống, vui lòng đợi...</div>
+              </div>
+              <div id="qrsLeftEmpty" class="hidden flex flex-col items-center justify-center gap-1.5 text-center p-5 text-slate-500">
+                <div class="text-2xl">📝</div>
+                <div class="text-xs font-extrabold text-slate-700">KH chưa có chữ ký upload</div>
+                <div class="text-[11px] text-slate-500">Chưa có Bảng chữ ký Điểm GD được tải lên hệ thống</div>
+              </div>
+              <img id="qrsLeftImg" src="" alt="Bảng chữ ký ĐGD" onclick="openQuickRowImageZoom('left')" class="hidden max-w-full max-h-[350px] object-contain bg-white rounded shadow cursor-pointer" />
             </div>
           </div>
 
@@ -3176,10 +3207,21 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                 <div id="qrsRightHeading" class="text-xs font-extrabold text-sky-900 truncate">✍️ Bản đối chiếu chữ ký cá nhân</div>
                 <div id="qrsRightHint" class="text-[10.5px] text-slate-500 truncate">Upload PDF/JPG/PNG riêng của khách hàng này để đối chiếu lại</div>
               </div>
-              <button type="button" onclick="openQuickRowImageZoom('right')" class="px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-bold flex-shrink-0">🔍 Phóng to</button>
+              <button id="qrsRightZoomBtn" type="button" onclick="openQuickRowImageZoom('right')" class="px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-bold flex-shrink-0">🔍 Phóng to</button>
             </div>
-            <div class="flex-1 bg-slate-100 rounded-lg p-2 flex items-center justify-center min-h-[220px] max-h-[360px] overflow-auto">
-              <img id="qrsRightImg" src="" alt="Bản đối chiếu cá nhân" onclick="openQuickRowImageZoom('right')" class="max-w-full max-h-[340px] object-contain bg-white rounded shadow cursor-pointer" />
+            <!-- Thanh phân trang đa trang bản cá nhân -->
+            <div id="qrsRightPager" class="hidden flex flex-wrap items-center justify-between gap-1.5 mb-2 px-2 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs"></div>
+            <div class="flex-1 bg-slate-100 rounded-lg p-2 flex items-center justify-center min-h-[220px] max-h-[380px] overflow-auto relative">
+              <div id="qrsRightLoading" class="hidden flex flex-col items-center justify-center gap-2 text-center p-4">
+                <div class="w-7 h-7 border-3 border-sky-600 border-t-transparent rounded-full animate-spin"></div>
+                <div class="text-xs font-extrabold text-sky-900">⏳ Chữ ký đang được tải trên hệ thống, vui lòng đợi...</div>
+              </div>
+              <div id="qrsRightEmpty" class="hidden flex flex-col items-center justify-center gap-1.5 text-center p-5 text-slate-500">
+                <div class="text-2xl">📝</div>
+                <div class="text-xs font-extrabold text-slate-700">KH chưa có chữ ký upload</div>
+                <div class="text-[11px] text-slate-500">Bấm "Upload bản đối chiếu cá nhân" để tải chữ ký của khách hàng</div>
+              </div>
+              <img id="qrsRightImg" src="" alt="Bản đối chiếu cá nhân" onclick="openQuickRowImageZoom('right')" class="hidden max-w-full max-h-[350px] object-contain bg-white rounded shadow cursor-pointer" />
             </div>
           </div>
         </div>
@@ -4702,7 +4744,22 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       return n.toLocaleString("en-US");
     }
 
+    function clearSearchInputsOnFilterSwitch() {
+      const sMain = document.getElementById("searchInput");
+      if (sMain && sMain.value) sMain.value = "";
+      const cSearch = document.getElementById("compactSearchInput");
+      if (cSearch && cSearch.value) cSearch.value = "";
+      const mSearch = document.getElementById("mobileQuickSearchInput");
+      if (mSearch && mSearch.value) mSearch.value = "";
+      const banner = document.getElementById("crossSheetSearchBanner");
+      if (banner) {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+      }
+    }
+
     function onFilterXaChange() {
+      clearSearchInputsOnFilterSwitch();
       populateDgdFilterDropdown();
       populateToTruongFilterDropdown();
       renderCurrentSheet();
@@ -4916,10 +4973,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     function selectSheet(idx) {
       userManuallySelectedSheet = true;
       currentSheetIdx = idx;
+      clearSearchInputsOnFilterSwitch();
       const cSel = document.getElementById("compactSheetSelect");
       if (cSel) cSel.value = String(idx);
-      const sInp = document.getElementById("searchInput");
-      if (sInp && sInp.value.trim()) updateCrossSheetSearchBanner(sInp.value.trim().toLowerCase());
       renderSheetTabs();
       populateToTruongFilterDropdown();
       renderCurrentSheet();
@@ -5168,13 +5224,13 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                 const isWrongSig = sigInfo && sigInfo.status === "mismatch";
                 const wrongSigImg = sigInfo ? (sigInfo.wrongSigDataUrl || (isWrongSig ? sigInfo.actualSigDataUrl : "")) : "";
                 const hasErr = (r.ghi_chu && r.ghi_chu.trim() !== "") || isWrongSig;
-                const rowStatusCls = hasErr ? "status-error" : (r.ke_toan_nhan ? "status-received" : "status-overdue");
+                let rowStatusCls = hasErr ? "status-error" : (r.ke_toan_nhan ? "status-received" : "status-overdue");
                 const sigBadge = sigInfo
                   ? (sigInfo.status === "matched" ? "☑" : (sigInfo.status === "mismatch" ? "⚠️" : "✍️"))
                   : "✍️";
 
                 // Render GHI CHÚ cell co gọn: hiện màu đỏ "(có ghi chú)", di chuột hiện nội dung, bấm để Kế toán/Quản trị sửa
-                const canEditNoteCell = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
+                const canEditNoteCell = (typeof canUserEditNoteAndWrongSig06 === "function") ? canUserEditNoteAndWrongSig06(r) : false;
                 const hasTextNote = !!(r.ghi_chu && String(r.ghi_chu).trim() !== "");
                 let ghiChuCellHtml = "";
                 if (hasTextNote || isWrongSig || wrongSigImg) {
@@ -5185,10 +5241,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                         onmousemove="moveGhiChuFloatingTooltip(event)"
                         onmouseleave="hideGhiChuFloatingTooltip()"
                         onclick="openRowNoteEditorModal('${r.id}')"
-                        class="px-1 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-300 text-red-600 font-extrabold text-[10.5px] leading-tight whitespace-nowrap cursor-pointer transition">
-                        (có ghi chú)
+                        class="px-1.5 py-0.5 rounded ${isWrongSig ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-700' : 'bg-rose-50 hover:bg-rose-100 text-red-600 border-rose-300'} border font-extrabold text-[10.5px] leading-tight whitespace-nowrap cursor-pointer transition">
+                        ${isWrongSig ? '🔴 SAI CHỮ KÝ' : '(có ghi chú)'}
                       </button>
                       ${(isWrongSig || wrongSigImg) ? `<button type="button" onclick="openWrongSigZoomModal('${r.ma_mon_vay}')" class="px-1 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex-shrink-0 cursor-pointer" title="Xem ảnh chữ ký sai">🖼️</button>` : ""}
+                      ${(canEditNoteCell && (isWrongSig || hasTextNote)) ? `<button type="button" onclick="completeWrongSigForRow06('${r.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold flex-shrink-0 cursor-pointer shadow-sm whitespace-nowrap" title="CBTD đã bàn giao lại 06/TD đúng chữ ký — bấm để cập nhật ngày BG, xóa ghi chú và báo xanh trở lại">✅ Đã hoàn thiện</button>` : ""}
                     </div>`;
                 } else {
                   ghiChuCellHtml = `
@@ -5199,6 +5256,13 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                     </div>`;
                 }
 
+                const hasAnyKtNote = Boolean(r.ghi_chu && r.ghi_chu.trim() !== "");
+                const isWrongSigRow = Boolean(isWrongSig || (hasAnyKtNote && (r.ghi_chu.toLowerCase().includes("sai chữ ký") || r.ghi_chu.toLowerCase().includes("ký sai"))));
+                if (isWrongSigRow) {
+                  rowStatusCls = "bg-rose-100/90 border-l-4 border-l-rose-600";
+                } else if (hasAnyKtNote) {
+                  rowStatusCls = "bg-rose-50/75 border-l-4 border-l-rose-400";
+                }
                 const isCustChecked = multiSelectedCustomerIds.has(r.id);
                 html += `<tr class="row-loan ${rowStatusCls}" data-row-id="${r.id}">
                   <td class="text-center text-slate-600 font-mono">
@@ -7569,6 +7633,90 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showToast(`📤 Đã gắn chữ ký gốc NH & chữ ký chụp của ${r.ten_kh} — Bấm 'Gửi ➤' để chuyển cho ${targetHdt}!`);
     }
 
+    async function autoNotifyCbtdAndHoiOnWrongSig06(row, noteText) {
+      if (!row) return 0;
+      const actor = getCurrentAuditActor06();
+      const myKey = (actor.username || "kt").toLowerCase();
+      const rowXa = String(row.xa_code || "").trim();
+      const rowDgd = String(row.dgd_name || "").trim();
+      const rowHdt = normalizeHdtCode(row.hdt || "");
+      const cleanNote = String(noteText || row.ghi_chu || "Sai chữ ký khách hàng").trim();
+
+      const msgText = [
+        `🚨 CẢNH BÁO SAI CHỮ KÝ MẪU 06/TD`,
+        `• Khách hàng: ${row.ten_kh || ""} (Mã MV: ${row.ma_mon_vay || ""})`,
+        `• Địa bàn: ${row.xa_name || rowXa} — ${rowDgd} • Tổ trưởng: ${row.to_truong || "-"} • Hội: ${formatHdtDisplay(row.hdt)}`,
+        `• Số tiền GN: ${formatCurrencyVND(row.so_tien)} đ (Ngày GN: ${formatNgayGnDisplay(row.ngay_gn)})`,
+        `• Ghi chú Kế toán (${actor.fullName}): ${cleanNote}`,
+        `👉 Đề nghị CBTD phụ trách địa bàn & Tổ chức Hội kiểm tra, đối chiếu và hoàn thiện lại chữ ký khách hàng!`
+      ].join("\n");
+
+      // Tìm CBTD phụ trách xã/ĐGD và Tổ chức Hội quản lý món vay trong cùng PGD
+      const targets = [];
+      const seenKeys = new Set();
+      (sigUserAccounts || []).forEach(acc => {
+        if (!acc || acc.status !== "approved") return;
+        const accPgd = normalizePgdUnitCode(acc.pgdUnit || DEFAULT_PGD_UNIT_CODE, true);
+        if (accPgd !== "*" && accPgd !== activePgdUnitCode) return;
+        const role = acc.role || "cbtd";
+        if (role !== "cbtd" && role !== "hoi") return;
+        const xaOk = (acc.allowedXaCodes || []).includes("ALL") || (acc.allowedXaCodes || []).includes(rowXa);
+        const dgdOk = (acc.allowedDgdNames || []).includes("ALL") || (acc.allowedDgdNames || []).includes(rowDgd);
+        if (!xaOk || !dgdOk) return;
+        if (role === "hoi") {
+          const hdtOk = (acc.allowedHdts || []).includes("ALL") || (acc.allowedHdts || []).some(h => normalizeHdtCode(h) === rowHdt);
+          if (!hdtOk) return;
+        }
+        const uKey = String(acc.username || acc.email || "").trim().toLowerCase();
+        if (!uKey || uKey === myKey || seenKeys.has(uKey)) return;
+        seenKeys.add(uKey);
+        targets.push({
+          targetValue: "USER|" + uKey,
+          targetLabel: `${formatRoleLabel(role)} ${acc.fullName || uKey}`
+        });
+      });
+
+      // Luôn gửi thêm 1 cảnh báo vào kênh Tổ chức Hội tương ứng (nếu có Hội)
+      if (rowHdt && ["HND", "HLHPN", "CCB", "ĐTN"].includes(rowHdt)) {
+        targets.push({
+          targetValue: "HOI|" + rowHdt,
+          targetLabel: `🤝 Tổ chức Hội ${rowHdt} (${rowDgd})`
+        });
+      }
+
+      if (targets.length === 0) return 0;
+      const isOnline = navigator.onLine !== false;
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        const msgObj = {
+          id: "msg_ws_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 5),
+          mode: "private",
+          targetValue: t.targetValue,
+          targetLabel: t.targetLabel,
+          senderKey: myKey,
+          pgdUnit: activePgdUnitCode,
+          isLeaderDirective: false,
+          isWrongSigAlert: true,
+          senderName: `🚨 Kế toán ${actor.fullName}`,
+          text: msgText,
+          sigAttachment: null,
+          createdAt: new Date().toISOString(),
+          pendingOffline: !isOnline
+        };
+        internalChatMessages.push(msgObj);
+        chatSessionVisibleIds.add(msgObj.id);
+        markMessagesReadForCurrentAccount([msgObj.id]);
+        if (isOnline) {
+          pushSingleChatMessageToCloud(msgObj).catch(() => {});
+        } else {
+          internalChatOutbox.push(msgObj);
+        }
+      }
+      saveChatToStorage();
+      updateChatUnreadBadge();
+      return targets.length;
+    }
+
     async function sendInternalChatMessage() {
       const user = getEffectiveSigUser();
       if (!user) {
@@ -7840,7 +7988,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       infoBox.classList.remove("hidden");
       const refCmpImg = document.getElementById("mobileSigRefCompareImg");
       if (refCmpImg) {
-        refCmpImg.src = (sig && sig.refSigDataUrl) ? sig.refSigDataUrl : generateHandwrittenSigDataUrl(r.ten_kh, "ref");
+        if (sig && sig.refSigDataUrl && !String(sig.refSigDataUrl).includes("NHCSXH_SAMPLE_SIG")) {
+          refCmpImg.src = sig.refSigDataUrl;
+          refCmpImg.classList.remove("hidden");
+        } else {
+          refCmpImg.removeAttribute("src");
+          refCmpImg.classList.add("hidden");
+        }
       }
     }
 
@@ -8181,6 +8335,110 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       return `${sName}__${r.dgd_name || "ALL"}`;
     }
 
+    const __sigAssetMemCache06 = new Map();
+    const __sigAssetInFlight06 = new Map();
+    let qrsLeftPageIdx = 0;
+    let qrsRightPageIdx = 0;
+    let qrsLeftPagesList = [];
+    let qrsRightPagesList = [];
+    let qrsLeftLoadingState = false;
+    let qrsRightLoadingState = false;
+
+    async function fetchSigAssetFast06(assetId) {
+      if (!assetId) return "";
+      if (__sigAssetMemCache06.has(assetId)) return __sigAssetMemCache06.get(assetId);
+      if (__sigAssetInFlight06.has(assetId)) return __sigAssetInFlight06.get(assetId);
+      const p = (async () => {
+        try {
+          const localUrl = await getSigAssetFromLocalCache(assetId);
+          if (localUrl) {
+            __sigAssetMemCache06.set(assetId, localUrl);
+            return localUrl;
+          }
+          const cloudUrl = await downloadSigAssetDataUrl(assetId);
+          if (cloudUrl) {
+            __sigAssetMemCache06.set(assetId, cloudUrl);
+            saveSigAssetToLocalCache(assetId, cloudUrl).catch(() => {});
+            return cloudUrl;
+          }
+        } catch (e) {}
+        return "";
+      })().finally(() => {
+        __sigAssetInFlight06.delete(assetId);
+      });
+      __sigAssetInFlight06.set(assetId, p);
+      return p;
+    }
+
+    function discoverCloudPageAssetIds06(baseAssetId) {
+      const ids = [baseAssetId];
+      if (cloudSigAssetIndex && typeof cloudSigAssetIndex === "object") {
+        for (let p = 2; p <= 15; p++) {
+          const pid = `${baseAssetId}__p${p}`;
+          if (cloudSigAssetIndex[pid]) ids.push(pid);
+          else break;
+        }
+      }
+      return ids;
+    }
+
+    function renderQrsPagerBar06(side, curIdx, totalPages) {
+      const bar = document.getElementById(side === "left" ? "qrsLeftPager" : "qrsRightPager");
+      if (!bar) return;
+      if (totalPages <= 1) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+      bar.classList.remove("hidden");
+      const pills = [];
+      for (let i = 0; i < totalPages; i++) {
+        const active = i === curIdx;
+        pills.push(`<button type="button" onclick="switchQuickRowSigPage('${side}', ${i})" class="min-w-[26px] px-2 py-0.5 rounded font-extrabold cursor-pointer transition ${active ? 'bg-teal-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-teal-100'}">${i + 1}</button>`);
+      }
+      bar.innerHTML = `
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="switchQuickRowSigPage('${side}', ${Math.max(0, curIdx - 1)})" ${curIdx <= 0 ? "disabled" : ""} class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-700 disabled:opacity-40 cursor-pointer">◀</button>
+          <span class="font-extrabold text-teal-950 px-1 whitespace-nowrap">Trang ${curIdx + 1} / ${totalPages}</span>
+          <button type="button" onclick="switchQuickRowSigPage('${side}', ${Math.min(totalPages - 1, curIdx + 1)})" ${curIdx >= totalPages - 1 ? "disabled" : ""} class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-700 disabled:opacity-40 cursor-pointer">▶</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1">${pills.join("")}</div>
+      `;
+    }
+
+    async function switchQuickRowSigPage(side, newIdx) {
+      const list = side === "left" ? qrsLeftPagesList : qrsRightPagesList;
+      if (!list || newIdx < 0 || newIdx >= list.length) return;
+      if (side === "left") qrsLeftPageIdx = newIdx;
+      else qrsRightPageIdx = newIdx;
+      const item = list[newIdx];
+      if (item && !item.url && item.assetId) {
+        if (side === "left") qrsLeftLoadingState = true;
+        else qrsRightLoadingState = true;
+        refreshQuickRowSigModalUI();
+        item.url = await fetchSigAssetFast06(item.assetId);
+        if (side === "left") qrsLeftLoadingState = false;
+        else qrsRightLoadingState = false;
+      } else if (item && !item.url && item.pdfDoc && item.pdfPageNum) {
+        if (side === "left") qrsLeftLoadingState = true;
+        else qrsRightLoadingState = true;
+        refreshQuickRowSigModalUI();
+        try {
+          const page = await item.pdfDoc.getPage(item.pdfPageNum);
+          const vp = page.getViewport({ scale: 1.5 });
+          const cv = document.createElement("canvas");
+          cv.width = vp.width; cv.height = vp.height;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          item.url = cv.toDataURL("image/jpeg", 0.86);
+        } catch (e) {}
+        if (side === "left") qrsLeftLoadingState = false;
+        else qrsRightLoadingState = false;
+      }
+      refreshQuickRowSigModalUI();
+    }
+
     async function openQuickRowSigReviewModal(soku) {
       activeQuickReviewSoku = soku;
       const r = findRowBySoku(soku);
@@ -8194,48 +8452,87 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const inp = document.getElementById("qrsPersonalUploadInput");
       if (inp) inp.value = "";
 
+      qrsLeftPageIdx = 0;
+      qrsRightPageIdx = 0;
+      qrsLeftPagesList = [];
+      qrsRightPagesList = [];
+
+      const dgdKey = getDgdKeyForRow(r);
+      const dgdAssetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+      const bAssetId = "borrower_sig_" + sanitizeCloudKey(soku);
+      const dgdEntry = dgdMasterSheetBank[dgdKey];
+      const sig = signatureBank[soku] || {};
+
+      // Khởi tạo danh sách trang tức thì nếu đã có sẵn trong RAM
+      if (dgdEntry && Array.isArray(dgdEntry.pages) && dgdEntry.pages.length > 0) {
+        qrsLeftPagesList = dgdEntry.pages.map(u => ({ url: u }));
+        qrsLeftLoadingState = false;
+      } else if (dgdEntry && dgdEntry.pdfDoc && dgdEntry.totalPages > 1) {
+        qrsLeftPagesList = Array.from({ length: dgdEntry.totalPages }, (_, i) => ({
+          url: (i === 0 && dgdEntry.customDataUrl) ? dgdEntry.customDataUrl : "",
+          pdfDoc: dgdEntry.pdfDoc,
+          pdfPageNum: i + 1
+        }));
+        qrsLeftLoadingState = false;
+      } else if (dgdEntry && dgdEntry.customDataUrl) {
+        const extraIds = discoverCloudPageAssetIds06(dgdAssetId);
+        qrsLeftPagesList = extraIds.map((aid, idx) => ({ url: idx === 0 ? dgdEntry.customDataUrl : "", assetId: aid }));
+        qrsLeftLoadingState = false;
+      } else {
+        qrsLeftLoadingState = true;
+      }
+
+      if (sig.isPersonalUpload && Array.isArray(sig.pages) && sig.pages.length > 0) {
+        qrsRightPagesList = sig.pages.map(u => ({ url: u }));
+        qrsRightLoadingState = false;
+      } else if (sig.isPersonalUpload && (sig.wrongSigDataUrl || sig.actualSigDataUrl)) {
+        const extraPIds = discoverCloudPageAssetIds06(bAssetId);
+        qrsRightPagesList = extraPIds.map((aid, idx) => ({ url: idx === 0 ? (sig.wrongSigDataUrl || sig.actualSigDataUrl) : "", assetId: aid }));
+        qrsRightLoadingState = false;
+      } else {
+        qrsRightLoadingState = Boolean(cloudSigAssetIndex && cloudSigAssetIndex[bAssetId]) || true;
+      }
+
       refreshQuickRowSigModalUI(r);
       modal.classList.remove("hidden");
 
-      // Tải nhanh ảnh Bảng ĐGD (ưu tiên RAM -> IndexedDB siêu nhanh -> Google Drive Cloud)
-      const dgdKey = getDgdKeyForRow(r);
-      const dgdAssetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
-      let dgdUrl = (dgdMasterSheetBank[dgdKey] && dgdMasterSheetBank[dgdKey].customDataUrl) || "";
-      if (!dgdUrl) {
-        dgdUrl = await getSigAssetFromLocalCache(dgdAssetId);
-        if (dgdUrl) {
-          dgdMasterSheetBank[dgdKey] = { customDataUrl: dgdUrl, pdfDoc: null, pageNum: 1, totalPages: 1, fileName: "Bang_DGD_Cache.jpg", rowHitboxes: [] };
-          refreshQuickRowSigModalUI(r);
-        } else {
-          // Tải từ Google Drive Cloud ở nền và cập nhật ngay khi xong
-          const cloudUrl = await downloadSigAssetDataUrl(dgdAssetId);
-          if (cloudUrl) {
-            await saveSigAssetToLocalCache(dgdAssetId, cloudUrl);
-            dgdMasterSheetBank[dgdKey] = { customDataUrl: cloudUrl, pdfDoc: null, pageNum: 1, totalPages: 1, fileName: "Bang_DGD_Cloud.jpg", rowHitboxes: [] };
-            if (activeQuickReviewSoku === soku) refreshQuickRowSigModalUI(r);
-          }
+      // Tải SONG SONG cả Bảng ĐGD (trái) và Bản cá nhân (phải) để tốc độ nhanh gấp đôi!
+      const loadLeftTask = (async () => {
+        if (!qrsLeftLoadingState) return;
+        const pageIds = discoverCloudPageAssetIds06(dgdAssetId);
+        const firstUrl = await fetchSigAssetFast06(pageIds[0]);
+        if (activeQuickReviewSoku !== soku) return;
+        if (firstUrl) {
+          dgdMasterSheetBank[dgdKey] = { customDataUrl: firstUrl, pdfDoc: null, pageNum: 1, totalPages: pageIds.length, fileName: "Bang_DGD_Cloud.jpg", rowHitboxes: [] };
+          qrsLeftPagesList = pageIds.map((aid, idx) => ({ url: idx === 0 ? firstUrl : "", assetId: aid }));
         }
-      }
+        qrsLeftLoadingState = false;
+        refreshQuickRowSigModalUI(r);
+      })();
 
-      // Đồng thời kiểm tra ảnh chữ ký cá nhân trong IndexedDB / Cloud nếu chưa có trong RAM
-      const bAssetId = "borrower_sig_" + sanitizeCloudKey(soku);
-      if (!signatureBank[soku] || !signatureBank[soku].isPersonalUpload) {
-        let pUrl = await getSigAssetFromLocalCache(bAssetId);
-        if (!pUrl && cloudSigAssetIndex[bAssetId]) {
-          pUrl = await downloadSigAssetDataUrl(bAssetId);
-          if (pUrl) await saveSigAssetToLocalCache(bAssetId, pUrl);
+      const loadRightTask = (async () => {
+        if (!qrsRightLoadingState) return;
+        const pageIds = discoverCloudPageAssetIds06(bAssetId);
+        let pUrl = await getSigAssetFromLocalCache(pageIds[0]);
+        if (!pUrl && (!cloudSigAssetIndex || Object.keys(cloudSigAssetIndex).length === 0 || cloudSigAssetIndex[pageIds[0]])) {
+          pUrl = await fetchSigAssetFast06(pageIds[0]);
         }
+        if (activeQuickReviewSoku !== soku) return;
         if (pUrl) {
           if (!signatureBank[soku]) {
-            signatureBank[soku] = { refSigDataUrl: generateHandwrittenSigDataUrl(r.ten_kh, "ref"), actualSigDataUrl: pUrl, wrongSigDataUrl: "", status: "unverified", fileName: "Chu_Ky_Ca_Nhan.jpg", isPersonalUpload: true, linkedFromDgdMaster: false };
+            signatureBank[soku] = { refSigDataUrl: "", actualSigDataUrl: pUrl, wrongSigDataUrl: "", status: "unverified", fileName: "Chu_Ky_Ca_Nhan.jpg", isPersonalUpload: true, linkedFromDgdMaster: false };
           } else {
             signatureBank[soku].actualSigDataUrl = pUrl;
             signatureBank[soku].isPersonalUpload = true;
             signatureBank[soku].linkedFromDgdMaster = false;
           }
-          if (activeQuickReviewSoku === soku) refreshQuickRowSigModalUI(r);
+          qrsRightPagesList = pageIds.map((aid, idx) => ({ url: idx === 0 ? pUrl : "", assetId: aid }));
         }
-      }
+        qrsRightLoadingState = false;
+        refreshQuickRowSigModalUI(r);
+      })();
+
+      await Promise.all([loadLeftTask, loadRightTask]);
     }
 
     function refreshQuickRowSigModalUI(r) {
@@ -8243,11 +8540,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (!r) return;
       const soku = r.ma_mon_vay;
       const sig = signatureBank[soku] || {};
-      const dgdKey = getDgdKeyForRow(r);
-      const dgdEntry = dgdMasterSheetBank[dgdKey];
 
       const isMismatch = sig.status === "mismatch";
       const isMatched = sig.status === "matched";
+      const canKtNote = canUserEditNoteAndWrongSig06(r);
+      const btnMis = document.getElementById("qrsBtnMismatch");
+      const btnMat = document.getElementById("qrsBtnMatched");
+      if (btnMis) btnMis.classList.toggle("hidden", !canKtNote);
+      if (btnMat) btnMat.classList.toggle("hidden", !canKtNote);
       const pill = document.getElementById("qrsStatusPill");
       if (pill) {
         if (isMismatch) {
@@ -8262,38 +8562,79 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       }
 
-      // Trái: Bảng chữ ký cả Điểm GD (nếu đã upload) hoặc Chữ ký mẫu gốc
+      // Trái: Bảng chữ ký toàn ĐGD (KHÔNG hiển thị chữ ký mẫu giả!)
       const leftImg = document.getElementById("qrsLeftImg");
+      const leftLoad = document.getElementById("qrsLeftLoading");
+      const leftEmpty = document.getElementById("qrsLeftEmpty");
       const leftH = document.getElementById("qrsLeftHeading");
       const leftHint = document.getElementById("qrsLeftHint");
-      if (dgdEntry && dgdEntry.customDataUrl) {
-        activeQuickLeftSrc = dgdEntry.customDataUrl;
+      const leftZoomBtn = document.getElementById("qrsLeftZoomBtn");
+      const curLeftItem = qrsLeftPagesList[qrsLeftPageIdx];
+      activeQuickLeftSrc = (curLeftItem && curLeftItem.url) || "";
+      renderQrsPagerBar06("left", qrsLeftPageIdx, qrsLeftPagesList.length);
+
+      if (qrsLeftLoadingState) {
+        if (leftLoad) leftLoad.classList.remove("hidden");
+        if (leftEmpty) leftEmpty.classList.add("hidden");
+        if (leftImg) leftImg.classList.add("hidden");
+        if (leftZoomBtn) leftZoomBtn.classList.add("hidden");
         if (leftH) leftH.textContent = `📄 Bảng chữ ký toàn ${r.dgd_name || 'Điểm GD'}`;
+        if (leftHint) leftHint.textContent = "⏳ Chữ ký đang được tải trên hệ thống, vui lòng đợi...";
+      } else if (activeQuickLeftSrc) {
+        if (leftLoad) leftLoad.classList.add("hidden");
+        if (leftEmpty) leftEmpty.classList.add("hidden");
+        if (leftImg) { leftImg.src = activeQuickLeftSrc; leftImg.classList.remove("hidden"); }
+        if (leftZoomBtn) leftZoomBtn.classList.remove("hidden");
+        const pgTxt = qrsLeftPagesList.length > 1 ? ` (Trang ${qrsLeftPageIdx + 1}/${qrsLeftPagesList.length})` : "";
+        if (leftH) leftH.textContent = `📄 Bảng chữ ký toàn ${r.dgd_name || 'Điểm GD'}${pgTxt}`;
         if (leftHint) leftHint.textContent = `Bấm vào ảnh hoặc nút Phóng to để soi rõ dòng của ${r.ten_kh}`;
       } else {
-        activeQuickLeftSrc = sig.refSigDataUrl || generateHandwrittenSigDataUrl(r.ten_kh, "ref");
-        if (leftH) leftH.textContent = "📄 Chữ ký mẫu gốc (Chưa có Bảng ĐGD)";
-        if (leftHint) leftHint.textContent = "Hãy upload Bảng chữ ký chung Điểm GD để xem trực tiếp tại đây";
+        if (leftLoad) leftLoad.classList.add("hidden");
+        if (leftEmpty) leftEmpty.classList.remove("hidden");
+        if (leftImg) { leftImg.removeAttribute("src"); leftImg.classList.add("hidden"); }
+        if (leftZoomBtn) leftZoomBtn.classList.add("hidden");
+        if (leftH) leftH.textContent = `📄 Bảng chữ ký toàn ${r.dgd_name || 'Điểm GD'}`;
+        if (leftHint) leftHint.textContent = "KH chưa có chữ ký upload";
       }
-      if (leftImg) leftImg.src = activeQuickLeftSrc;
 
-      // Phải: Bản đối chiếu chữ ký cá nhân
+      // Phải: Bản đối chiếu chữ ký cá nhân (KHÔNG hiển thị chữ ký mẫu giả!)
       const rightImg = document.getElementById("qrsRightImg");
+      const rightLoad = document.getElementById("qrsRightLoading");
+      const rightEmpty = document.getElementById("qrsRightEmpty");
       const rightH = document.getElementById("qrsRightHeading");
       const rightHint = document.getElementById("qrsRightHint");
+      const rightZoomBtn = document.getElementById("qrsRightZoomBtn");
       const btnClear = document.getElementById("qrsBtnClearPersonal");
-      if (sig.isPersonalUpload && (sig.wrongSigDataUrl || sig.actualSigDataUrl)) {
-        activeQuickRightSrc = sig.wrongSigDataUrl || sig.actualSigDataUrl;
-        if (rightH) rightH.textContent = `✍️ Bản đối chiếu cá nhân (${sig.fileName || 'Đã tải lên'})`;
-        if (rightHint) rightHint.textContent = "Đã lưu bộ nhớ đệm & Google Drive Cloud — Bấm để phóng to đối chiếu";
-        if (btnClear) btnClear.classList.remove("hidden");
-      } else {
-        activeQuickRightSrc = sig.wrongSigDataUrl || sig.actualSigDataUrl || generateHandwrittenSigDataUrl(r.ten_kh, isMismatch ? "mismatch" : "actual_slightly_shifted");
-        if (rightH) rightH.textContent = "✍️ Bản đối chiếu chữ ký cá nhân (Chưa upload riêng)";
-        if (rightHint) rightHint.textContent = "Nếu phát hiện sai, bấm 'Tích SAI CHỮ KÝ' và 'Upload bản đối chiếu cá nhân'";
+      const curRightItem = qrsRightPagesList[qrsRightPageIdx];
+      activeQuickRightSrc = (curRightItem && curRightItem.url) || "";
+      renderQrsPagerBar06("right", qrsRightPageIdx, qrsRightPagesList.length);
+
+      if (qrsRightLoadingState) {
+        if (rightLoad) rightLoad.classList.remove("hidden");
+        if (rightEmpty) rightEmpty.classList.add("hidden");
+        if (rightImg) rightImg.classList.add("hidden");
+        if (rightZoomBtn) rightZoomBtn.classList.add("hidden");
         if (btnClear) btnClear.classList.add("hidden");
+        if (rightH) rightH.textContent = "✍️ Bản đối chiếu chữ ký cá nhân";
+        if (rightHint) rightHint.textContent = "⏳ Chữ ký đang được tải trên hệ thống, vui lòng đợi...";
+      } else if (activeQuickRightSrc) {
+        if (rightLoad) rightLoad.classList.add("hidden");
+        if (rightEmpty) rightEmpty.classList.add("hidden");
+        if (rightImg) { rightImg.src = activeQuickRightSrc; rightImg.classList.remove("hidden"); }
+        if (rightZoomBtn) rightZoomBtn.classList.remove("hidden");
+        if (btnClear) btnClear.classList.remove("hidden");
+        const pgTxtR = qrsRightPagesList.length > 1 ? ` (Trang ${qrsRightPageIdx + 1}/${qrsRightPagesList.length})` : "";
+        if (rightH) rightH.textContent = `✍️ Bản đối chiếu cá nhân${pgTxtR}`;
+        if (rightHint) rightHint.textContent = "Đã lưu bộ nhớ đệm & Cloud — Bấm để phóng to đối chiếu";
+      } else {
+        if (rightLoad) rightLoad.classList.add("hidden");
+        if (rightEmpty) rightEmpty.classList.remove("hidden");
+        if (rightImg) { rightImg.removeAttribute("src"); rightImg.classList.add("hidden"); }
+        if (rightZoomBtn) rightZoomBtn.classList.add("hidden");
+        if (btnClear) btnClear.classList.add("hidden");
+        if (rightH) rightH.textContent = "✍️ Bản đối chiếu chữ ký cá nhân";
+        if (rightHint) rightHint.textContent = "KH chưa có chữ ký upload";
       }
-      if (rightImg) rightImg.src = activeQuickRightSrc;
     }
 
     function closeQuickRowSigReviewModal() {
@@ -8342,7 +8683,43 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           signatureBank[soku].isPersonalUpload = true;
           signatureBank[soku].linkedFromDgdMaster = false;
         }
+        qrsRightPagesList = [{ url: compactUrl }];
+        qrsRightPageIdx = 0;
+        qrsRightLoadingState = false;
         const ok = await uploadSigAssetToCloud("borrower_sig", soku, signatureBank[soku].status === "mismatch" ? "wrong" : "actual", file.name, compactUrl);
+        // Nếu file cá nhân là PDF nhiều trang -> render & đồng bộ thêm các trang 2..8
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          (async () => {
+            try {
+              await ensurePdfJsLoaded();
+              if (window.pdfjsLib) {
+                const buf = await file.arrayBuffer();
+                const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+                if (pdf.numPages > 1) {
+                  const maxP = Math.min(pdf.numPages, 8);
+                  const pagesArr = [compactUrl];
+                  for (let p = 2; p <= maxP; p++) {
+                    const pg = await pdf.getPage(p);
+                    const vp = pg.getViewport({ scale: 1.4 });
+                    const cv = document.createElement("canvas");
+                    cv.width = vp.width; cv.height = vp.height;
+                    const ctx = cv.getContext("2d");
+                    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+                    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+                    const pUrl = await compressDataUrlForCloud(cv.toDataURL("image/jpeg", 0.84), 1200, 0.84);
+                    pagesArr.push(pUrl);
+                    uploadSigAssetToCloud("borrower_sig", `${soku}__p${p}`, "actual", `${file.name} (Trang ${p})`, pUrl);
+                  }
+                  if (signatureBank[soku]) signatureBank[soku].pages = pagesArr;
+                  if (activeQuickReviewSoku === soku) {
+                    qrsRightPagesList = pagesArr.map(u => ({ url: u }));
+                    refreshQuickRowSigModalUI(r);
+                  }
+                }
+              }
+            } catch (ep) {}
+          })();
+        }
         updateSigBadgeCount();
         renderCurrentSheet();
         renderSignatureComparisonView();
@@ -8357,6 +8734,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     async function clearQuickRowPersonalSig() {
       if (!activeQuickReviewSoku) return;
       await clearBorrowerSigOrLink(activeQuickReviewSoku);
+      qrsRightPagesList = [];
+      qrsRightPageIdx = 0;
+      qrsRightLoadingState = false;
       refreshQuickRowSigModalUI();
     }
 
@@ -9228,13 +9608,22 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showToast(status ? `Đã đánh dấu Đã nhận cho ${filtered.length} món đang lọc` : `Đã bỏ đánh dấu nhận cho ${filtered.length} món`);
     }
 
+    function canUserEditNoteAndWrongSig06(row) {
+      const user = (typeof getEffectiveSigUser === "function") ? getEffectiveSigUser() : null;
+      if (!user || user.isAdmin || user.role !== "kt") return false;
+      if (row) {
+        const perm = canUserUploadSigForRow(row);
+        if (!perm || !perm.ok) return false;
+      }
+      return true;
+    }
+
     function clearRowGhiChuAndWrongSig(rowId, soku) {
-      if (!isAdminMode) {
-        openAdminAuthModal();
-        showToast("🔒 Mục Sai CK đã khóa! Vui lòng mở khóa Quản trị để xóa.");
+      const r = findRowById(rowId) || findRowBySoku(soku);
+      if (!canUserEditNoteAndWrongSig06(r)) {
+        showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền sửa/xóa Ghi chú và Sai chữ ký!");
         return;
       }
-      const r = findRowById(rowId) || findRowBySoku(soku);
       if (r) {
         r.ghi_chu = "";
       }
@@ -10612,6 +11001,29 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           uploadSigAssetToCloud("dgd_master", dgdKey, "master", file.name, pdfPageImg);
           if (linkedN > 0) showToast(`🔗 Đã tự liên kết Bảng ĐGD tới ${linkedN} cá nhân chưa có chữ ký riêng!`);
         }
+        // Nếu PDF có nhiều trang (> 1): tự động render & đồng bộ toàn bộ các trang (tối đa 10 trang) lên Cloud để xem đa trang nhanh trên cả Web & Mobile!
+        if (pdfDoc.numPages > 1) {
+          (async () => {
+            const maxP = Math.min(pdfDoc.numPages, 10);
+            const pagesArr = [pdfPageImg];
+            for (let p = 2; p <= maxP; p++) {
+              try {
+                const pg = await pdfDoc.getPage(p);
+                const vp = pg.getViewport({ scale: 1.4 });
+                const cv = document.createElement("canvas");
+                cv.width = vp.width; cv.height = vp.height;
+                const ctx = cv.getContext("2d");
+                ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+                await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+                const pUrl = cv.toDataURL("image/jpeg", 0.84);
+                pagesArr.push(pUrl);
+                uploadSigAssetToCloud("dgd_master", `${dgdKey}__p${p}`, "master", `${file.name} (Trang ${p})`, pUrl);
+              } catch (ep) {}
+            }
+            if (dgdMasterSheetBank[dgdKey]) dgdMasterSheetBank[dgdKey].pages = pagesArr;
+            showToast(`✅ Đã đồng bộ đủ ${pagesArr.length}/${pdfDoc.numPages} trang PDF Bảng chữ ký ĐGD lên Cloud!`);
+          })();
+        }
         recordAndSaveChange("signature", null, `📤 Upload & lưu Cloud Bảng chữ ký chung Điểm GD (${file.name} - ${pdfDoc.numPages} trang)`, pdfPageImg);
         showToast(`☁️ Đang lưu Bảng chữ ký PDF (${file.name}) lên Google Drive Cloud...`);
       } else {
@@ -11017,27 +11429,24 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       showToast(`Đã tạo Bảng chữ ký tập trung & đánh dấu mẫu chữ ký sai kèm hình ảnh trong mục Ghi chú cho ${targetRows.length} thành viên!`);
     }
 
-    function quickSetSigVerdict(soku, status) {
-      if (!isAdminMode) {
-        openAdminAuthModal();
-        showToast("🔒 Mục Sai CK đã khóa! Vui lòng mở khóa Quản trị để đánh dấu.");
+    function quickSetSigVerdict(soku, status, customNoteText) {
+      const r = findRowBySoku(soku);
+      if (!canUserEditNoteAndWrongSig06(r)) {
+        showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền đánh dấu Sai chữ ký / Khớp đúng!");
         return;
       }
-      const r = findRowBySoku(soku);
-      const mismatchImg = r ? generateHandwrittenSigDataUrl(r.ten_kh, "mismatch") : "";
-
       if (!signatureBank[soku]) {
         signatureBank[soku] = {
-          refSigDataUrl: r ? generateHandwrittenSigDataUrl(r.ten_kh, "ref") : "",
-          actualSigDataUrl: status === "mismatch" ? mismatchImg : (r ? generateHandwrittenSigDataUrl(r.ten_kh, "actual_slightly_shifted") : ""),
-          wrongSigDataUrl: status === "mismatch" ? mismatchImg : "",
+          refSigDataUrl: "",
+          actualSigDataUrl: "",
+          wrongSigDataUrl: "",
           status: status,
           fileName: ""
         };
       } else {
         signatureBank[soku].status = status;
-        if (status === "mismatch" && !signatureBank[soku].wrongSigDataUrl) {
-          signatureBank[soku].wrongSigDataUrl = signatureBank[soku].actualSigDataUrl || mismatchImg;
+        if (status === "mismatch" && !signatureBank[soku].wrongSigDataUrl && signatureBank[soku].actualSigDataUrl) {
+          signatureBank[soku].wrongSigDataUrl = signatureBank[soku].actualSigDataUrl;
         }
       }
 
@@ -11045,17 +11454,23 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         if (status === "matched") {
           r.ke_toan_nhan = true;
           r.ngay_bg_kt = getTodayDDMMYYYY();
-          if (r.ghi_chu && (r.ghi_chu.includes("Chữ ký") || r.ghi_chu.includes("Sai chữ ký"))) {
-            r.ghi_chu = "";
-          }
-          showToast(`Đã xác nhận Chữ ký KH ${r.ten_kh} khớp đúng!`);
+          r.ghi_chu = "";
+          if (signatureBank[soku]) signatureBank[soku].wrongSigDataUrl = "";
+          showToast(`✅ Đã hoàn thiện mục sai chữ ký cho KH ${r.ten_kh} — cập nhật ngày BG ${r.ngay_bg_kt}, xóa ghi chú & báo xanh trở lại!`);
         } else {
-          r.ghi_chu = "Sai chữ ký: Chữ ký trong bảng chữ ký Điểm GD không khớp mẫu gốc";
-          showToast(`⚠️ Đã đánh dấu SAI CHỮ KÝ cho KH ${r.ten_kh} & hiển thị hình ảnh chữ ký sai tại mục GHI CHÚ!`);
+          const customTxt = String(customNoteText || "").trim();
+          r.ghi_chu = customTxt
+            ? (customTxt.toLowerCase().includes("sai chữ ký") ? customTxt : ("Sai chữ ký: " + customTxt))
+            : "Sai chữ ký: Chữ ký trong bảng chữ ký Điểm GD không khớp mẫu gốc";
+          autoNotifyCbtdAndHoiOnWrongSig06(r, r.ghi_chu).then(cnt => {
+            showToast(cnt > 0
+              ? `⚠️ Đã đánh dấu SAI CHỮ KÝ cho ${r.ten_kh} & gửi tin nhắn cảnh báo tới ${cnt} cán bộ CBTD / Hội!`
+              : `⚠️ Kế toán đã đánh dấu SAI CHỮ KÝ cho KH ${r.ten_kh}!`);
+          });
         }
       }
-      const savedThumb = signatureBank[soku] ? (signatureBank[soku].wrongSigDataUrl || signatureBank[soku].actualSigDataUrl || signatureBank[soku].refSigDataUrl) : "";
-      recordAndSaveChange("signature", r, status === "matched" ? "☑ Đánh dấu chữ ký Khớp đúng" : "⚠️ Đánh dấu SAI CHỮ KÝ (kèm ảnh chữ ký sai tại Ghi chú)", savedThumb);
+      const savedThumb = signatureBank[soku] ? (signatureBank[soku].wrongSigDataUrl || signatureBank[soku].actualSigDataUrl || "") : "";
+      recordAndSaveChange("signature", r, status === "matched" ? (`✅ Đã hoàn thiện mục sai chữ ký (cập nhật ngày BG: ${(r && r.ngay_bg_kt) || ""}, đã xóa ghi chú)`) : ("⚠️ Đánh dấu SAI CHỮ KÝ — " + ((r && r.ghi_chu) || "")), savedThumb);
       updateSigBadgeCount();
       renderSignatureComparisonView();
       renderCurrentSheet();
@@ -11987,26 +12402,99 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       };
     }
 
+    function collectReceivedWrongSigOrNoted06TdRows(scope, filterXa, filterDgd, filterSearch) {
+      const list = [];
+      let targets = [];
+      if (scope === "all_months") {
+        targets = appSheets.filter(sh => !String(sh.name || "").toLowerCase().includes("sai sót"));
+      } else if (typeof scope === "string" && scope.startsWith("sheet_")) {
+        const idx = Number(scope.slice(6));
+        if (!Number.isNaN(idx) && appSheets[idx]) targets = [appSheets[idx]];
+      } else {
+        targets = appSheets[currentSheetIdx] ? [appSheets[currentSheetIdx]] : [];
+      }
+      const q = String(filterSearch || "").trim().toLowerCase();
+      targets.forEach(sh => {
+        getVisibleRowsForSheet(sh).forEach(r => {
+          if (!r.ke_toan_nhan) return;
+          const sig = signatureBank[r.ma_mon_vay];
+          const isWrongSig = Boolean(sig && sig.status === "mismatch");
+          const hasNote = Boolean(r.ghi_chu && r.ghi_chu.trim() !== "");
+          if (!isWrongSig && !hasNote) return;
+          if (filterXa && filterXa !== "ALL" && r.xa_code !== filterXa) return;
+          if (filterDgd && filterDgd !== "ALL" && r.dgd_name !== filterDgd) return;
+          if (q) {
+            const hay = `${r.ten_kh || ""} ${r.ma_kh || ""} ${r.ma_mon_vay || ""} ${r.to_truong || ""} ${r.dgd_name || ""} ${r.ghi_chu || ""}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          list.push({ sheetName: sh.name, row: r, isWrongSig });
+        });
+      });
+      return list;
+    }
+
     function renderUnhanded06TdReportView() {
       const body = document.getElementById("repUnhandedReportBody");
       const badge = document.getElementById("repUnhandedSummaryBadge");
       if (!body) return;
       const f = getActiveUnhandedReportFilters(true);
       const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
+      const wrongNotedItems = collectReceivedWrongSigOrNoted06TdRows(f.scope, f.xa, f.dgd, f.search);
       const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+      const totalWrongAmt = wrongNotedItems.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
       const scopeLabel = getScopeDisplayLabel(f.scope);
 
       if (badge) {
-        badge.innerHTML = `📌 ${escapeHtml(scopeLabel)}: <span class="text-rose-700">${items.length} món chưa bàn giao</span> • <span class="font-mono text-blue-900">${formatCurrencyVND(totalAmt)} đ</span>`;
+        badge.innerHTML = `📌 ${escapeHtml(scopeLabel)}: <span class="text-rose-700">${items.length} món chưa bàn giao</span> (${formatCurrencyVND(totalAmt)} đ) • <span class="text-red-700 font-extrabold">🚨 ${wrongNotedItems.length} món đã có 06/TD nhưng Sai CK / Ghi chú KT</span>`;
       }
+
+      const wrongNotedSectionHtml = wrongNotedItems.length > 0 ? `
+        <div class="mt-4 bg-rose-50/90 border-2 border-rose-500 rounded-2xl p-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-xs sm:text-sm font-extrabold text-rose-900">
+              🚨 PHẦN II: ĐÃ CÓ 06/TD NHƯNG KHÁCH HÀNG KÝ SAI CHỮ KÝ / CÓ GHI CHÚ KẾ TOÁN (${wrongNotedItems.length} món • ${formatCurrencyVND(totalWrongAmt)} đ)
+            </div>
+          </div>
+          <div class="overflow-x-auto bg-white rounded-xl border border-rose-300">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-rose-700 text-white">
+                <tr>
+                  <th class="px-2 py-2 text-center w-10">STT</th>
+                  <th class="px-2 py-2 text-left">Tháng</th>
+                  <th class="px-2 py-2 text-left">Điểm GD &amp; Tổ trưởng</th>
+                  <th class="px-2 py-2 text-left">Khách hàng &amp; Mã MV</th>
+                  <th class="px-2 py-2 text-center">Hội</th>
+                  <th class="px-2 py-2 text-right">Số tiền</th>
+                  <th class="px-2 py-2 text-center">Ngày BG KT</th>
+                  <th class="px-2 py-2 text-left">🔴 Ghi chú Kế toán / Sai chữ ký</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${wrongNotedItems.map((it, idx) => {
+                  const r = it.row;
+                  return `<tr class="border-b border-rose-100 bg-rose-50/40 hover:bg-rose-100/60">
+                    <td class="px-2 py-1.5 text-center font-mono font-bold text-rose-800">${idx + 1}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap font-semibold text-teal-900">${escapeHtml(it.sheetName)}</td>
+                    <td class="px-2 py-1.5"><strong>${escapeHtml(r.dgd_name || "")}</strong><div class="text-[10.5px] text-slate-600">Tổ: ${escapeHtml(r.to_truong || "-")}</div></td>
+                    <td class="px-2 py-1.5"><strong class="text-slate-900">${escapeHtml(r.ten_kh || "")}</strong><div class="text-[10.5px] font-mono text-slate-600">${escapeHtml(r.ma_mon_vay || "")}</div></td>
+                    <td class="px-2 py-1.5 text-center font-bold">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+                    <td class="px-2 py-1.5 text-right font-mono font-bold text-blue-900">${formatCurrencyVND(r.so_tien)}</td>
+                    <td class="px-2 py-1.5 text-center font-mono text-emerald-800 font-bold">${escapeHtml(r.ngay_bg_kt || "Đã nhận")}</td>
+                    <td class="px-2 py-1.5 font-extrabold text-rose-700">${it.isWrongSig ? "⚠️ SAI CHỮ KÝ — " : "📝 "}${escapeHtml(r.ghi_chu || "Sai chữ ký")}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>` : "";
 
       if (items.length === 0) {
         body.innerHTML = `
-          <div class="bg-white rounded-xl border border-emerald-300 p-8 text-center">
+          <div class="bg-white rounded-xl border border-emerald-300 p-6 text-center">
             <div class="text-3xl mb-1">✅</div>
             <div class="text-sm font-extrabold text-emerald-800">Không có món nào chưa giao nhận Mẫu 06/TD!</div>
             <div class="text-xs text-slate-500 mt-1">Tất cả các món vay trong phạm vi đã chọn đều đã bàn giao Kế toán.</div>
-          </div>`;
+          </div>` + wrongNotedSectionHtml;
         return;
       }
 
@@ -12169,7 +12657,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         </div>`;
 
       const mobileHtml = `<div class="block md:hidden space-y-1">${mobileGroupsHtml}</div>`;
-      body.innerHTML = topSummaryHtml + desktopHtml + mobileHtml;
+      body.innerHTML = topSummaryHtml + desktopHtml + mobileHtml + wrongNotedSectionHtml;
     }
 
     async function exportUnhanded06TdXlsx(fromModal) {
@@ -12182,8 +12670,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       const f = getActiveUnhandedReportFilters(!!fromModal);
       const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
-      if (items.length === 0) {
-        showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
+      const wrongNotedItems = collectReceivedWrongSigOrNoted06TdRows(f.scope, f.xa, f.dgd, f.search);
+      if (items.length === 0 && wrongNotedItems.length === 0) {
+        showToast("✅ Tuyệt vời! Không có món chưa bàn giao hoặc sai chữ ký/ghi chú trong phạm vi đã chọn.");
         return;
       }
       const todayStr = getTodayDDMMYYYY();
@@ -12225,21 +12714,65 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         { wch: 14 }, { wch: 9 }, { wch: 28 }
       ];
       XLSX.utils.book_append_sheet(wb, ws, "Chua_Giao_Nhan_06TD");
+      if (wrongNotedItems.length > 0) {
+        const wTotal = wrongNotedItems.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+        const wAoa = [
+          [`NGÂN HÀNG CHÍNH SÁCH XÃ HỘI — ${getActivePgdInfo().name.toUpperCase()}`],
+          ["BÁO CÁO CÁC MÓN ĐÃ CÓ 06/TD NHƯNG KH KÝ SAI CHỮ KÝ / CÓ GHI CHÚ CỦA KẾ TOÁN"],
+          [`Phạm vi: ${scopeLabel} | Ngày lập: ${todayStr} | Tổng số: ${wrongNotedItems.length} món | Tổng tiền: ${formatCurrencyVND(wTotal)} đ`],
+          [],
+          ["STT", "Tháng GN", "Xã", "Điểm GD", "Tổ trưởng", "Mã KH", "Tên KH", "Mã món vay", "Số tiền GN", "Ngày BG KT", "HĐT", "Ghi chú Kế toán / Sai chữ ký"]
+        ];
+        wrongNotedItems.forEach((it, idx) => {
+          const r = it.row;
+          wAoa.push([idx + 1, it.sheetName, r.xa_name || "", r.dgd_name || "", r.to_truong || "", r.ma_kh || "", r.ten_kh || "", r.ma_mon_vay || "", Number(r.so_tien || 0), r.ngay_bg_kt || "Đã nhận", formatHdtDisplay(r.hdt), (it.isWrongSig ? "[SAI CHỮ KÝ] " : "") + (r.ghi_chu || "Sai chữ ký")]);
+        });
+        const ws2 = XLSX.utils.aoa_to_sheet(wAoa);
+        XLSX.utils.book_append_sheet(wb, ws2, "Da_Co_06TD_SaiCK_GhiChu");
+      }
       const dateSlug = todayStr.replace(/\//g, "-");
       XLSX.writeFile(wb, `BAO_CAO_CHUA_GIAO_NHAN_06TD_${dateSlug}.xlsx`);
-      showToast(`📗 Đã xuất Excel ${items.length} món chưa giao nhận Mẫu 06/TD!`);
+      showToast(`📗 Đã xuất Excel (${items.length} chưa BG + ${wrongNotedItems.length} đã có 06/TD sai CK/ghi chú)!`);
     }
 
     function exportUnhanded06TdPdf(fromModal) {
       const f = getActiveUnhandedReportFilters(!!fromModal);
       const items = collectUnhanded06TdRows(f.scope, f.xa, f.dgd, f.search);
-      if (items.length === 0) {
-        showToast("✅ Tuyệt vời! Không có món nào chưa giao nhận Mẫu 06/TD trong phạm vi đã chọn.");
+      const wrongNotedItems = collectReceivedWrongSigOrNoted06TdRows(f.scope, f.xa, f.dgd, f.search);
+      if (items.length === 0 && wrongNotedItems.length === 0) {
+        showToast("✅ Tuyệt vời! Không có món chưa bàn giao hoặc sai chữ ký/ghi chú trong phạm vi đã chọn.");
         return;
       }
       const todayStr = getTodayDDMMYYYY();
       const scopeLabel = getScopeDisplayLabel(f.scope);
       const totalAmt = items.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+      const totalWrongAmt = wrongNotedItems.reduce((s, it) => s + Number(it.row.so_tien || 0), 0);
+      const wrongRowsHtml = wrongNotedItems.map((it, idx) => {
+        const r = it.row;
+        return `<tr style="background:#fff1f2;">
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${escapeHtml(it.sheetName)}</td>
+          <td>${escapeHtml(r.xa_name || "")}</td>
+          <td>${escapeHtml(r.dgd_name || "")}</td>
+          <td>${escapeHtml(r.to_truong || "")}</td>
+          <td style="font-weight:600;">${escapeHtml(r.ten_kh || "")}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ma_mon_vay || "")}</td>
+          <td style="text-align:right;font-weight:600;">${formatCurrencyVND(r.so_tien)}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ngay_bg_kt || "Đã nhận")}</td>
+          <td style="text-align:center;font-weight:700;">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+          <td style="color:#be123c;font-weight:700;">${it.isWrongSig ? "[SAI CHỮ KÝ] " : ""}${escapeHtml(r.ghi_chu || "Sai chữ ký")}</td>
+        </tr>`;
+      }).join("");
+      const wrongPdfSection = wrongNotedItems.length > 0 ? `
+  <h2 style="margin-top:16px;font-size:12.5pt;color:#be123c;text-transform:uppercase;">PHẦN II: ĐÃ CÓ 06/TD NHƯNG KHÁCH HÀNG KÝ SAI CHỮ KÝ / CÓ GHI CHÚ KẾ TOÁN (${wrongNotedItems.length} món — ${formatCurrencyVND(totalWrongAmt)} đ)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>STT</th><th>Tháng</th><th>Xã</th><th>Điểm GD</th><th>Tổ trưởng</th><th>Tên KH</th><th>Mã món vay</th><th>Số tiền GN</th><th>Ngày BG KT</th><th>HĐT</th><th>Ghi chú Kế toán / Sai chữ ký</th>
+      </tr>
+    </thead>
+    <tbody>${wrongRowsHtml}</tbody>
+  </table>` : "";
 
       const rowsHtml = items.map((it, idx) => {
         const r = it.row;
@@ -12306,6 +12839,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       </tr>
     </tbody>
   </table>
+  ${wrongPdfSection}
   <div class="sig-grid">
     <div>NGƯỜI LẬP BIỂU<br><br><br><span style="font-weight:400;">(${escapeHtml(currentOfficer.fullname)})</span></div>
     <div>KẾ TOÁN KIỂM SOÁT</div>
@@ -12823,6 +13357,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function syncCompactDgd(val) {
+      clearSearchInputsOnFilterSwitch();
       const mainDgd = document.getElementById("filterDgd");
       if (mainDgd) {
         mainDgd.value = val;
@@ -12832,6 +13367,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function onFilterDgdChange(val) {
+      clearSearchInputsOnFilterSwitch();
       const cDgd = document.getElementById("compactFilterDgd");
       if (cDgd && cDgd.value !== val) cDgd.value = val;
       populateToTruongFilterDropdown();
@@ -12839,12 +13375,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function syncCompactToTruong(val) {
+      clearSearchInputsOnFilterSwitch();
       const mainTt = document.getElementById("filterToTruong");
       if (mainTt) mainTt.value = val;
       renderCurrentSheet();
     }
 
     function onFilterToTruongChange(val) {
+      clearSearchInputsOnFilterSwitch();
       const cTt = document.getElementById("compactFilterToTruong");
       if (cTt && cTt.value !== val) cTt.value = val;
       renderCurrentSheet();
@@ -13262,36 +13800,93 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }));
     }
 
+    function getCurrentAuditActor06() {
+      const u = (typeof getEffectiveSigUser === "function") ? getEffectiveSigUser() : null;
+      if (u && !u.isAdmin) {
+        return {
+          username: String(u.username || u.email || currentOfficer.username || "user").trim(),
+          fullName: String(u.fullName || u.username || currentOfficer.fullname || "").trim(),
+          role: (typeof formatRoleLabel === "function") ? formatRoleLabel(u.role) : String(u.role || "")
+        };
+      }
+      if (typeof isAdminMode !== "undefined" && isAdminMode) {
+        const adm = savedAdminGoogleEmail || "anhtoanvbsp@gmail.com";
+        return {
+          username: adm,
+          fullName: `Quản trị viên (${adm})`,
+          role: "Quản trị tổng"
+        };
+      }
+      return {
+        username: String(currentOfficer.username || "cbtd_dbd"),
+        fullName: String(currentOfficer.fullname || "Cán bộ"),
+        role: String(currentOfficer.role || "")
+      };
+    }
+
+    function pushAuditLogEntryToCloud(entry) {
+      try {
+        const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+        if (!url || !url.startsWith("https://")) return;
+        const lite = {
+          timestampStr: entry.timestampStr,
+          dateKey: entry.dateKey,
+          monthKey: entry.monthKey,
+          officerUser: entry.officerUser,
+          officerName: entry.officerName,
+          officerRole: entry.officerRole,
+          category: entry.category,
+          sheetName: entry.sheetName,
+          dgdName: entry.dgdName,
+          tenKh: entry.tenKh,
+          soku: entry.soku,
+          soTien: entry.soTien || 0,
+          description: entry.description
+        };
+        jsonpCallAppsScript(url, { api: "append_audit_log", e: JSON.stringify(lite) }, 10000).catch(() => {});
+      } catch (e) {}
+    }
+
     function recordAndSaveChange(category, rowObj, description, thumbImgUrl) {
       const now = new Date();
-      const timeStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " " + now.toLocaleDateString("vi-VN");
+      const pad2 = n => String(n).padStart(2, "0");
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
+      const dateKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      const monthKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+      const actor = getCurrentAuditActor06();
       const ownerIdx = getOwnerSheetIdxForRow(rowObj);
       const sheetName = appSheets[ownerIdx] ? appSheets[ownerIdx].name : "";
       const entry = {
         id: "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         timestampStr: timeStr,
-        officerName: currentOfficer.fullname,
-        officerUser: currentOfficer.username,
+        dateKey: dateKey,
+        monthKey: monthKey,
+        officerName: actor.fullName,
+        officerUser: actor.username,
+        officerRole: actor.role,
+        pgdUnit: activePgdUnitCode,
         category: category || "edit",
         sheetIdx: ownerIdx,
         sheetName: sheetName,
         rowId: rowObj ? rowObj.id : "",
         soku: rowObj ? rowObj.ma_mon_vay : "",
         tenKh: rowObj ? rowObj.ten_kh : "",
+        soTien: rowObj ? (Number(rowObj.so_tien) || 0) : 0,
         dgdName: rowObj ? rowObj.dgd_name : "",
         description: description,
         thumbImgUrl: thumbImgUrl || ""
       };
       detailedChangeHistory.unshift(entry);
-      if (detailedChangeHistory.length > 150) {
-        detailedChangeHistory = detailedChangeHistory.slice(0, 150);
+      if (detailedChangeHistory.length > 1000) {
+        detailedChangeHistory = detailedChangeHistory.slice(0, 1000);
       }
 
-      const logLine = `[${timeStr}] @${currentOfficer.username}: ${rowObj ? (rowObj.ten_kh + ' (' + rowObj.dgd_name + ') — ') : ''}${description}`;
+      const logLine = `[${timeStr}] @${actor.username} (${actor.fullName}): ${rowObj ? (rowObj.ten_kh + ' (' + rowObj.dgd_name + ') — ') : ''}${description}`;
       officerActivityLogs.unshift(logLine);
-      if (officerActivityLogs.length > 60) officerActivityLogs.pop();
+      if (officerActivityLogs.length > 100) officerActivityLogs.pop();
 
       persistAllStateNow(entry);
+      pushAuditLogEntryToCloud(entry);
       if (rowObj) {
         syncSingleRowTickViaGet(rowObj);
       }
@@ -13804,10 +14399,219 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       // Luôn kéo đồng bộ Cloud nền (kể cả trên Google Sites embed) để các sheet đồng bộ luôn hiển thị sẵn
       pullStateFromCloudSync(true);
     }
-function openHistoryReviewModal() {
+    function parseDateKeyFromHistoryItem06(item) {
+      if (item && item.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(item.dateKey)) return item.dateKey;
+      const m = String((item && item.timestampStr) || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      return "";
+    }
+
+    function populateHistoryFilterDropdowns() {
+      const userSel = document.getElementById("historyFilterUser");
+      const monthSel = document.getElementById("historyFilterMonth");
+      const usersMap = new Map();
+      (sigUserAccounts || []).forEach(a => {
+        if (!a) return;
+        const k = String(a.username || a.email || "").trim();
+        if (k) usersMap.set(k.toLowerCase(), { code: k, label: `${k} — ${a.fullName || k}` });
+      });
+      (detailedChangeHistory || []).forEach(it => {
+        const k = String((it && it.officerUser) || "").trim();
+        if (k && !usersMap.has(k.toLowerCase())) {
+          usersMap.set(k.toLowerCase(), { code: k, label: `${k}${it.officerName ? " — " + it.officerName : ""}` });
+        }
+      });
+      if (userSel) {
+        const prev = userSel.value || "ALL";
+        let html = `<option value="ALL">👤 Tất cả Mã User (${usersMap.size})</option>`;
+        Array.from(usersMap.values()).sort((a, b) => a.code.localeCompare(b.code, "vi")).forEach(u => {
+          html += `<option value="${escapeHtml(u.code.toLowerCase())}">${escapeHtml(u.label)}</option>`;
+        });
+        userSel.innerHTML = html;
+        userSel.value = [...userSel.options].some(o => o.value === prev) ? prev : "ALL";
+      }
+
+      const monthSet = new Set();
+      (detailedChangeHistory || []).forEach(it => {
+        const dk = parseDateKeyFromHistoryItem06(it);
+        if (dk && dk.length >= 7) monthSet.add(dk.substring(0, 7));
+      });
+      if (monthSel) {
+        const prevM = monthSel.value || "ALL";
+        const months = Array.from(monthSet).sort().reverse();
+        let htmlM = `<option value="ALL">📅 Tất cả Tháng (${months.length})</option>`;
+        months.forEach(mk => {
+          const parts = mk.split("-");
+          htmlM += `<option value="${mk}">Tháng ${parts[1]}/${parts[0]}</option>`;
+        });
+        monthSel.innerHTML = htmlM;
+        monthSel.value = [...monthSel.options].some(o => o.value === prevM) ? prevM : "ALL";
+      }
+    }
+
+    function resetHistoryReviewFilters() {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV("historySearchInput", "");
+      setV("historyFilterUser", "ALL");
+      setV("historyFilterMonth", "ALL");
+      setV("historyFilterType", "ALL");
+      setV("historyFilterFromDate", "");
+      setV("historyFilterToDate", "");
+      renderHistoryReviewTable();
+    }
+
+    function getFilteredAuditHistoryEntries() {
+      const q = ((document.getElementById("historySearchInput") && document.getElementById("historySearchInput").value) || "").trim().toLowerCase();
+      const fType = (document.getElementById("historyFilterType") && document.getElementById("historyFilterType").value) || "ALL";
+      const fUser = (document.getElementById("historyFilterUser") && document.getElementById("historyFilterUser").value) || "ALL";
+      const fMonth = (document.getElementById("historyFilterMonth") && document.getElementById("historyFilterMonth").value) || "ALL";
+      const fFrom = (document.getElementById("historyFilterFromDate") && document.getElementById("historyFilterFromDate").value) || "";
+      const fTo = (document.getElementById("historyFilterToDate") && document.getElementById("historyFilterToDate").value) || "";
+
+      return (detailedChangeHistory || []).filter(item => {
+        if (!item) return false;
+        if (fType !== "ALL" && item.category !== fType) return false;
+        if (fUser !== "ALL" && String(item.officerUser || "").trim().toLowerCase() !== fUser) return false;
+        const dk = parseDateKeyFromHistoryItem06(item);
+        if (fMonth !== "ALL" && (!dk || !dk.startsWith(fMonth))) return false;
+        if (fFrom && (!dk || dk < fFrom)) return false;
+        if (fTo && (!dk || dk > fTo)) return false;
+        if (q) {
+          const hay = `${item.tenKh || ""} ${item.soku || ""} ${item.dgdName || ""} ${item.description || ""} ${item.officerUser || ""} ${item.officerName || ""} ${item.sheetName || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    async function pullAuditLogsFromCloud(silentMode) {
+      const url = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
+      if (!url || !url.startsWith("https://")) return;
+      if (!silentMode) showToast("⏳ Đang tải lịch sử tích nhận từ Cloud (Google Sheet)...");
+      try {
+        const res = await jsonpCallAppsScript(url, { api: "audit_logs", limit: "800" }, 18000);
+        if (res && res.status === "ok" && Array.isArray(res.logs)) {
+          const existingSig = new Set(detailedChangeHistory.map(x => `${x.timestampStr}|${x.officerUser}|${x.soku}|${x.description}`));
+          let added = 0;
+          res.logs.forEach(cl => {
+            const sig = `${cl.timestampStr}|${cl.officerUser}|${cl.soku}|${cl.description}`;
+            if (!existingSig.has(sig)) {
+              existingSig.add(sig);
+              detailedChangeHistory.push(cl);
+              added++;
+            }
+          });
+          detailedChangeHistory.sort((a, b) => parseDateKeyFromHistoryItem06(b).localeCompare(parseDateKeyFromHistoryItem06(a)) || String(b.timestampStr || "").localeCompare(String(a.timestampStr || "")));
+          if (detailedChangeHistory.length > 1200) detailedChangeHistory = detailedChangeHistory.slice(0, 1200);
+          populateHistoryFilterDropdowns();
+          renderHistoryReviewTable();
+          if (!silentMode) showToast(`✅ Đã tải ${res.logs.length} bản ghi lịch sử từ Cloud (bổ sung ${added} mục mới)!`);
+        }
+      } catch (err) {
+        if (!silentMode) showToast("⚠️ Không tải được lịch sử Cloud — hãy kiểm tra Deploy Code.gs mới nhất.");
+      }
+    }
+
+    function printHistoryAuditReport() {
+      const rows = getFilteredAuditHistoryEntries();
+      if (rows.length === 0) {
+        showToast("⚠️ Không có dòng lịch sử nào trong bộ lọc để in báo cáo!");
+        return;
+      }
+      const info = getActivePgdInfo();
+      const userSel = document.getElementById("historyFilterUser");
+      const userLabel = (userSel && userSel.selectedIndex >= 0) ? userSel.options[userSel.selectedIndex].text : "Tất cả Mã User";
+      const fMonth = (document.getElementById("historyFilterMonth") && document.getElementById("historyFilterMonth").value) || "ALL";
+      const fFrom = (document.getElementById("historyFilterFromDate") && document.getElementById("historyFilterFromDate").value) || "";
+      const fTo = (document.getElementById("historyFilterToDate") && document.getElementById("historyFilterToDate").value) || "";
+      const periodText = (fFrom || fTo)
+        ? `Từ ngày ${fFrom || "..."} đến ngày ${fTo || "..."}`
+        : (fMonth !== "ALL" ? `Tháng ${fMonth.split("-")[1]}/${fMonth.split("-")[0]}` : "Tất cả thời gian");
+      const nowStr = new Date().toLocaleString("vi-VN");
+      const actor = getCurrentAuditActor06();
+
+      const bodyHtml = rows.map((it, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="font-family:monospace; white-space:nowrap;">${escapeHtml(it.timestampStr || "")}</td>
+          <td><strong>${escapeHtml(it.officerUser || "")}</strong><br/><span style="font-size:10px;color:#475569;">${escapeHtml(it.officerName || "")}</span></td>
+          <td style="white-space:nowrap;">${escapeHtml(it.sheetName || "")}</td>
+          <td>${escapeHtml(it.dgdName || "")}</td>
+          <td><strong>${escapeHtml(it.tenKh || "")}</strong>${it.soku ? `<br/><span style="font-family:monospace;font-size:10px;">${escapeHtml(it.soku)}</span>` : ""}</td>
+          <td style="text-align:right;font-family:monospace;">${it.soTien ? formatCurrencyVND(it.soTien) : ""}</td>
+          <td>${escapeHtml(it.description || "")}</td>
+        </tr>
+      `).join("");
+
+      const win = window.open("", "_blank");
+      if (!win) { showToast("⚠️ Trình duyệt đang chặn cửa sổ in popup!"); return; }
+      win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo Cáo Lịch Sử Tích Nhận 06/TD</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          body { font-family: "Times New Roman", serif; font-size: 12px; color: #0f172a; margin: 0; }
+          h2, h3 { margin: 2px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+          th, td { border: 1px solid #334155; padding: 4px 6px; vertical-align: top; }
+          th { background: #e2e8f0; font-weight: bold; text-align: center; }
+          .meta { margin-top: 6px; font-size: 11.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+          .sign-row { margin-top: 24px; display: flex; justify-content: space-around; text-align: center; page-break-inside: avoid; }
+        </style></head><body>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:6px;">
+          <div><strong>NGÂN HÀNG CHÍNH SÁCH XÃ HỘI</strong><br/>CHI NHÁNH TỈNH ĐIỆN BIÊN — ${escapeHtml(info.name.toUpperCase())}</div>
+          <div style="text-align:right;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br/>Độc lập - Tự do - Hạnh phúc</div>
+        </div>
+        <h2>BÁO CÁO NHẬT KÝ LỊCH SỬ TÍCH NHẬN MẪU 06/TD</h2>
+        <div style="text-align:center;font-style:italic;font-size:11.5px;">(Kỳ báo cáo: ${escapeHtml(periodText)} • Đối tượng: ${escapeHtml(userLabel)})</div>
+        <div class="meta">
+          <span><strong>Tổng số lượt thao tác:</strong> ${rows.length} lượt</span>
+          <span><strong>Thời điểm xuất báo cáo:</strong> ${escapeHtml(nowStr)}</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th style="width:32px;">STT</th>
+            <th style="width:115px;">Ngày giờ thực hiện</th>
+            <th style="width:135px;">Mã User &amp; Họ tên</th>
+            <th style="width:85px;">Tháng 06/TD</th>
+            <th style="width:105px;">Điểm GD</th>
+            <th style="width:155px;">Khách hàng &amp; Mã món vay</th>
+            <th style="width:85px;">Số tiền</th>
+            <th>Nội dung tích nhận / thay đổi</th>
+          </tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+        <div class="sign-row">
+          <div><strong>NGƯỜI LẬP BIỂU</strong><br/><em>(Ký, ghi rõ họ tên)</em><br/><br/><br/><br/><strong>${escapeHtml(actor.fullName)}</strong></div>
+          <div><strong>KIỂM SOÁT / KẾ TOÁN</strong><br/><em>(Ký, ghi rõ họ tên)</em><br/><br/><br/><br/></div>
+          <div><strong>GIÁM ĐỐC / LÃNH ĐẠO PGD</strong><br/><em>(Ký, đóng dấu)</em><br/><br/><br/><br/></div>
+        </div>
+        <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+      </body></html>`);
+      win.document.close();
+    }
+
+    function exportHistoryAuditXlsx() {
+      const rows = getFilteredAuditHistoryEntries();
+      if (rows.length === 0) { showToast("⚠️ Không có dữ liệu lịch sử để xuất Excel!"); return; }
+      if (typeof XLSX === "undefined") { showToast("⚠️ Chưa nạp thư viện XLSX!"); return; }
+      const aoa = [
+        ["STT", "Ngày giờ", "Mã User", "Họ tên", "Vai trò", "Tháng 06/TD", "Điểm GD", "Tên KH", "Mã món vay", "Số tiền", "Nội dung thao tác"]
+      ];
+      rows.forEach((it, idx) => {
+        aoa.push([idx + 1, it.timestampStr || "", it.officerUser || "", it.officerName || "", it.officerRole || "", it.sheetName || "", it.dgdName || "", it.tenKh || "", it.soku || "", Number(it.soTien || 0), it.description || ""]);
+      });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      XLSX.utils.book_append_sheet(wb, ws, "Lich_Su_Tich_Nhan");
+      XLSX.writeFile(wb, `Lich_Su_Tich_Nhan_06TD_${activePgdUnitCode}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`✅ Đã xuất Excel ${rows.length} dòng lịch sử tích nhận!`);
+    }
+
+    function openHistoryReviewModal() {
+      populateHistoryFilterDropdowns();
       renderHistoryReviewTable();
       document.getElementById("modalHistoryReview").classList.remove("hidden");
       document.getElementById("modalHistoryReview").classList.add("flex");
+      pullAuditLogsFromCloud(true);
     }
 
     function closeHistoryReviewModal() {
@@ -13818,21 +14622,11 @@ function openHistoryReviewModal() {
     function renderHistoryReviewTable() {
       const tbody = document.getElementById("historyReviewTableBody");
       if (!tbody) return;
-      const q = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
-      const fType = document.getElementById("historyFilterType").value;
-
-      const filtered = detailedChangeHistory.filter(item => {
-        if (fType !== "ALL" && item.category !== fType) return false;
-        if (q) {
-          const hay = `${item.tenKh} ${item.soku} ${item.dgdName} ${item.description} ${item.officerUser} ${item.sheetName}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      const filtered = getFilteredAuditHistoryEntries();
 
       const sumEl = document.getElementById("lblStorageSummary");
       if (sumEl) {
-        sumEl.textContent = `Đã lưu ${detailedChangeHistory.length} thao tác & ${Object.keys(signatureBank).length} mẫu chữ ký`;
+        sumEl.textContent = `Hiển thị ${filtered.length} / ${detailedChangeHistory.length} thao tác lịch sử & ${Object.keys(signatureBank).length} mẫu chữ ký`;
       }
 
       if (filtered.length === 0) {
@@ -14886,6 +15680,9 @@ function openHistoryReviewModal() {
         view = "grid";
         showToast("🔒 Chỉ Quản trị tổng (anhtoanvbsp@gmail.com) mới có quyền truy cập mục Quản trị!");
       }
+      if (view !== "grid" && typeof clearSearchInputsOnFilterSwitch === "function") {
+        clearSearchInputsOnFilterSwitch();
+      }
       const isMobileOnly = (window.innerWidth < 1024 && !document.body.classList.contains("force-desktop-view")) || document.body.classList.contains("force-mobile-view");
       if (isMobileOnly && view === "print06") {
         view = "grid";
@@ -14954,7 +15751,7 @@ function openHistoryReviewModal() {
       copyAppsScriptBackendCode, pushStateToCloudSync, pullStateFromCloudSync,
       exportQuickSyncJsonFile, importQuickSyncJsonFile, openOfficerLoginModal,
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
-      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser, openChangeSigPassModal, closeChangeSigPassModal, submitChangeSigPassword, openForgotSigPassModal, closeForgotSigPassModal, submitForgotSigPassword, openSendActivationPhoneModal, closeSendActivationPhoneModal, copyActivationMessageText, sendActivationViaZalo, sendActivationViaSms, sendActivationViaEmailFromModal, logoutCurrentActiveUser06, toggleExpandAdminSigAccountsModal, setAdminAccGroupFilter,
+      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser, openChangeSigPassModal, closeChangeSigPassModal, submitChangeSigPassword, openForgotSigPassModal, closeForgotSigPassModal, submitForgotSigPassword, openSendActivationPhoneModal, closeSendActivationPhoneModal, copyActivationMessageText, sendActivationViaZalo, sendActivationViaSms, sendActivationViaEmailFromModal, logoutCurrentActiveUser06, toggleExpandAdminSigAccountsModal, setAdminAccGroupFilter, clearSearchInputsOnFilterSwitch, pullAuditLogsFromCloud, printHistoryAuditReport, exportHistoryAuditXlsx, resetHistoryReviewFilters, switchQuickRowSigPage, fetchSigAssetFast06, canUserEditNoteAndWrongSig06,
       onFilterXaChange, populateToTruongFilterDropdown, saveExtraSheetsToLocalCache, removeSheetFromExtraLocalCache, restoreExtraSheetsFromLocalCacheSync, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
       toggleKeToanNhan, toggleCbtdNhan, resendActivationEmailById, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
@@ -15205,11 +16002,14 @@ function openHistoryReviewModal() {
       </div>
       <div class="p-4 space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung ghi chú (Kế toán / Quản trị):</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung ghi chú (Chỉ Cán bộ Kế toán được phép ghi &amp; đánh dấu Sai chữ ký):</label>
           <textarea id="rowNoteEditorTextarea" rows="4" placeholder="Nhập nội dung ghi chú cho hộ vay này..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
         </div>
         <div id="rowNoteEditorSigActions" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-          <button type="button" id="btnRowNoteMarkWrongSig" onclick="markWrongSigFromNoteModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold cursor-pointer">⚠️ Đánh dấu Sai chữ ký</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnRowNoteMarkWrongSig" onclick="markWrongSigFromNoteModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold cursor-pointer">⚠️ Đánh dấu Sai chữ ký</button>
+            <button type="button" id="btnRowNoteCompleteWrongSig" onclick="completeWrongSigFromNoteModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer" title="CBTD đã bàn giao 06/TD đúng chữ ký: cập nhật lại ngày BG, báo xanh và xóa ghi chú">✅ Đã hoàn thiện mục sai chữ ký</button>
+          </div>
           <button type="button" id="btnRowNoteClear" onclick="clearNoteFromNoteModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 text-xs font-bold cursor-pointer">🗑️ Xóa ghi chú</button>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
@@ -15275,7 +16075,7 @@ function openHistoryReviewModal() {
         const r = findRowByIdGlobal(rowId);
         if (!r) return;
         activeNoteEditorRowId = rowId;
-        const canEdit = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
+        const canEdit = (typeof canUserEditNoteAndWrongSig06 === "function") ? canUserEditNoteAndWrongSig06(r) : false;
         const modal = document.getElementById("rowNoteEditorModal");
         const sub = document.getElementById("rowNoteEditorSubtitle");
         const ta = document.getElementById("rowNoteEditorTextarea");
@@ -15289,6 +16089,10 @@ function openHistoryReviewModal() {
         }
         if (btnSave) btnSave.classList.toggle("hidden", !canEdit);
         if (actRow) actRow.classList.toggle("hidden", !canEdit);
+        const btnComplete = document.getElementById("btnRowNoteCompleteWrongSig");
+        const sigCur = signatureBank[r.ma_mon_vay];
+        const hasIssue = Boolean((sigCur && sigCur.status === "mismatch") || (r.ghi_chu && String(r.ghi_chu).trim() !== ""));
+        if (btnComplete) btnComplete.classList.toggle("hidden", !(canEdit && hasIssue));
         if (modal) modal.classList.remove("hidden");
         if (canEdit && ta) setTimeout(() => ta.focus(), 60);
       };
@@ -15301,15 +16105,22 @@ function openHistoryReviewModal() {
 
       window.saveNoteFromNoteModal = function() {
         if (!activeNoteEditorRowId) return;
-        const canEdit = isAdminMode || (currentSigUserSession && currentSigUserSession.role === "kt");
-        if (!canEdit) { showToast("🔒 Chỉ Kế toán hoặc Quản trị mới được sửa ghi chú!"); return; }
-        const ta = document.getElementById("rowNoteEditorTextarea");
-        const val = ta ? ta.value.trim() : "";
         const r = findRowByIdGlobal(activeNoteEditorRowId);
         if (!r) return;
+        const canEdit = (typeof canUserEditNoteAndWrongSig06 === "function") ? canUserEditNoteAndWrongSig06(r) : false;
+        if (!canEdit) { showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền ghi Ghi chú!"); return; }
+        const ta = document.getElementById("rowNoteEditorTextarea");
+        const val = ta ? ta.value.trim() : "";
         r.ghi_chu = val;
         if (typeof recordAndSaveChange === "function") {
           recordAndSaveChange("ghi_chu", r, val ? ("Cập nhật ghi chú: " + val) : "Đã xóa ghi chú");
+        }
+        if (val && (val.toLowerCase().includes("sai chữ ký") || val.toLowerCase().includes("ký sai"))) {
+          if (!signatureBank[r.ma_mon_vay]) signatureBank[r.ma_mon_vay] = { refSigDataUrl: "", actualSigDataUrl: "", wrongSigDataUrl: "", status: "mismatch", fileName: "" };
+          else signatureBank[r.ma_mon_vay].status = "mismatch";
+          if (typeof autoNotifyCbtdAndHoiOnWrongSig06 === "function") {
+            autoNotifyCbtdAndHoiOnWrongSig06(r, val);
+          }
         }
         window.closeRowNoteEditorModal();
         renderCurrentSheet();
@@ -15320,6 +16131,10 @@ function openHistoryReviewModal() {
         if (!activeNoteEditorRowId) return;
         const r = findRowByIdGlobal(activeNoteEditorRowId);
         if (!r) return;
+        if (typeof canUserEditNoteAndWrongSig06 === "function" && !canUserEditNoteAndWrongSig06(r)) {
+          showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền xóa Ghi chú!");
+          return;
+        }
         if (typeof clearRowGhiChuAndWrongSig === "function") {
           clearRowGhiChuAndWrongSig(r.id, r.ma_mon_vay);
         } else {
@@ -15329,12 +16144,36 @@ function openHistoryReviewModal() {
         window.closeRowNoteEditorModal();
       };
 
+      window.completeWrongSigForRow06 = function(rowId) {
+        const r = findRowByIdGlobal(rowId);
+        if (!r) return;
+        if (typeof canUserEditNoteAndWrongSig06 === "function" && !canUserEditNoteAndWrongSig06(r)) {
+          showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền xác nhận Đã hoàn thiện mục sai chữ ký!");
+          return;
+        }
+        if (typeof quickSetSigVerdict === "function") {
+          quickSetSigVerdict(r.ma_mon_vay, "matched");
+        }
+      };
+
+      window.completeWrongSigFromNoteModal = function() {
+        if (!activeNoteEditorRowId) return;
+        window.completeWrongSigForRow06(activeNoteEditorRowId);
+        window.closeRowNoteEditorModal();
+      };
+
       window.markWrongSigFromNoteModal = function() {
         if (!activeNoteEditorRowId) return;
         const r = findRowByIdGlobal(activeNoteEditorRowId);
         if (!r) return;
+        if (typeof canUserEditNoteAndWrongSig06 === "function" && !canUserEditNoteAndWrongSig06(r)) {
+          showToast("🔒 Chỉ Cán bộ Kế toán mới được quyền đánh dấu Sai chữ ký!");
+          return;
+        }
+        const ta = document.getElementById("rowNoteEditorTextarea");
+        const typedNote = ta ? ta.value.trim() : "";
         if (typeof quickSetSigVerdict === "function") {
-          quickSetSigVerdict(r.ma_mon_vay, "mismatch");
+          quickSetSigVerdict(r.ma_mon_vay, "mismatch", typedNote);
         }
         window.closeRowNoteEditorModal();
       };
