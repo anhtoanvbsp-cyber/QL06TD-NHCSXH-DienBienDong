@@ -655,6 +655,9 @@
       <button id="btnCompactPgdAdminManage" type="button" onclick="openAdminSigAccountsModal()" class="hidden px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer" title="Quản trị PGD: Duyệt &amp; phân quyền cán bộ trong PGD">
         🛡️ Phân quyền PGD
       </button>
+      <button id="btnCompactPgdAdminBackup" type="button" onclick="openPgdBackupModal()" class="hidden px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold cursor-pointer" title="Sao lưu dữ liệu 06/TD của PGD về máy tính">
+        💾 Sao lưu
+      </button>
       <button id="btnCompactChangeSigPass" type="button" onclick="openChangeSigPassModal()" class="hidden px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold cursor-pointer" title="Đổi mật khẩu tài khoản của bạn">
         🔑 Đổi MK
       </button>
@@ -780,6 +783,9 @@
         </button>
         <button id="navTabPermissions" type="button" onclick="openAdminSigAccountsModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm border border-indigo-300/50 transition cursor-pointer" title="Xem toàn bộ user đăng nhập &amp; điều chỉnh quyền hạn">
           👥 Phân quyền <span id="navTabPermCount" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button id="navTabPgdBackup" type="button" onclick="openPgdBackupModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 hover:bg-teal-500 text-white shadow-sm border border-teal-300/50 transition cursor-pointer" title="Lãnh đạo PGD (Quản trị PGD): Sao lưu toàn bộ dữ liệu 06/TD về máy tính">
+          💾 Sao lưu về máy
         </button>
         <div id="headerSigAuthGuestBtns" class="inline-flex items-center gap-1.5">
           <button type="button" onclick="openSigAuthGateModal('', 'login')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition cursor-pointer">
@@ -2910,6 +2916,37 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     </div>
   </div>
 
+  <!-- MODAL SAO LƯU DỮ LIỆU PGD VỀ MÁY (DÀNH CHO LÃNH ĐẠO PGD / QUẢN TRỊ PGD & QUẢN TRỊ TỔNG) -->
+  <div id="pgdBackupModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-900 to-emerald-800 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">💾 Sao Lưu Dữ Liệu 06/TD Về Máy Tính</h3>
+          <p id="pgdBackupUnitSub" class="text-[11px] text-teal-100 mt-0.5">Dành cho Lãnh đạo PGD được trao quyền Quản trị</p>
+        </div>
+        <button type="button" onclick="closePgdBackupModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <div id="pgdBackupStatsBox" class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 text-teal-950 font-semibold leading-relaxed"></div>
+        <button type="button" onclick="exportQuickSyncJsonFile()" class="w-full py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+          💾 Tải File Sao Lưu Toàn Bộ PGD (.json)
+        </button>
+        <button type="button" onclick="exportAllSheetsXlsx()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+          📗 Xuất Toàn Bộ Các Tháng Ra Excel (.xlsx)
+        </button>
+        <button type="button" onclick="exportCurrentSheetXlsx()" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+          📅 Xuất Tháng Đang Mở Ra Excel (.xlsx)
+        </button>
+        <button type="button" onclick="exportHistoryAuditXlsx()" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+          📜 Xuất Nhật Ký Lịch Sử Tích Nhận (.xlsx)
+        </button>
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="closePgdBackupModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL ĐỔI MẬT KHẨU NGƯỜI DÙNG -->
   <div id="changeSigPassModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 no-print">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -4905,26 +4942,30 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         sourceRows.forEach(r => { if (r && r._matchedSheetName) delete r._matchedSheetName; });
       }
 
+      const isGlobalKeywordSearch = q.length >= 2;
       return sourceRows.filter(r => {
-        if (fXa !== "ALL" && r.xa_code !== fXa) return false;
-        if (fDgd !== "ALL" && r.dgd_name !== fDgd) return false;
-        if (fTt !== "ALL" && String(r.to_truong || "").trim().toLowerCase() !== fTt) return false;
-        if (fHdt !== "ALL") {
-          if (normalizeHdtCode(r.hdt) !== normalizeHdtCode(fHdt)) return false;
+        // Khi tìm kiếm từ khóa liên sheet (>= 2 ký tự): tìm trên toàn bộ phạm vi được phép (không bị khóa bởi bộ lọc Xã/ĐGD/Tổ trưởng đang chọn trước đó)
+        if (!isGlobalKeywordSearch) {
+          if (fXa !== "ALL" && r.xa_code !== fXa) return false;
+          if (fDgd !== "ALL" && r.dgd_name !== fDgd) return false;
+          if (fTt !== "ALL" && String(r.to_truong || "").trim().toLowerCase() !== fTt) return false;
+          if (fHdt !== "ALL") {
+            if (normalizeHdtCode(r.hdt) !== normalizeHdtCode(fHdt)) return false;
+          }
+          if (fProg !== "ALL") {
+            const p = (r.chuong_trinh || "").toUpperCase();
+            if (fProg === "HONGHEO" && p !== "HONGHEO" && p !== "HN") return false;
+            else if (fProg === "HSXVKK" && !p.includes("SX")) return false;
+            else if (fProg === "NSVSMT" && !p.includes("NSVSMT")) return false;
+            else if (fProg === "HCN" && !p.includes("HCN")) return false;
+            else if (!["HONGHEO", "HSXVKK", "NSVSMT", "HCN"].includes(fProg) && p !== fProg) return false;
+          }
+          const sig = signatureBank[r.ma_mon_vay];
+          const hasWrongSig = sig && sig.status === "mismatch";
+          if (fStatus === "received" && !r.ke_toan_nhan) return false;
+          if (fStatus === "pending" && r.ke_toan_nhan) return false;
+          if (fStatus === "error" && !( (r.ghi_chu && r.ghi_chu.trim() !== "") || hasWrongSig )) return false;
         }
-        if (fProg !== "ALL") {
-          const p = (r.chuong_trinh || "").toUpperCase();
-          if (fProg === "HONGHEO" && p !== "HONGHEO" && p !== "HN") return false;
-          else if (fProg === "HSXVKK" && !p.includes("SX")) return false;
-          else if (fProg === "NSVSMT" && !p.includes("NSVSMT")) return false;
-          else if (fProg === "HCN" && !p.includes("HCN")) return false;
-          else if (!["HONGHEO", "HSXVKK", "NSVSMT", "HCN"].includes(fProg) && p !== fProg) return false;
-        }
-        const sig = signatureBank[r.ma_mon_vay];
-        const hasWrongSig = sig && sig.status === "mismatch";
-        if (fStatus === "received" && !r.ke_toan_nhan) return false;
-        if (fStatus === "pending" && r.ke_toan_nhan) return false;
-        if (fStatus === "error" && !( (r.ghi_chu && r.ghi_chu.trim() !== "") || hasWrongSig )) return false;
 
         if (q) {
           const hay = `${r.ten_kh} ${r.ma_kh} ${r.ma_mon_vay} ${r.to_truong} ${r.dgd_name} ${r.xa_name} ${r.ghi_chu} ${r._matchedSheetName || ""}`.toLowerCase();
@@ -5623,6 +5664,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       }
       const navPermBtn = document.getElementById("navTabPermissions");
       if (navPermBtn) navPermBtn.classList.toggle("hidden", !canManageAccs);
+      const navBackupBtn = document.getElementById("navTabPgdBackup");
+      if (navBackupBtn) navBackupBtn.classList.toggle("hidden", !canManageAccs);
+      const compactBackupBtn = document.getElementById("btnCompactPgdAdminBackup");
+      if (compactBackupBtn) compactBackupBtn.classList.toggle("hidden", !canManageAccs);
       const navPermCnt = document.getElementById("navTabPermCount");
       if (navPermCnt) {
         const pgdScope = getPgdAdminScopeUnit06Td();
@@ -6014,6 +6059,31 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         showToast("⚠️ Chưa kết nối được API gửi mail v22 — hãy dán 06TD_AppsScript_v22.gs, chạy capQuyenGuiEmail() rồi Triển khai bản mới!");
         return { ok: false, message: e.message };
       }
+    }
+
+    function openPgdBackupModal() {
+      if (!canManageSigAccounts06Td()) {
+        showToast("🔒 Chỉ Lãnh đạo PGD (Quản trị PGD) hoặc Quản trị tổng mới được sao lưu dữ liệu về máy!");
+        return;
+      }
+      const modal = document.getElementById("pgdBackupModal");
+      if (!modal) return;
+      const info = getActivePgdInfo();
+      const sub = document.getElementById("pgdBackupUnitSub");
+      if (sub) sub.textContent = `${info.name} (${info.code})`;
+      const stats = document.getElementById("pgdBackupStatsBox");
+      if (stats) {
+        const monthlySheets = (appSheets || []).filter(s => s && !String(s.name || "").toLowerCase().includes("sai sót"));
+        const totalLoans = monthlySheets.reduce((acc, s) => acc + ((s.rows && s.rows.length) || 0), 0);
+        const totalRec = monthlySheets.reduce((acc, s) => acc + ((s.rows || []).filter(r => r.ke_toan_nhan).length), 0);
+        stats.innerHTML = `🏛️ Đơn vị: <strong>${escapeHtml(info.name)} (${escapeHtml(info.code)})</strong><br/>📚 Số bảng tháng: <strong>${monthlySheets.length} tháng</strong> • Tổng món vay: <strong>${totalLoans} món</strong> (Đã nhận KT: <strong class="text-emerald-700">${totalRec}</strong>)`;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closePgdBackupModal() {
+      const modal = document.getElementById("pgdBackupModal");
+      if (modal) modal.classList.add("hidden");
     }
 
     // --- ĐỔI MẬT KHẨU & QUÊN MẬT KHẨU NGƯỜI DÙNG ---
@@ -15751,7 +15821,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       copyAppsScriptBackendCode, pushStateToCloudSync, pullStateFromCloudSync,
       exportQuickSyncJsonFile, importQuickSyncJsonFile, openOfficerLoginModal,
       closeOfficerLoginModal, confirmOfficerLogin, quickSwitchOfficerAccount, addNewOfficerAccount,
-      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser, openChangeSigPassModal, closeChangeSigPassModal, submitChangeSigPassword, openForgotSigPassModal, closeForgotSigPassModal, submitForgotSigPassword, openSendActivationPhoneModal, closeSendActivationPhoneModal, copyActivationMessageText, sendActivationViaZalo, sendActivationViaSms, sendActivationViaEmailFromModal, logoutCurrentActiveUser06, toggleExpandAdminSigAccountsModal, setAdminAccGroupFilter, clearSearchInputsOnFilterSwitch, pullAuditLogsFromCloud, printHistoryAuditReport, exportHistoryAuditXlsx, resetHistoryReviewFilters, switchQuickRowSigPage, fetchSigAssetFast06, canUserEditNoteAndWrongSig06,
+      switchActivePgdUnit, onAdminAccPgdUnitChange, applyActivePgdBranding, populateXaFilterDropdowns, getActivePgdInfo, getHierarchyForUnit, normalizePgdUnitCode, isUserAuthenticated06Td, canSwitchActivePgdUnit, enforceMandatoryLoginGate, openAdminAuthFromGate, buildAuthCredentialsPayload, isSuperAdmin06Td, isPgdAdmin06Td, getPgdAdminScopeUnit06Td, canManageSigAccounts06Td, onSigRegRoleChange, isHoiScopedUser06Td, isRowVisibleToCurrentUser, getVisibleRowsForSheet, getScopedHierarchyForCurrentUser, syncHdtFilterForCurrentUser, openChangeSigPassModal, closeChangeSigPassModal, submitChangeSigPassword, openForgotSigPassModal, closeForgotSigPassModal, submitForgotSigPassword, openSendActivationPhoneModal, closeSendActivationPhoneModal, copyActivationMessageText, sendActivationViaZalo, sendActivationViaSms, sendActivationViaEmailFromModal, logoutCurrentActiveUser06, toggleExpandAdminSigAccountsModal, setAdminAccGroupFilter, clearSearchInputsOnFilterSwitch, pullAuditLogsFromCloud, printHistoryAuditReport, exportHistoryAuditXlsx, resetHistoryReviewFilters, switchQuickRowSigPage, fetchSigAssetFast06, canUserEditNoteAndWrongSig06, openPgdBackupModal, closePgdBackupModal,
       onFilterXaChange, populateToTruongFilterDropdown, saveExtraSheetsToLocalCache, removeSheetFromExtraLocalCache, restoreExtraSheetsFromLocalCacheSync, resetFilters, quickFilterStatus, renderCurrentSheet,
       toggleCommuneCollapse, toggleDgdCollapse, updateCell, updateAmountCell,
       toggleKeToanNhan, toggleCbtdNhan, resendActivationEmailById, markEntireDgdReceived, batchMarkReceived, deleteLoanRow,
