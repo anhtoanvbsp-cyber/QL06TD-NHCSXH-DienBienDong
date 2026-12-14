@@ -17224,14 +17224,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
   <div id="ghiChuFloatingTooltip" class="hidden fixed z-[9999] max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-rose-400/70 p-2.5 pointer-events-none leading-relaxed"></div>
 
   <!-- Daily Auto-Backup 1-Click Reminder Banner -->
-  <div id="dailyBackupPromptBanner" class="hidden fixed bottom-4 right-4 z-[9990] max-w-sm bg-emerald-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-3 flex items-center gap-3 no-print">
-    <div class="text-xl">💾</div>
-    <div class="flex-1 min-w-0">
+  <div id="dailyBackupPromptBanner" class="hidden fixed bottom-4 right-16 z-[9990] max-w-md bg-emerald-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-3 flex flex-wrap items-center gap-2.5 no-print">
+    <div class="text-xl flex-shrink-0">💾</div>
+    <div class="flex-1 min-w-[150px]">
       <div class="text-xs font-extrabold text-emerald-300">Chưa sao lưu dữ liệu hôm nay</div>
       <div id="dailyBackupPromptDesc" class="text-[11px] text-emerald-100 leading-snug">Bấm để lưu tự động vào ổ đĩa đã chọn</div>
     </div>
-    <button type="button" onclick="runDailyBackupNow(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold flex-shrink-0 cursor-pointer">Lưu ngay</button>
-    <button type="button" onclick="document.getElementById('dailyBackupPromptBanner').classList.add('hidden')" class="text-white/70 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <button type="button" onclick="runDailyBackupNow(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold cursor-pointer">Lưu ngay</button>
+      <button type="button" onclick="exitDailyBackupMode06()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer" title="Tắt hẳn chế độ tự động nhắc sao lưu">🚪 Thoát sao lưu</button>
+      <button type="button" onclick="dismissDailyBackupBannerToday06()" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-xs font-bold flex items-center justify-center cursor-pointer" title="Ẩn nhắc nhở hôm nay">✕</button>
+    </div>
   </div>
 
   <!-- Modal chỉnh sửa Ghi chú (Kế toán / Quản trị) -->
@@ -17661,11 +17664,30 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         return false;
       };
 
+      window.exitDailyBackupMode06 = function() {
+        const cfg = loadDailyBackupConfig();
+        cfg.enabled = false;
+        cfg.dismissedDate = getTodayYMD();
+        persistDailyBackupConfig(cfg);
+        const banner = document.getElementById("dailyBackupPromptBanner");
+        if (banner) banner.classList.add("hidden");
+        renderDailyBackupUI();
+        showToast("✅ Đã thoát chế độ tự động sao lưu! (Anh có thể bật lại trong mục Quản trị khi cần)");
+      };
+
+      window.dismissDailyBackupBannerToday06 = function() {
+        const cfg = loadDailyBackupConfig();
+        cfg.dismissedDate = getTodayYMD();
+        persistDailyBackupConfig(cfg);
+        const banner = document.getElementById("dailyBackupPromptBanner");
+        if (banner) banner.classList.add("hidden");
+      };
+
       async function checkAndRunAutoDailyBackup() {
         const cfg = loadDailyBackupConfig();
         if (!cfg.enabled || !cfg.folderName) return;
         const today = getTodayYMD();
-        if (cfg.lastBackupDate === today) return;
+        if (cfg.lastBackupDate === today || cfg.dismissedDate === today) return;
         const now = new Date();
         const hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
         if (cfg.autoTime && hm < cfg.autoTime && cfg.lastBackupDate) return;
