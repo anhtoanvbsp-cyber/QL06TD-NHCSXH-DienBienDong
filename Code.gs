@@ -1533,6 +1533,117 @@ function forgotSigUserPasswordServer(identifier, adminEmail) {
   }
 }
 
+// --- GÓI UPLOAD TRƯỚC CHỮ KÝ TẠI ĐIỂM GIAO DỊCH (CHỤP TRƯỚC -> HÔM SAU KẾ TOÁN GẮN MÃ MÓN VAY LÀM CHỮ KÝ GỐC) ---
+function getPreSigPropKey06(unitCode) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  return "PRE_SIG_PACK_" + uc;
+}
+
+function loadPreSigPackServer(unitCode) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var raw = PropertiesService.getScriptProperties().getProperty(getPreSigPropKey06(uc));
+  if (!raw) return [];
+  try {
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function savePreSigPackServer(unitCode, list) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var trimmed = Array.isArray(list) ? list.slice(0, 400) : [];
+  PropertiesService.getScriptProperties().setProperty(getPreSigPropKey06(uc), JSON.stringify(trimmed));
+  return trimmed;
+}
+
+function addPreSigItemServer(unitCode, itemObj) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  if (!itemObj || !itemObj.id || !itemObj.assetId) {
+    return { status: "error", message: "Thiếu mã ảnh chữ ký upload trước." };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var rec = {
+      id: String(itemObj.id),
+      assetId: String(itemObj.assetId),
+      xaCode: String(itemObj.xaCode || ""),
+      xaName: String(itemObj.xaName || ""),
+      dgdName: String(itemObj.dgdName || ""),
+      loanHint: String(itemObj.loanHint || "").trim(),
+      customerHint: String(itemObj.customerHint || "").trim(),
+      fileName: String(itemObj.fileName || "pre_sig.jpg"),
+      uploadedBy: String(itemObj.uploadedBy || ""),
+      uploadedByName: String(itemObj.uploadedByName || ""),
+      uploadedAt: String(itemObj.uploadedAt || new Date().toISOString()),
+      linkedSoku: "",
+      linkedTenKh: "",
+      linkedBy: "",
+      linkedAt: ""
+    };
+    list.unshift(rec);
+    savePreSigPackServer(uc, list);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, item: rec, total: list.length };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function linkPreSigItemServer(unitCode, itemId, soku, tenKh, actorName, authInfo) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  if (!authInfo || authInfo.isAdmin || !authInfo.user || authInfo.user.role !== "kt") {
+    return { status: "denied", message: "🔒 Chỉ Cán bộ Kế toán mới được quyền gắn chữ ký upload trước vào món giải ngân!" };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var found = null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(itemId)) {
+        list[i].linkedSoku = String(soku || "").trim();
+        list[i].linkedTenKh = String(tenKh || "").trim();
+        list[i].linkedBy = String(actorName || authInfo.user.fullName || authInfo.user.username || "Kế toán");
+        list[i].linkedAt = new Date().toISOString();
+        found = list[i];
+        break;
+      }
+    }
+    if (!found) return { status: "error", message: "Không tìm thấy ảnh chữ ký trong gói ĐGD." };
+    savePreSigPackServer(uc, list);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, item: found };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deletePreSigItemServer(unitCode, itemId, authInfo) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var isKtOrAdm = authInfo && (authInfo.isAdmin || (authInfo.user && (authInfo.user.role === "kt" || authInfo.user.role === "admin_pgd")));
+  if (!isKtOrAdm) {
+    return { status: "denied", message: "🔒 Chỉ Kế toán hoặc Quản trị mới được xóa ảnh trong gói Upload trước." };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var next = list.filter(function(x) { return String(x.id) !== String(itemId); });
+    savePreSigPackServer(uc, next);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, total: next.length };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // --- NHẬT KÝ LỊCH SỬ TÍCH NHẬN THEO MÃ USER (LƯU TRÊN GOOGLE SHEET LICH_SU_TICH_NHAN) ---
 function appendAuditLogServer(unitCode, entry) {
   var uc = normalizeUnitCode06(unitCode, true);
@@ -1897,6 +2008,59 @@ function loadSigAssetIndexServer(unitCode) {
   return {};
 }
 
+function getSigAssetCachePrefixServer(uc, assetId) {
+  return "SIGC_" + uc + "_" + String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(-60);
+}
+
+function writeSigAssetToScriptCacheServer(uc, assetId, content) {
+  try {
+    if (!content || content.length > 480000) return;
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var partLen = 90000;
+    var parts = Math.ceil(content.length / partLen);
+    var kv = {};
+    kv[prefix + "_n"] = String(parts);
+    for (var i = 0; i < parts; i++) {
+      kv[prefix + "_" + i] = content.substring(i * partLen, (i + 1) * partLen);
+    }
+    cache.putAll(kv, 21600); // Cache 6 giờ trong RAM Apps Script
+  } catch (e) {}
+}
+
+function readSigAssetFromScriptCacheServer(uc, assetId) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var nStr = cache.get(prefix + "_n");
+    if (!nStr) return "";
+    var n = Number(nStr || 0);
+    if (n <= 0 || n > 10) return "";
+    var keys = [];
+    for (var i = 0; i < n; i++) keys.push(prefix + "_" + i);
+    var map = cache.getAll(keys);
+    var out = "";
+    for (var j = 0; j < n; j++) {
+      var seg = map[keys[j]];
+      if (!seg) return "";
+      out += seg;
+    }
+    return out;
+  } catch (e) {
+    return "";
+  }
+}
+
+function clearSigAssetScriptCacheServer(uc, assetId) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var keys = [prefix + "_n"];
+    for (var i = 0; i < 8; i++) keys.push(prefix + "_" + i);
+    cache.removeAll(keys);
+  } catch (e) {}
+}
+
 function saveSigAssetToDriveServer(parsed, unitCode) {
   var uc = normalizeUnitCode06(unitCode || (parsed && (parsed.unitCode || parsed.unit)), true);
   var lock = LockService.getScriptLock();
@@ -1956,6 +2120,7 @@ function saveSigAssetToDriveServer(parsed, unitCode) {
     };
     PropertiesService.getScriptProperties().setProperty(getSigAssetIndexPropKey(uc), JSON.stringify(idx));
     PropertiesService.getScriptProperties().deleteProperty("LAST_SIG_UPLOAD_ERR");
+    writeSigAssetToScriptCacheServer(uc, assetId, dataUrl);
     return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, assetId: assetId, rowNum: targetRow };
   } catch (err) {
     try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
@@ -1965,30 +2130,62 @@ function saveSigAssetToDriveServer(parsed, unitCode) {
   }
 }
 
-function getSigAssetChunkServer(assetId, chunkIdx, unitCode) {
+function getSigAssetChunkServer(assetId, chunkIdx, unitCode, returnFull) {
   var uc = normalizeUnitCode06(unitCode, true);
   try {
     var id = String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
-    var sh = getOrCreateSigAssetSheetServer(uc, false);
-    if (!sh) return { status: "not_found" };
-    var lastRow = sh.getLastRow();
-    if (lastRow < 2) return { status: "not_found" };
-    var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-    var foundRow = -1;
-    for (var r = 0; r < idCol.length; r++) {
-      if (String(idCol[r][0] || "") === id) {
-        foundRow = r + 2;
-        break;
+    var content = readSigAssetFromScriptCacheServer(uc, id);
+    if (!content) {
+      var sh = getOrCreateSigAssetSheetServer(uc, false);
+      if (!sh) return { status: "not_found" };
+      var lastRow = sh.getLastRow();
+      if (lastRow < 2) return { status: "not_found" };
+
+      var row = null;
+      // Đọc thẳng theo rowNum trong SIG_ASSET_INDEX (nhanh hơn 5-10 lần so với quét cả cột A)
+      try {
+        var idx = loadSigAssetIndexServer(uc);
+        var hintRow = idx && idx[id] ? Number(idx[id].rowNum || 0) : 0;
+        if (hintRow >= 2 && hintRow <= lastRow) {
+          var tryRow = sh.getRange(hintRow, 1, 1, 18).getValues()[0];
+          if (String(tryRow[0] || "") === id) row = tryRow;
+        }
+      } catch (eHint) {}
+
+      if (!row) {
+        var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+        var foundRow = -1;
+        for (var r = 0; r < idCol.length; r++) {
+          if (String(idCol[r][0] || "") === id) {
+            foundRow = r + 2;
+            break;
+          }
+        }
+        if (foundRow === -1) return { status: "not_found" };
+        row = sh.getRange(foundRow, 1, 1, 18).getValues()[0];
       }
+
+      var totalParts = Math.min(10, Math.max(1, Number(row[7] || 1)));
+      content = "";
+      for (var p = 0; p < totalParts; p++) {
+        content += String(row[8 + p] || "");
+      }
+      if (!content) return { status: "not_found" };
+      writeSigAssetToScriptCacheServer(uc, id, content);
     }
-    if (foundRow === -1) return { status: "not_found" };
-    var row = sh.getRange(foundRow, 1, 1, 18).getValues()[0];
-    var totalParts = Math.min(10, Math.max(1, Number(row[7] || 1)));
-    var content = "";
-    for (var p = 0; p < totalParts; p++) {
-      content += String(row[8 + p] || "");
+
+    if (String(returnFull || "") === "1" || returnFull === true) {
+      return {
+        status: "ok",
+        version: SCRIPT_VERSION,
+        unitCode: uc,
+        full: true,
+        chunk: 0,
+        totalChunks: 1,
+        data: content
+      };
     }
-    if (!content) return { status: "not_found" };
+
     var totalChunks = Math.max(1, Math.ceil(content.length / SIG_ASSET_CHUNK_SIZE));
     var c = Math.max(0, Number(chunkIdx || 0));
     var start = c * SIG_ASSET_CHUNK_SIZE;
@@ -2027,6 +2224,7 @@ function deleteSigAssetFromDriveServer(assetId, unitCode) {
     var idx = loadSigAssetIndexServer(uc);
     delete idx[id];
     PropertiesService.getScriptProperties().setProperty(getSigAssetIndexPropKey(uc), JSON.stringify(idx));
+    clearSigAssetScriptCacheServer(uc, id);
     return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, deleted: id };
   } catch (err) {
     return { status: "error", message: String(err) };
@@ -2366,6 +2564,34 @@ function doGet(e) {
     }
   }
 
+  if (p.api === "pre_sig_list") {
+    var accChkPreL = verifyUnitAccessServer(p, uc);
+    if (!accChkPreL.ok) return outputJsonOrJsonp(accChkPreL, cb);
+    return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, items: loadPreSigPackServer(uc) }, cb);
+  }
+
+  if (p.api === "pre_sig_add" && p.item) {
+    var accChkPreA = verifyUnitAccessServer(p, uc);
+    if (!accChkPreA.ok) return outputJsonOrJsonp(accChkPreA, cb);
+    try {
+      return outputJsonOrJsonp(addPreSigItemServer(uc, JSON.parse(p.item)), cb);
+    } catch (ePreA) {
+      return outputJsonOrJsonp({ status: "error", message: String(ePreA) }, cb);
+    }
+  }
+
+  if (p.api === "pre_sig_link" && p.id && p.soku) {
+    var accChkPreK = verifyUnitAccessServer(p, uc);
+    if (!accChkPreK.ok) return outputJsonOrJsonp(accChkPreK, cb);
+    return outputJsonOrJsonp(linkPreSigItemServer(uc, p.id, p.soku, p.tenKh || "", p.actor || "", accChkPreK), cb);
+  }
+
+  if (p.api === "pre_sig_delete" && p.id) {
+    var accChkPreD = verifyUnitAccessServer(p, uc);
+    if (!accChkPreD.ok) return outputJsonOrJsonp(accChkPreD, cb);
+    return outputJsonOrJsonp(deletePreSigItemServer(uc, p.id, accChkPreD), cb);
+  }
+
   if (p.api === "chat_messages") {
     var accChkChat = verifyUnitAccessServer(p, uc);
     if (!accChkChat.ok) return outputJsonOrJsonp(accChkChat, cb);
@@ -2403,7 +2629,7 @@ function doGet(e) {
   if (p.api === "sig_asset_get" && p.id) {
     var accChkGet = verifyUnitAccessServer(p, uc);
     if (!accChkGet.ok) return outputJsonOrJsonp(accChkGet, cb);
-    return outputJsonOrJsonp(getSigAssetChunkServer(p.id, p.chunk || 0, uc), cb);
+    return outputJsonOrJsonp(getSigAssetChunkServer(p.id, p.chunk || 0, uc, p.full || "0"), cb);
   }
 
   if (p.api === "sig_asset_exists" && p.id) {
