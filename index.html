@@ -1292,14 +1292,14 @@
 
     <!-- MAIN SPLIT WORKSPACE: LEFT = 1 BẢNG CHỮ KÝ CHUNG CỦA ĐIỂM GIAO DỊCH | RIGHT = 1 MẪU BIỂU DANH SÁCH CHỮ KÝ TẤT CẢ THÀNH VIÊN -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1">
-      <!-- Left 5 Cols: 1 Master Uploaded Signature Sheet of the Transaction Point -->
-      <div id="dgdMasterPanelBox" class="xl:col-span-12 bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col">
+      <!-- Master Uploaded Signature Sheet of the Transaction Point (Full width mặc định) -->
+      <div id="dgdMasterPanelBox" style="grid-column: 1 / -1;" class="col-span-12 bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 mb-2.5">
           <div>
             <span class="px-2 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-900 rounded">1 BẢNG CHỮ KÝ CHUNG CỦA ĐIỂM GIAO DỊCH</span>
             <h3 id="dgdMasterSheetTitle" class="text-sm font-extrabold text-slate-900 mt-0.5">Bảng chữ ký tất cả thành viên — ĐGD Luân Giói (Thang 9 2026)</h3>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <label class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-sm">
               📤 Tải File PDF, JPG, PNG
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onchange="handleUploadDgdMasterSignatureSheet(event)" class="hidden">
@@ -1315,12 +1315,16 @@
         </div>
 
         <!-- Page Navigation if Multi-Page PDF is uploaded for the Điểm Giao Dịch -->
-        <div id="dgdMasterPdfControls" class="hidden items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg mb-2 text-xs">
-          <span id="dgdMasterFileName" class="font-semibold text-teal-900 truncate max-w-[220px]">Bang_Chu_Ky_DGD.pdf</span>
-          <div class="flex items-center gap-1.5">
-            <button onclick="changeDgdMasterPdfPage(-1)" class="px-2 py-0.5 bg-white rounded border border-slate-300 font-bold">◀</button>
-            <span id="dgdMasterPdfPageInfo" class="font-bold">Trang 1 / 1</span>
-            <button onclick="changeDgdMasterPdfPage(1)" class="px-2 py-0.5 bg-white rounded border border-slate-300 font-bold">▶</button>
+        <div id="dgdMasterPdfControls" class="hidden flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-300 px-3 py-2 rounded-lg mb-2 text-xs shadow-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-white font-extrabold text-[11px] flex-shrink-0">📑 PDF NHIỀU TRANG</span>
+            <span id="dgdMasterFileName" class="font-bold text-teal-900 truncate max-w-[280px]">Bang_Chu_Ky_DGD.pdf</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnDgdPdfPrev" onclick="changeDgdMasterPdfPage(-1)" class="px-2.5 py-1 bg-white hover:bg-amber-100 rounded border border-amber-400 font-extrabold text-slate-800 cursor-pointer disabled:opacity-40">◀ Trang trước</button>
+            <span id="dgdMasterPdfPageInfo" class="px-2 py-1 rounded bg-teal-900 text-white font-extrabold whitespace-nowrap">Trang 1 / 1</span>
+            <button type="button" id="btnDgdPdfNext" onclick="changeDgdMasterPdfPage(1)" class="px-2.5 py-1 bg-white hover:bg-amber-100 rounded border border-amber-400 font-extrabold text-slate-800 cursor-pointer disabled:opacity-40">Trang sau ▶</button>
+            <div id="dgdMasterPdfPagePills" class="flex flex-wrap items-center gap-1 ml-1"></div>
           </div>
         </div>
 
@@ -1336,16 +1340,16 @@
             <button type="button" onclick="adjustDgdInlineZoom(0.25)" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 font-bold" title="Phóng to">➕</button>
             <button type="button" onclick="resetDgdInlineZoom()" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[11px] font-bold">Vừa khung</button>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex flex-wrap items-center gap-1">
             <button type="button" onclick="openDgdMasterZoomModal()" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-extrabold shadow-sm">🔍 Phóng to toàn màn hình</button>
-            <button type="button" onclick="toggleSigMembersListPanel()" class="px-2 py-1 rounded bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-[11px] font-bold">📋 Hiện/Ẩn DS hộ</button>
+            <button type="button" id="btnToggleSigMembersPanel" onclick="toggleSigMembersListPanel()" class="px-2 py-1 rounded bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-[11px] font-bold">📋 Hiện DS hộ</button>
             <button type="button" onclick="loadDgdMasterSheetFromCloudIfPresent(getActiveDgdKey(), true)" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold" title="Tải ảnh Bảng chữ ký ĐGD đã lưu trên Google Drive Cloud">☁️ Tải ảnh Cloud</button>
             <button type="button" id="btnDeleteDgdMasterSig" onclick="deleteDgdMasterSignatureSheet()" class="admin-or-kt-sig-btn hidden px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold" title="Xóa Bảng chữ ký chung Điểm GD để tải lại hoặc dùng chữ ký cá nhân">🗑️ Xóa Bảng ĐGD</button>
           </div>
         </div>
 
-        <div id="dgdMasterCanvasViewport" class="flex-1 bg-slate-800 rounded-lg p-2.5 overflow-auto flex items-start justify-center max-h-[78vh]">
-          <canvas id="dgdMasterSheetCanvas" ondblclick="openDgdMasterZoomModal()" title="Bấm đúp để phóng to toàn màn hình đối chiếu" class="bg-white shadow-lg max-w-full cursor-pointer rounded transition-all" width="680" height="762"></canvas>
+        <div id="dgdMasterCanvasViewport" style="min-height: 72vh; max-height: 86vh;" class="flex-1 bg-slate-800 rounded-lg p-3 overflow-auto flex items-start justify-center">
+          <canvas id="dgdMasterSheetCanvas" ondblclick="openDgdMasterZoomModal()" title="Bấm đúp để phóng to toàn màn hình đối chiếu" style="width: 100%; max-width: 100%; height: auto;" class="bg-white shadow-lg cursor-pointer rounded transition-all" width="680" height="762"></canvas>
         </div>
       </div>
 
@@ -3221,6 +3225,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div class="text-[10.5px] text-slate-300">Kéo trượt để soi từng dòng chữ ký • Dùng thanh trượt phóng to tới 350%</div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
+        <div id="dgdModalPdfPager" class="hidden items-center gap-1 mr-1 px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/60">
+          <button type="button" id="btnDgdModalPdfPrev" onclick="changeDgdMasterPdfPage(-1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-extrabold cursor-pointer disabled:opacity-40">◀</button>
+          <span id="dgdModalPdfPageInfo" class="font-mono text-xs font-extrabold text-amber-300 px-1 whitespace-nowrap">Trang 1 / 1</span>
+          <button type="button" id="btnDgdModalPdfNext" onclick="changeDgdMasterPdfPage(1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-extrabold cursor-pointer disabled:opacity-40">▶</button>
+        </div>
         <button type="button" onclick="stepDgdModalZoom(-0.25)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-extrabold">➖</button>
         <input id="dgdModalZoomRange" type="range" min="50" max="350" step="10" value="150" oninput="setDgdModalZoom(this.value / 100)" class="w-24 sm:w-32 accent-amber-400 cursor-pointer" />
         <span id="dgdModalZoomPct" class="font-mono text-xs font-extrabold text-emerald-300 min-w-[44px] text-center">150%</span>
@@ -8539,16 +8548,42 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         items.forEach(item => {
           if (!item || !item.dataUrl || !item.rawKey) return;
           if (item.assetType === "dgd_master") {
-            if (!dgdMasterSheetBank[item.rawKey]) {
+            const pMatch = String(item.rawKey || "").match(/^(.*)__p(\d+)$/);
+            if (pMatch) {
+              const baseK = pMatch[1];
+              const pIdx = Math.max(1, parseInt(pMatch[2], 10)) - 1;
+              if (!dgdMasterSheetBank[baseK]) {
+                dgdMasterSheetBank[baseK] = {
+                  customDataUrl: "",
+                  pdfDoc: null,
+                  pageNum: 1,
+                  totalPages: pIdx + 1,
+                  pages: [],
+                  fileName: (item.fileName || "Bang_DGD_Local.jpg").replace(/\s*\(Trang \d+(?:\/\d+)?\)$/i, ""),
+                  rowHitboxes: []
+                };
+              }
+              const ent = dgdMasterSheetBank[baseK];
+              if (!Array.isArray(ent.pages)) ent.pages = ent.customDataUrl ? [ent.customDataUrl] : [];
+              ent.pages[pIdx] = item.dataUrl;
+              ent.totalPages = Math.max(ent.totalPages || 1, ent.pages.length);
+            } else if (!dgdMasterSheetBank[item.rawKey]) {
               dgdMasterSheetBank[item.rawKey] = {
                 customDataUrl: item.dataUrl,
                 pdfDoc: null,
                 pageNum: 1,
                 totalPages: 1,
+                pages: [item.dataUrl],
                 fileName: item.fileName || "Bang_DGD_Local.jpg",
                 rowHitboxes: []
               };
               restoredCnt++;
+            } else {
+              const ent = dgdMasterSheetBank[item.rawKey];
+              if (!ent.customDataUrl) ent.customDataUrl = item.dataUrl;
+              if (!Array.isArray(ent.pages)) ent.pages = [];
+              if (!ent.pages[0]) ent.pages[0] = item.dataUrl;
+              ent.totalPages = Math.max(ent.totalPages || 1, ent.pages.length);
             }
           } else if (item.assetType === "borrower_sig") {
             const soku = item.rawKey;
@@ -8626,17 +8661,47 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (badge) { badge.textContent = "⏳ Đang lưu lên Google Drive..."; badge.classList.remove("hidden"); }
 
       const fName = (entry && entry.fileName) ? entry.fileName : `Bang_Chu_Ky_${dgdKey}.jpg`;
-      const ok = await uploadSigAssetToCloud("dgd_master", dgdKey, "master", fName, rawUrl);
+      const page1Url = (entry && Array.isArray(entry.pages) && entry.pages[0]) ? entry.pages[0] : rawUrl;
+      const ok = await uploadSigAssetToCloud("dgd_master", dgdKey, "master", fName, page1Url);
+
+      // Nếu là PDF nhiều trang -> upload luôn các trang 2..N lên Cloud để máy khác xem đủ trang
+      let extraUploaded = 0;
+      const totalP = entry ? Math.max(entry.totalPages || 1, (entry.pdfDoc && entry.pdfDoc.numPages) || 1, Array.isArray(entry.pages) ? entry.pages.length : 1) : 1;
+      if (ok && totalP > 1) {
+        const maxP = Math.min(totalP, 25);
+        for (let p = 2; p <= maxP; p++) {
+          let pUrl = (entry && Array.isArray(entry.pages) && entry.pages[p - 1]) ? entry.pages[p - 1] : "";
+          if (!pUrl && entry && entry.pdfDoc) {
+            try {
+              const pg = await entry.pdfDoc.getPage(p);
+              const vp = pg.getViewport({ scale: 1.6 });
+              const cv = document.createElement("canvas");
+              cv.width = vp.width; cv.height = vp.height;
+              const ctx = cv.getContext("2d");
+              ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+              await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+              pUrl = cv.toDataURL("image/jpeg", 0.85);
+              if (!Array.isArray(entry.pages)) entry.pages = [page1Url];
+              entry.pages[p - 1] = pUrl;
+            } catch (ep) {}
+          }
+          if (pUrl) {
+            if (badge) badge.textContent = `⏳ Đang upload Trang ${p}/${maxP}...`;
+            const okP = await uploadSigAssetToCloud("dgd_master", `${dgdKey}__p${p}`, "master", `${fName} (Trang ${p}/${maxP})`, pUrl);
+            if (okP) extraUploaded++;
+          }
+        }
+      }
 
       if (btn) { btn.disabled = false; btn.textContent = "☁️ Upload lên Cloud"; }
       if (ok) {
-        linkDgdMasterToBorrowersWithoutPersonalSig(dgdKey, rawUrl, fName);
+        linkDgdMasterToBorrowersWithoutPersonalSig(dgdKey, page1Url, fName);
         if (badge) {
-          badge.textContent = "✅ Upload lên Cloud thành công!";
+          badge.textContent = totalP > 1 ? `✅ Đã lưu Cloud (${1 + extraUploaded}/${totalP} trang)!` : "✅ Upload lên Cloud thành công!";
           badge.className = "px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10.5px] font-extrabold";
           badge.classList.remove("hidden");
         }
-        showToast(`✅ Upload Bảng chữ ký (${fName}) lên Cloud thành công! Các máy khác bấm vào sẽ tải xem ngay.`);
+        showToast(`✅ Upload Bảng chữ ký (${fName}${totalP > 1 ? ` - ${1 + extraUploaded}/${totalP} trang` : ""}) lên Cloud thành công! Các máy khác bấm vào sẽ tải xem ngay.`);
       } else {
         if (badge) {
           badge.textContent = "⚠️ Chưa kết nối Cloud";
@@ -8673,15 +8738,20 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const shouldShow = (typeof forceShow === "boolean") ? forceShow : panel.classList.contains("hidden");
       if (shouldShow) {
         panel.classList.remove("hidden");
-        master.classList.remove("xl:col-span-12");
-        master.classList.add("xl:col-span-5");
+        panel.classList.add("flex");
+        master.classList.remove("xl:col-span-12", "xl:col-span-5");
+        master.classList.add("col-span-12", "xl:col-span-7");
+        master.style.gridColumn = "";
         if (btn) btn.textContent = "📋 Ẩn DS hộ (Phóng to bảng)";
       } else {
         panel.classList.add("hidden");
-        master.classList.remove("xl:col-span-5");
-        master.classList.add("xl:col-span-12");
+        panel.classList.remove("flex");
+        master.classList.remove("xl:col-span-7", "xl:col-span-5", "xl:col-span-12");
+        master.classList.add("col-span-12");
+        master.style.gridColumn = "1 / -1";
         if (btn) btn.textContent = "📋 Hiện DS hộ";
       }
+      setTimeout(() => { try { applyDgdInlineZoom(); } catch (e) {} }, 30);
     }
 
     function isRealRefSigUrl06(url, sigObj) {
@@ -8861,7 +8931,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     function discoverCloudPageAssetIds06(baseAssetId) {
       const ids = [baseAssetId];
       if (cloudSigAssetIndex && typeof cloudSigAssetIndex === "object") {
-        for (let p = 2; p <= 15; p++) {
+        for (let p = 2; p <= 25; p++) {
           const pid = `${baseAssetId}__p${p}`;
           if (cloudSigAssetIndex[pid]) ids.push(pid);
           else break;
@@ -10288,15 +10358,42 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             try {
               const dataUrl = await fetchSigAssetFast06(aid);
               if (!dataUrl) continue;
-              if (aid.startsWith("dgd_master_") && meta.rawKey && !dgdMasterSheetBank[meta.rawKey]) {
-                dgdMasterSheetBank[meta.rawKey] = {
-                  customDataUrl: dataUrl,
-                  pdfDoc: null,
-                  pageNum: 1,
-                  totalPages: 1,
-                  fileName: meta.fileName || "Bang_DGD_Cloud.jpg",
-                  rowHitboxes: []
-                };
+              if (aid.startsWith("dgd_master_") && meta.rawKey) {
+                const pMatch = String(meta.rawKey).match(/^(.*)__p(\d+)$/);
+                if (pMatch) {
+                  const baseK = pMatch[1];
+                  const pIdx = Math.max(1, parseInt(pMatch[2], 10)) - 1;
+                  if (!dgdMasterSheetBank[baseK]) {
+                    dgdMasterSheetBank[baseK] = {
+                      customDataUrl: "",
+                      pdfDoc: null,
+                      pageNum: 1,
+                      totalPages: pIdx + 1,
+                      pages: [],
+                      fileName: (meta.fileName || "Bang_DGD_Cloud.jpg").replace(/\s*\(Trang \d+(?:\/\d+)?\)$/i, ""),
+                      rowHitboxes: []
+                    };
+                  }
+                  const ent = dgdMasterSheetBank[baseK];
+                  if (!Array.isArray(ent.pages)) ent.pages = ent.customDataUrl ? [ent.customDataUrl] : [];
+                  ent.pages[pIdx] = dataUrl;
+                  ent.totalPages = Math.max(ent.totalPages || 1, ent.pages.length);
+                  if (getActiveDgdKey() === baseK) {
+                    try { syncDgdMasterPdfControlsUI(baseK); } catch (eSync) {}
+                  }
+                } else if (!dgdMasterSheetBank[meta.rawKey]) {
+                  const pageIds = discoverCloudPageAssetIds06(aid);
+                  dgdMasterSheetBank[meta.rawKey] = {
+                    customDataUrl: dataUrl,
+                    pdfDoc: null,
+                    pageNum: 1,
+                    totalPages: Math.max(1, pageIds.length),
+                    pages: [dataUrl],
+                    cloudPageIds: pageIds,
+                    fileName: meta.fileName || "Bang_DGD_Cloud.jpg",
+                    rowHitboxes: []
+                  };
+                }
               } else if (aid.startsWith("borrower_sig_") && meta.rawKey) {
                 const rawK = String(meta.rawKey);
                 if (rawK.endsWith("__ref")) {
@@ -10352,8 +10449,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
           const isSigViewOpen = document.getElementById("viewSignatures") && !document.getElementById("viewSignatures").classList.contains("hidden");
           const curDgdKey = getActiveDgdKey();
-          if ((isSigViewOpen || o.loadMaster === true) && curDgdKey && !dgdMasterSheetBank[curDgdKey] && cloudSigAssetIndex["dgd_master_" + sanitizeCloudKey(curDgdKey)]) {
-            loadDgdMasterSheetFromCloudIfPresent(curDgdKey, false);
+          if ((isSigViewOpen || o.loadMaster === true) && curDgdKey) {
+            if (!dgdMasterSheetBank[curDgdKey] && cloudSigAssetIndex["dgd_master_" + sanitizeCloudKey(curDgdKey)]) {
+              loadDgdMasterSheetFromCloudIfPresent(curDgdKey, false);
+            } else if (dgdMasterSheetBank[curDgdKey]) {
+              try { syncDgdMasterPdfControlsUI(curDgdKey); } catch (eSync) {}
+            }
           }
         }
       } catch (e) {}
@@ -10417,21 +10518,50 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         if (!dataUrl) {
           if (manualClick) showToast("☁️ Đang tải ảnh Bảng chữ ký Điểm GD từ Google Drive Cloud...");
           dataUrl = await downloadSigAssetDataUrl(assetId);
-          if (dataUrl) await saveSigAssetToLocalCache(assetId, dataUrl);
+          if (dataUrl) await saveSigAssetToLocalCache(assetId, dataUrl, { assetType: "dgd_master", rawKey: dgdKey, slot: "master", fileName: (cloudSigAssetIndex[assetId] && cloudSigAssetIndex[assetId].fileName) || "Bang_Chu_Ky_Cloud.jpg" });
         }
         if (dataUrl) {
           const meta = cloudSigAssetIndex[assetId] || {};
+          const pageIds = discoverCloudPageAssetIds06(assetId);
+          const existing = dgdMasterSheetBank[dgdKey];
+          const existingPages = (existing && Array.isArray(existing.pages)) ? existing.pages.slice() : [];
+          existingPages[0] = dataUrl;
+          const totalPages = Math.max(pageIds.length, existingPages.length, 1);
           dgdMasterSheetBank[dgdKey] = {
             customDataUrl: dataUrl,
-            pdfDoc: null,
+            pdfDoc: existing ? existing.pdfDoc : null,
             pageNum: 1,
-            totalPages: 1,
-            fileName: meta.fileName || "Bang_Chu_Ky_Cloud.jpg",
+            totalPages: totalPages,
+            pages: existingPages,
+            cloudPageIds: pageIds,
+            fileName: meta.fileName || (existing && existing.fileName) || "Bang_Chu_Ky_Cloud.jpg",
             rowHitboxes: []
           };
           drawDgdMasterSheetCanvas();
           linkDgdMasterToBorrowersWithoutPersonalSig(dgdKey, dataUrl, meta.fileName || "Bang_Chu_Ky_Cloud.jpg");
-          if (manualClick) showToast(`✅ Đã tải ảnh Bảng chữ ký (${meta.fileName || dgdKey}) từ Google Drive Cloud!`);
+          if (manualClick) {
+            showToast(`✅ Đã tải ảnh Bảng chữ ký (${meta.fileName || dgdKey}${totalPages > 1 ? ` - ${totalPages} trang` : ""}) từ Google Drive Cloud!`);
+          }
+          // Tải nền các trang 2..N từ Cloud để bấm sang Trang 2 hiển thị tức thì (0ms)
+          if (pageIds.length > 1) {
+            (async () => {
+              for (let idx = 1; idx < pageIds.length; idx++) {
+                const pid = pageIds[idx];
+                const curEnt = dgdMasterSheetBank[dgdKey];
+                if (!curEnt) break;
+                if (curEnt.pages && curEnt.pages[idx]) continue;
+                try {
+                  const pUrl = await fetchSigAssetFast06(pid);
+                  if (pUrl && dgdMasterSheetBank[dgdKey]) {
+                    if (!Array.isArray(dgdMasterSheetBank[dgdKey].pages)) dgdMasterSheetBank[dgdKey].pages = [dataUrl];
+                    dgdMasterSheetBank[dgdKey].pages[idx] = pUrl;
+                    dgdMasterSheetBank[dgdKey].totalPages = Math.max(dgdMasterSheetBank[dgdKey].totalPages || 1, dgdMasterSheetBank[dgdKey].pages.length, pageIds.length);
+                    if (getActiveDgdKey() === dgdKey) syncDgdMasterPdfControlsUI(dgdKey);
+                  }
+                } catch (ePg) {}
+              }
+            })();
+          }
         } else if (manualClick) {
           showToast("ℹ️ Điểm GD này chưa có file JPG/PDF nào được lưu trên Cloud.");
         }
@@ -10484,6 +10614,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const rng = document.getElementById("dgdModalZoomRange");
       if (rng) rng.value = "140";
       applyDgdModalZoomTransform();
+      try { syncDgdMasterPdfControlsUI(dgdKey); } catch (eSync) {}
       modal.classList.remove("hidden");
     }
 
@@ -12577,9 +12708,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (!confirm("Xóa Bảng chữ ký chung của Điểm GD này (và gỡ liên kết khỏi các cá nhân chưa có chữ ký riêng)?")) return;
       delete dgdMasterSheetBank[dgdKey];
       const assetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
-      delete cloudSigAssetIndex[assetId];
-      deleteSigAssetFromLocalCache(assetId);
-      deleteSigAssetFromCloud(assetId);
+      const allPageIds = discoverCloudPageAssetIds06(assetId);
+      allPageIds.forEach(pid => {
+        delete cloudSigAssetIndex[pid];
+        deleteSigAssetFromLocalCache(pid);
+        deleteSigAssetFromCloud(pid);
+      });
 
       // Gỡ liên kết trên tất cả cá nhân đang dùng chung bảng ĐGD này (giữ nguyên các cá nhân đã có chữ ký riêng!)
       Object.keys(signatureBank).forEach(soku => {
@@ -12638,40 +12772,60 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           pdfDoc: pdfDoc,
           pageNum: 1,
           totalPages: pdfDoc.numPages,
+          pages: new Array(pdfDoc.numPages).fill(""),
           fileName: file.name,
           rowHitboxes: []
         };
-        ctrlBar.classList.remove("hidden");
-        ctrlBar.classList.add("flex");
-        document.getElementById("dgdMasterFileName").textContent = file.name;
+        if (ctrlBar) {
+          if (pdfDoc.numPages > 1) {
+            ctrlBar.classList.remove("hidden");
+            ctrlBar.classList.add("flex");
+          } else {
+            ctrlBar.classList.add("hidden");
+            ctrlBar.classList.remove("flex");
+          }
+        }
+        const fnEl = document.getElementById("dgdMasterFileName");
+        if (fnEl) fnEl.textContent = file.name;
         await renderDgdMasterPdfPage(dgdKey);
         const pdfPageImg = dgdMasterSheetBank[dgdKey].customDataUrl || "";
         if (pdfPageImg) {
+          dgdMasterSheetBank[dgdKey].pages[0] = pdfPageImg;
           const linkedN = linkDgdMasterToBorrowersWithoutPersonalSig(dgdKey, pdfPageImg, file.name);
           uploadSigAssetToCloud("dgd_master", dgdKey, "master", file.name, pdfPageImg);
           if (linkedN > 0) showToast(`🔗 Đã tự liên kết Bảng ĐGD tới ${linkedN} cá nhân chưa có chữ ký riêng!`);
         }
-        // Nếu PDF có nhiều trang (> 1): tự động render & đồng bộ toàn bộ các trang (tối đa 10 trang) lên Cloud để xem đa trang nhanh trên cả Web & Mobile!
+        syncDgdMasterPdfControlsUI(dgdKey);
+        // Nếu PDF có nhiều trang (> 1): tự động render & đồng bộ TUẦN TỰ toàn bộ các trang (tối đa 25 trang) lên Cloud + lưu IndexedDB để xem đủ Trang 2, 3... trên cả Web & Mobile!
         if (pdfDoc.numPages > 1) {
           (async () => {
-            const maxP = Math.min(pdfDoc.numPages, 10);
+            const maxP = Math.min(pdfDoc.numPages, 25);
             const pagesArr = [pdfPageImg];
             for (let p = 2; p <= maxP; p++) {
               try {
                 const pg = await pdfDoc.getPage(p);
-                const vp = pg.getViewport({ scale: 1.4 });
+                const vp = pg.getViewport({ scale: 1.6 });
                 const cv = document.createElement("canvas");
                 cv.width = vp.width; cv.height = vp.height;
                 const ctx = cv.getContext("2d");
                 ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
                 await pg.render({ canvasContext: ctx, viewport: vp }).promise;
-                const pUrl = cv.toDataURL("image/jpeg", 0.84);
-                pagesArr.push(pUrl);
-                uploadSigAssetToCloud("dgd_master", `${dgdKey}__p${p}`, "master", `${file.name} (Trang ${p})`, pUrl);
+                const pUrl = cv.toDataURL("image/jpeg", 0.85);
+                pagesArr[p - 1] = pUrl;
+                if (dgdMasterSheetBank[dgdKey]) {
+                  if (!Array.isArray(dgdMasterSheetBank[dgdKey].pages)) dgdMasterSheetBank[dgdKey].pages = [pdfPageImg];
+                  dgdMasterSheetBank[dgdKey].pages[p - 1] = pUrl;
+                }
+                await uploadSigAssetToCloud("dgd_master", `${dgdKey}__p${p}`, "master", `${file.name} (Trang ${p}/${pdfDoc.numPages})`, pUrl);
               } catch (ep) {}
             }
-            if (dgdMasterSheetBank[dgdKey]) dgdMasterSheetBank[dgdKey].pages = pagesArr;
-            showToast(`✅ Đã đồng bộ đủ ${pagesArr.length}/${pdfDoc.numPages} trang PDF Bảng chữ ký ĐGD lên Cloud!`);
+            if (dgdMasterSheetBank[dgdKey]) {
+              dgdMasterSheetBank[dgdKey].pages = pagesArr;
+              dgdMasterSheetBank[dgdKey].totalPages = Math.max(dgdMasterSheetBank[dgdKey].totalPages || 1, pagesArr.length);
+            }
+            try { syncDgdMasterPdfControlsUI(dgdKey); } catch (eS) {}
+            try { saveAllStateToLocal(); } catch (eL) {}
+            showToast(`✅ Đã đồng bộ đủ ${pagesArr.filter(Boolean).length}/${pdfDoc.numPages} trang PDF Bảng chữ ký ĐGD lên Cloud!`);
           })();
         }
         recordAndSaveChange("signature", null, `📤 Upload & lưu Cloud Bảng chữ ký chung Điểm GD (${file.name} - ${pdfDoc.numPages} trang)`, pdfPageImg);
@@ -12713,17 +12867,141 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
       entry.customDataUrl = canvas.toDataURL("image/jpeg", 0.85);
-      document.getElementById("dgdMasterPdfPageInfo").textContent = `Trang ${entry.pageNum} / ${entry.totalPages}`;
+      if (!Array.isArray(entry.pages)) entry.pages = new Array(entry.totalPages || 1).fill("");
+      entry.pages[entry.pageNum - 1] = entry.customDataUrl;
+      applyDgdInlineZoom();
+      syncDgdMasterPdfControlsUI(dgdKey);
+      const modal = document.getElementById("dgdMasterZoomModal");
+      const img = document.getElementById("dgdModalZoomImg");
+      if (modal && !modal.classList.contains("hidden") && img) {
+        img.src = entry.customDataUrl;
+      }
+    }
+
+    function syncDgdMasterPdfControlsUI(dgdKey) {
+      const ctrlBar = document.getElementById("dgdMasterPdfControls");
+      const fnEl = document.getElementById("dgdMasterFileName");
+      const infoEl = document.getElementById("dgdMasterPdfPageInfo");
+      const pillsEl = document.getElementById("dgdMasterPdfPagePills");
+      const prevBtn = document.getElementById("btnDgdPdfPrev");
+      const nextBtn = document.getElementById("btnDgdPdfNext");
+      const modalPager = document.getElementById("dgdModalPdfPager");
+      const modalInfo = document.getElementById("dgdModalPdfPageInfo");
+      const modalPrev = document.getElementById("btnDgdModalPdfPrev");
+      const modalNext = document.getElementById("btnDgdModalPdfNext");
+
+      const entry = dgdMasterSheetBank[dgdKey];
+      if (!entry) {
+        if (ctrlBar) { ctrlBar.classList.add("hidden"); ctrlBar.classList.remove("flex"); }
+        if (modalPager) { modalPager.classList.add("hidden"); modalPager.classList.remove("flex"); }
+        return;
+      }
+      const assetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+      const cloudPageIds = discoverCloudPageAssetIds06(assetId);
+      const totalPages = Math.max(
+        entry.totalPages || 1,
+        (entry.pdfDoc && entry.pdfDoc.numPages) || 1,
+        (Array.isArray(entry.pages) ? entry.pages.length : 1),
+        cloudPageIds.length
+      );
+      entry.totalPages = totalPages;
+      entry.cloudPageIds = cloudPageIds;
+      const curPage = Math.max(1, Math.min(totalPages, entry.pageNum || 1));
+      entry.pageNum = curPage;
+
+      if (fnEl && entry.fileName) fnEl.textContent = entry.fileName;
+      if (infoEl) infoEl.textContent = `Trang ${curPage} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = curPage <= 1;
+      if (nextBtn) nextBtn.disabled = curPage >= totalPages;
+
+      if (modalInfo) modalInfo.textContent = `Trang ${curPage} / ${totalPages}`;
+      if (modalPrev) modalPrev.disabled = curPage <= 1;
+      if (modalNext) modalNext.disabled = curPage >= totalPages;
+
+      if (totalPages > 1) {
+        if (ctrlBar) { ctrlBar.classList.remove("hidden"); ctrlBar.classList.add("flex"); }
+        if (modalPager) { modalPager.classList.remove("hidden"); modalPager.classList.add("flex"); }
+        if (pillsEl) {
+          const pills = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const active = p === curPage;
+            pills.push(`<button type="button" onclick="goToDgdMasterPdfPage(${p})" class="px-2.5 py-1 rounded font-extrabold text-xs cursor-pointer transition ${active ? 'bg-teal-700 text-white shadow-sm' : 'bg-white text-slate-800 border border-amber-400 hover:bg-amber-100'}">Trang ${p}</button>`);
+          }
+          pillsEl.innerHTML = pills.join("");
+        }
+      } else {
+        if (ctrlBar) { ctrlBar.classList.add("hidden"); ctrlBar.classList.remove("flex"); }
+        if (modalPager) { modalPager.classList.add("hidden"); modalPager.classList.remove("flex"); }
+        if (pillsEl) pillsEl.innerHTML = "";
+      }
+    }
+
+    async function goToDgdMasterPdfPage(targetPage) {
+      const dgdKey = getActiveDgdKey();
+      const entry = dgdMasterSheetBank[dgdKey];
+      if (!entry) return;
+      const assetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+      const cloudPageIds = discoverCloudPageAssetIds06(assetId);
+      const totalPages = Math.max(
+        entry.totalPages || 1,
+        (entry.pdfDoc && entry.pdfDoc.numPages) || 1,
+        (Array.isArray(entry.pages) ? entry.pages.length : 1),
+        cloudPageIds.length
+      );
+      entry.totalPages = totalPages;
+      const next = Math.max(1, Math.min(totalPages, Number(targetPage) || 1));
+      entry.pageNum = next;
+
+      // 1. Nếu có pdfDoc sống trong RAM -> render trực tiếp sắc nét
+      if (entry.pdfDoc && next <= entry.pdfDoc.numPages) {
+        await renderDgdMasterPdfPage(dgdKey);
+        return;
+      }
+
+      // 2. Nếu đã có ảnh trang trong mảng pages[] (từ RAM / IndexedDB / Cloud prefetch)
+      let pageUrl = (Array.isArray(entry.pages) && entry.pages[next - 1]) ? entry.pages[next - 1] : "";
+
+      // 3. Nếu chưa có trong RAM -> tải từ Cloud/LocalCache theo assetId (dgd_master_...__p2)
+      if (!pageUrl) {
+        const pid = cloudPageIds[next - 1] || (next === 1 ? assetId : `${assetId}__p${next}`);
+        showToast(`⏳ Đang tải Trang ${next}/${totalPages} của Bảng chữ ký ĐGD...`);
+        pageUrl = await fetchSigAssetFast06(pid);
+        if (pageUrl) {
+          if (!Array.isArray(entry.pages)) entry.pages = [];
+          entry.pages[next - 1] = pageUrl;
+        }
+      }
+
+      if (pageUrl) {
+        entry.customDataUrl = pageUrl;
+        syncDgdMasterPdfControlsUI(dgdKey);
+        drawDgdMasterSheetCanvas();
+        const modal = document.getElementById("dgdMasterZoomModal");
+        const img = document.getElementById("dgdModalZoomImg");
+        if (modal && !modal.classList.contains("hidden") && img) {
+          img.src = pageUrl;
+        }
+      } else {
+        showToast(`⚠️ Chưa tìm thấy ảnh Trang ${next}/${totalPages} trên máy hoặc Cloud. Vui lòng tải lại file PDF và bấm Upload lên Cloud!`);
+        syncDgdMasterPdfControlsUI(dgdKey);
+      }
     }
 
     function changeDgdMasterPdfPage(delta) {
       const dgdKey = getActiveDgdKey();
       const entry = dgdMasterSheetBank[dgdKey];
-      if (!entry || !entry.pdfDoc) return;
-      const next = entry.pageNum + delta;
-      if (next < 1 || next > entry.totalPages) return;
-      entry.pageNum = next;
-      renderDgdMasterPdfPage(dgdKey);
+      if (!entry) return;
+      const cur = entry.pageNum || 1;
+      const next = cur + delta;
+      const assetId = "dgd_master_" + sanitizeCloudKey(dgdKey);
+      const totalPages = Math.max(
+        entry.totalPages || 1,
+        (entry.pdfDoc && entry.pdfDoc.numPages) || 1,
+        (Array.isArray(entry.pages) ? entry.pages.length : 1),
+        discoverCloudPageAssetIds06(assetId).length
+      );
+      if (next < 1 || next > totalPages) return;
+      goToDgdMasterPdfPage(next);
     }
 
     function regenerateDefaultDgdMasterSheet() {
@@ -12768,16 +13046,19 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
       }
       if (customEntry && customEntry.customDataUrl) {
+        syncDgdMasterPdfControlsUI(dgdKey);
         const img = new Image();
         img.onload = function() {
           canvas.width = img.width;
           canvas.height = img.height;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0);
+          applyDgdInlineZoom();
         };
         img.src = customEntry.customDataUrl;
         return;
       }
+      syncDgdMasterPdfControlsUI(dgdKey);
 
       // Render a realistic single Master Signature Sheet for the Điểm giao dịch containing all members
       const rowHeight = 56;
@@ -15591,10 +15872,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       // 2. Save full state including high-res signatureBank and dgdMasterSheetBank custom images to IndexedDB
       const masterCustomMap = {};
       Object.keys(dgdMasterSheetBank).forEach(k => {
-        if (dgdMasterSheetBank[k] && dgdMasterSheetBank[k].customDataUrl) {
+        const ent = dgdMasterSheetBank[k];
+        if (ent && ent.customDataUrl) {
+          const pagesArr = Array.isArray(ent.pages) && ent.pages.length > 0 ? ent.pages : [ent.customDataUrl];
           masterCustomMap[k] = {
-            customDataUrl: dgdMasterSheetBank[k].customDataUrl,
-            fileName: dgdMasterSheetBank[k].fileName || "Bang_Chu_Ky_DGD.png"
+            customDataUrl: pagesArr[0] || ent.customDataUrl,
+            pages: pagesArr,
+            totalPages: Math.max(ent.totalPages || 1, pagesArr.length),
+            fileName: ent.fileName || "Bang_Chu_Ky_DGD.png"
           };
         }
       });
@@ -15894,12 +16179,17 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
         if (idbState.masterCustomMap && typeof idbState.masterCustomMap === "object") {
           Object.keys(idbState.masterCustomMap).forEach(k => {
+            const savedM = idbState.masterCustomMap[k] || {};
+            const pagesArr = Array.isArray(savedM.pages) && savedM.pages.length > 0
+              ? savedM.pages
+              : (savedM.customDataUrl ? [savedM.customDataUrl] : []);
             dgdMasterSheetBank[k] = {
-              customDataUrl: idbState.masterCustomMap[k].customDataUrl,
+              customDataUrl: savedM.customDataUrl || pagesArr[0] || "",
               pdfDoc: null,
               pageNum: 1,
-              totalPages: 1,
-              fileName: idbState.masterCustomMap[k].fileName,
+              totalPages: Math.max(savedM.totalPages || 1, pagesArr.length, 1),
+              pages: pagesArr,
+              fileName: savedM.fileName,
               rowHitboxes: []
             };
           });
@@ -17414,7 +17704,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       toggleSelectAllMulti06, applyMultiCustomerSelectionTo06TD, toggleCheckCustomerFor06,
       openSignatureViewForDgd, openSignatureViewForCurrentFilter, selectSigDgdPill,
       onSigSheetChange, onSigXaChange, renderSignatureComparisonView,
-      handleUploadDgdMasterSignatureSheet, changeDgdMasterPdfPage, regenerateDefaultDgdMasterSheet,
+      handleUploadDgdMasterSignatureSheet, changeDgdMasterPdfPage, goToDgdMasterPdfPage, syncDgdMasterPdfControlsUI, regenerateDefaultDgdMasterSheet,
       openDgdUnified06TDByDgd, openDgdUnified06TDForm, seedDemoSignaturesForCurrentDgd,
       quickSetSigVerdict, uploadDirectBorrowerSig, handleBatchSignatureUpload,
       openPdfCropperModal, closePdfCropperModal, onChangeCropperBorrower,
