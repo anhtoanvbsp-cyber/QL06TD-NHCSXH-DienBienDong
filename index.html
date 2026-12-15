@@ -666,7 +666,7 @@
       </span>
       <button onclick="switchMainView('grid')" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">📊 Bảng</button>
       
-      <button onclick="switchMainView('signatures')" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-[11px] font-semibold cursor-pointer">✍️ Chữ ký</button>
+      <button onclick="switchMainView('signatures', 'wrong_list')" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold cursor-pointer">⚠️ Sai CK <span id="compactWrongSigBadge" class="hidden ml-0.5 px-1 rounded-full bg-amber-300 text-slate-950 text-[10px]">0</span></button>
       <button onclick="openUnhanded06TdReportModal()" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold cursor-pointer" title="Xem & xuất báo cáo các món chưa bàn giao Mẫu 06/TD">📋 Chưa BG</button>
       <button onclick="openPreUploadDgdSigModal()" class="px-2 py-0.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-extrabold cursor-pointer" title="Upload trước chữ ký tại Điểm GD & Kế toán gắn vào món giải ngân">📸 Up trước CK</button>
       
@@ -778,6 +778,9 @@
         </button>
         <button id="navTabPreUploadDgdSig" onclick="openPreUploadDgdSigModal()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-sm border border-cyan-200 transition cursor-pointer" title="Chụp/Upload trước chữ ký tại Điểm GD theo gói Cloud để hôm sau Kế toán gắn làm Chữ ký gốc">
           📸 Upload trước CK tại ĐGD
+        </button>
+        <button id="navTabSaiCk" onclick="switchMainView('signatures', 'wrong_list')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-sm border border-rose-300 transition cursor-pointer" title="Xem danh sách khách hàng Sai chữ ký sắp xếp từ tháng đến tháng">
+          ⚠️ Sai CK <span id="headerWrongSigBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10.5px] font-black">0</span>
         </button>
         <button id="navTabHtnvSql" onclick="switchMainView('htnv')" style="display:none !important;" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
           📥 Nạp từ HTNV.exe &amp; SQL Gốc
@@ -1002,9 +1005,6 @@
     <!-- THANH HIỂN THỊ KẾT QUẢ TÌM KIẾM TRÊN TẤT CẢ CÁC SHEET (DESKTOP + MOBILE) -->
     <div id="crossSheetSearchBanner" class="hidden bg-amber-50 border border-amber-300 rounded-lg px-3 py-1.5 mb-2 flex flex-wrap items-center gap-1.5 text-xs no-print"></div>
 
-    <!-- THANH THÔNG BÁO NHẮC CÁN BỘ ĐỊA BÀN / HỘI ĐOÀN THỂ KHI CÓ KHÁCH HÀNG SAI MẪU CHỮ KÝ (WEB + MOBILE) -->
-    <div id="wrongSigAreaAlertBanner" class="hidden mb-2 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-white border-2 border-rose-300 shadow-lg px-3 py-2.5 no-print"></div>
-
     <!-- THANH TÌM KIẾM CỐ ĐỊNH TRÊN MOBILE / ĐIỆN THOẠI (KHÔNG MẤT BÀN PHÍM KHI GÕ) -->
     <div id="mobileSearchBarWrap" class="mb-2.5 no-print">
       <div class="bg-white rounded-2xl border-2 border-teal-600/40 shadow-sm p-2 flex items-center gap-1.5">
@@ -1139,6 +1139,60 @@
        VIEW 3: UNIFIED SIGNATURE SHEET PER TRANSACTION POINT (1 BẢNG CHỮ KÝ CHUNG + UP TỪNG NGƯỜI + ĐÁNH DẤU SAI CHỮ KÝ)
        ===================================================================== -->
   <section id="viewSignatures" class="hidden flex-1 flex flex-col max-w-[1920px] w-full mx-auto px-3 py-3 no-print">
+    <!-- THANH CHUYỂN TAB TRONG MỤC SAI CK / CHỮ KÝ -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="sigSubTabBtnWrong" onclick="switchSigViewSubTab('wrong_list')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm cursor-pointer">
+          ⚠️ Danh sách Sai CK (Theo tháng) <span id="sigSubTabWrongCount" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px]">0</span>
+        </button>
+        <button type="button" id="sigSubTabBtnMaster" onclick="switchSigViewSubTab('dgd_master')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer">
+          📄 Bảng chữ ký Điểm GD
+        </button>
+      </div>
+      <button type="button" onclick="switchMainView('grid')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">
+        ← Về Bảng 06/TD
+      </button>
+    </div>
+
+    <!-- SUB-TAB 1: DANH SÁCH KHÁCH HÀNG SAI CHỮ KÝ XẾP THEO THỨ TỰ TỪ THÁNG ĐẾN THÁNG -->
+    <div id="sigSubPanelWrongList" class="space-y-3 flex-1">
+      <div class="bg-white rounded-xl border border-rose-200 shadow-sm p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm md:text-base font-extrabold text-rose-800">⚠️ Danh Sách Khách Hàng Sai Mẫu Chữ Ký (Xếp Từ Tháng Đến Tháng)</h2>
+            <p id="wrongSigListScopeHint" class="text-[11px] text-slate-600">Tự động gom nhóm theo từng tháng thuộc phạm vi địa bàn phụ trách.</p>
+          </div>
+          <button type="button" onclick="openUnhanded06TdReportModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer">
+            📋 Xuất / In Báo cáo
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div class="flex items-center gap-1.5">
+            <label class="text-[11px] font-bold text-slate-700 whitespace-nowrap">Từ tháng:</label>
+            <select id="wrongSigFromMonthSelect" onchange="renderWrongSigMonthlyList06()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50"></select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="text-[11px] font-bold text-slate-700 whitespace-nowrap">Đến tháng:</label>
+            <select id="wrongSigToMonthSelect" onchange="renderWrongSigMonthlyList06()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50"></select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="text-[11px] font-bold text-slate-700 whitespace-nowrap">Sắp xếp:</label>
+            <select id="wrongSigSortOrderSelect" onchange="renderWrongSigMonthlyList06()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50">
+              <option value="asc" selected>📅 Tháng cũ → Tháng mới</option>
+              <option value="desc">📅 Tháng mới → Tháng cũ</option>
+            </select>
+          </div>
+          <div>
+            <input id="wrongSigSearchInput" type="text" oninput="renderWrongSigMonthlyList06()" placeholder="🔍 Tìm tên KH, mã MV, ĐGD..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <div id="wrongSigMonthlyListContainer" class="space-y-3 pb-6"></div>
+    </div>
+
+    <!-- SUB-TAB 2: BẢNG CHỮ KÝ TẬP TRUNG THEO ĐIỂM GIAO DỊCH -->
+    <div id="sigSubPanelDgdMaster" class="hidden flex-1 flex flex-col">
     <!-- Top Control Panel -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 mb-3">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -1307,6 +1361,7 @@
 
         <div id="sigCardsContainer" class="overflow-x-auto overflow-y-auto max-h-[640px] border border-slate-300 rounded-lg"></div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -3414,9 +3469,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       <span class="text-base leading-none mb-0.5">📦</span>
       <span>Up trước</span>
     </button>
-    <button type="button" onclick="switchMainView('signatures')" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-slate-600 hover:text-teal-700">
-      <span class="text-base leading-none mb-0.5">✍️</span>
-      <span>Chữ ký</span>
+    <button type="button" onclick="switchMainView('signatures', 'wrong_list')" class="relative flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-extrabold text-rose-700 hover:text-rose-900">
+      <span class="text-base leading-none mb-0.5">⚠️</span>
+      <span>Sai CK</span>
+      <span id="mobileWrongSigBadge" class="hidden absolute top-0.5 right-1 px-1.5 py-0 rounded-full bg-rose-600 text-white text-[9.5px] font-extrabold">0</span>
     </button>
     <button type="button" onclick="openUnhanded06TdReportModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-[10.5px] font-bold text-amber-700 hover:text-amber-900">
       <span class="text-base leading-none mb-0.5">📋</span>
@@ -10685,54 +10741,188 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       return items;
     }
 
+    function parseSheetMonthSortKey06(sheetName, fallbackIdx) {
+      const s = String(sheetName || "");
+      // Nhận diện: "THÁNG 11 2025", "Thang 5 2026", "T11/2026", "12-2026", ...
+      let m = s.match(/(?:th[aá]ng|t)\s*0?(\d{1,2})\s*[\/\-\.\s]\s*(20\d{2})/i);
+      if (m) return Number(m[2]) * 100 + Number(m[1]);
+      m = s.match(/\b0?(\d{1,2})\s*[\/\-]\s*(20\d{2})\b/);
+      if (m) return Number(m[2]) * 100 + Number(m[1]);
+      m = s.match(/\b(20\d{2})\s*[\/\-]\s*0?(\d{1,2})\b/);
+      if (m) return Number(m[1]) * 100 + Number(m[2]);
+      return 999900 + Number(fallbackIdx || 0);
+    }
+
+    let sigViewActiveSubTab06 = "wrong_list";
+
+    function switchSigViewSubTab(tab) {
+      sigViewActiveSubTab06 = (tab === "dgd_master") ? "dgd_master" : "wrong_list";
+      const pWrong = document.getElementById("sigSubPanelWrongList");
+      const pMaster = document.getElementById("sigSubPanelDgdMaster");
+      const bWrong = document.getElementById("sigSubTabBtnWrong");
+      const bMaster = document.getElementById("sigSubTabBtnMaster");
+      const isWrong = (sigViewActiveSubTab06 === "wrong_list");
+      if (pWrong) pWrong.classList.toggle("hidden", !isWrong);
+      if (pMaster) pMaster.classList.toggle("hidden", isWrong);
+      if (bWrong) bWrong.className = isWrong
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer";
+      if (bMaster) bMaster.className = !isWrong
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-700 text-white shadow-sm cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer";
+      if (isWrong) renderWrongSigMonthlyList06();
+      else renderSignatureComparisonView();
+    }
+
     function renderWrongSigAreaAlertBanner06() {
-      const banner = document.getElementById("wrongSigAreaAlertBanner");
-      if (!banner) return;
       const items = collectScopedWrongSigItems06();
-      if (items.length === 0) {
-        banner.classList.add("hidden");
-        banner.innerHTML = "";
-        return;
+      const cnt = items.length;
+      const setBadge = (id, hideWhenZero) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(cnt);
+        if (hideWhenZero) el.classList.toggle("hidden", cnt === 0);
+      };
+      setBadge("mobileWrongSigBadge", true);
+      setBadge("compactWrongSigBadge", true);
+      setBadge("headerWrongSigBadge", false);
+      setBadge("sigSubTabWrongCount", false);
+
+      const sigView = document.getElementById("viewSignatures");
+      if (sigView && !sigView.classList.contains("hidden") && sigViewActiveSubTab06 === "wrong_list") {
+        renderWrongSigMonthlyList06();
       }
+    }
+
+    function renderWrongSigMonthlyList06() {
+      const container = document.getElementById("wrongSigMonthlyListContainer");
+      if (!container) return;
+      const allItems = collectScopedWrongSigItems06();
 
       const u = getEffectiveSigUser();
-      let scopeHint = "địa bàn phụ trách";
-      if (u && u.role === "hoi") scopeHint = "Hội đoàn thể / Xã phụ trách";
-      else if (u && u.role === "cbtd") scopeHint = "Xã / Điểm giao dịch anh/chị phụ trách";
-      else if (u && u.role === "kt") scopeHint = "Phòng giao dịch (Kế toán theo dõi)";
+      const hintEl = document.getElementById("wrongSigListScopeHint");
+      if (hintEl) {
+        let scopeTxt = "toàn PGD đang chọn";
+        if (u && u.role === "hoi") scopeTxt = "phạm vi Hội đoàn thể / Xã anh/chị phụ trách";
+        else if (u && u.role === "cbtd") scopeTxt = "phạm vi Xã / Điểm giao dịch anh/chị phụ trách";
+        else if (u && u.role === "kt") scopeTxt = "Phòng giao dịch (Kế toán theo dõi & hoàn thiện)";
+        hintEl.textContent = `Tổng cộng ${allItems.length} khách hàng sai chữ ký thuộc ${scopeTxt} — sắp xếp theo thứ tự từng tháng.`;
+      }
 
-      const chips = items.slice(0, 5).map(it => {
-        const r = it.row;
-        return `<button type="button" onclick="openWrongSigItemFromBanner06(${it.sheetIdx}, '${escapeHtml(r.ma_mon_vay)}')" class="px-2 py-0.5 rounded-full bg-white/95 hover:bg-amber-200 text-rose-900 text-[11px] font-extrabold shadow-sm cursor-pointer transition" title="Bấm để xem & đối chiếu chữ ký KH ${escapeHtml(r.ten_kh)} (${escapeHtml(it.sheetName)})">
-          ⚠️ ${escapeHtml(r.ten_kh)} (${escapeHtml(r.dgd_name || r.xa_name || '')}${it.sheetIdx !== currentSheetIdx ? ` • ${escapeHtml(it.sheetName)}` : ''})
-        </button>`;
-      }).join("");
-      const moreTxt = items.length > 5 ? `<span class="text-[11px] font-bold text-rose-100">+${items.length - 5} KH khác</span>` : "";
+      // Gom nhóm theo tháng và sắp xếp chuẩn theo thời gian (YYYYMM)
+      const monthMap = new Map();
+      allItems.forEach(it => {
+        const sortKey = parseSheetMonthSortKey06(it.sheetName, it.sheetIdx);
+        const mKey = String(sortKey) + "::" + String(it.sheetName || ("Sheet " + it.sheetIdx));
+        if (!monthMap.has(mKey)) {
+          monthMap.set(mKey, { key: mKey, sortKey, sheetName: it.sheetName || ("Sheet " + it.sheetIdx), sheetIdx: it.sheetIdx, items: [] });
+        }
+        monthMap.get(mKey).items.push(it);
+      });
+      const allMonthsAsc = Array.from(monthMap.values()).sort((a, b) => a.sortKey - b.sortKey);
 
-      banner.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-start gap-2 min-w-0 flex-1">
-            <span class="text-lg leading-none flex-shrink-0 animate-bounce">🚨</span>
-            <div class="min-w-0">
-              <div class="text-xs md:text-[13px] font-extrabold leading-snug">
-                CẢNH BÁO SAI MẪU CHỮ KÝ: Có <span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950">${items.length} khách hàng</span> bị đánh dấu SAI CHỮ KÝ tại ${escapeHtml(scopeHint)}!
+      // Cập nhật dropdown Từ tháng → Đến tháng
+      const fromSel = document.getElementById("wrongSigFromMonthSelect");
+      const toSel = document.getElementById("wrongSigToMonthSelect");
+      if (fromSel && toSel) {
+        const prevFrom = fromSel.value;
+        const prevTo = toSel.value;
+        const optsHtml = `<option value="">-- Tất cả tháng --</option>` + allMonthsAsc.map(m => `<option value="${m.sortKey}">${escapeHtml(m.sheetName)} (${m.items.length} KH)</option>`).join("");
+        fromSel.innerHTML = optsHtml;
+        toSel.innerHTML = optsHtml;
+        if (prevFrom && allMonthsAsc.some(m => String(m.sortKey) === prevFrom)) fromSel.value = prevFrom;
+        if (prevTo && allMonthsAsc.some(m => String(m.sortKey) === prevTo)) toSel.value = prevTo;
+      }
+
+      const fromKey = fromSel && fromSel.value ? Number(fromSel.value) : 0;
+      const toKey = toSel && toSel.value ? Number(toSel.value) : 99999999;
+      const sortOrder = (document.getElementById("wrongSigSortOrderSelect") && document.getElementById("wrongSigSortOrderSelect").value) || "asc";
+      const q = normalizeVnText06(document.getElementById("wrongSigSearchInput") ? document.getElementById("wrongSigSearchInput").value : "");
+
+      let groups = allMonthsAsc.filter(g => g.sortKey >= fromKey && g.sortKey <= toKey);
+      if (sortOrder === "desc") groups = groups.slice().reverse();
+
+      let totalShown = 0;
+      const htmlBlocks = [];
+      groups.forEach(g => {
+        const matched = g.items.filter(it => {
+          if (!q) return true;
+          const r = it.row;
+          const hay = normalizeVnText06(`${r.ten_kh || ""} ${r.ma_mon_vay || ""} ${r.ma_kh || ""} ${r.dgd_name || ""} ${r.xa_name || ""} ${r.to_truong || ""} ${r.ghi_chu || ""}`);
+          return hay.includes(q);
+        });
+        if (matched.length === 0) return;
+        totalShown += matched.length;
+        const sumAmt = matched.reduce((s, it) => s + (Number(it.row.so_tien) || 0), 0);
+
+        const cards = matched.map((it, idx) => {
+          const r = it.row;
+          const canKt = canUserEditNoteAndWrongSig06(r);
+          return `
+            <div class="bg-white rounded-xl border-2 border-rose-300 shadow-sm p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10.5px] font-extrabold">#${idx + 1}</span>
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(r.ten_kh)}</span>
+                  <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.ma_mon_vay)}</span>
+                  <span class="font-mono text-xs font-extrabold text-blue-800">${formatCurrencyVND(r.so_tien)} đ</span>
+                </div>
+                <div class="text-[11.5px] text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>📍 <strong>${escapeHtml(r.dgd_name || '')}</strong>${r.xa_name ? ` (${escapeHtml(r.xa_name)})` : ''}</span>
+                  <span>👤 TT: <strong>${escapeHtml(r.to_truong || '-')}</strong></span>
+                  <span>🏛️ Hội: <strong>${escapeHtml(r.hdt || '-')}</strong></span>
+                </div>
+                <div class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">
+                  ⚠️ ${escapeHtml(r.ghi_chu || 'Khách hàng bị đánh dấu Sai mẫu chữ ký')}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  ${r.ke_toan_nhan
+                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">⚠️ KT đã nhận (Sai CK)</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10.5px] font-bold">☐ KT chưa nhận</span>`}
+                  ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '')
+                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">⚠️ CBTD nhận: ${escapeHtml(r.cbtd_nhan_ngay)} (Sai CK)</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10.5px] font-bold">☐ CBTD chưa nhận</span>`}
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                ${chips}${moreTxt}
+              <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+                <button type="button" onclick="openWrongSigItemFromBanner06(${it.sheetIdx}, '${escapeHtml(r.ma_mon_vay)}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+                  ✍️ Đối chiếu CK
+                </button>
+                <button type="button" onclick="openMobileSigCaptureModal('${escapeHtml(r.ma_mon_vay)}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+                  📷 Chụp lại CK
+                </button>
+                ${canKt ? `<button type="button" onclick="resolveWrongSigFromList06('${escapeHtml(r.ma_mon_vay)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">✅ Đã hoàn thiện</button>` : ''}
               </div>
+            </div>`;
+        }).join("");
+
+        htmlBlocks.push(`
+          <div class="bg-rose-50/70 rounded-2xl border border-rose-200 overflow-hidden shadow-sm">
+            <div class="px-3.5 py-2 bg-rose-700 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-xs md:text-sm">📅 ${escapeHtml(g.sheetName)} — <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px]">${matched.length} khách hàng sai CK</span></div>
+              <div class="font-mono text-xs font-bold text-rose-100">Tổng dư nợ: ${formatCurrencyVND(sumAmt)} đ</div>
             </div>
+            <div class="p-2.5 space-y-2">${cards}</div>
           </div>
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button type="button" onclick="jumpAndFilterWrongSig06()" class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-extrabold shadow cursor-pointer whitespace-nowrap">
-              🔍 Lọc xem ngay (${items.length})
-            </button>
-            <button type="button" onclick="openUnhanded06TdReportModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/40 text-xs font-bold cursor-pointer whitespace-nowrap">
-              📋 Báo cáo
-            </button>
-          </div>
-        </div>
-      `;
-      banner.classList.remove("hidden");
+        `);
+      });
+
+      if (totalShown === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-emerald-200 p-8 text-center space-y-2 shadow-sm">
+            <div class="text-3xl">✅</div>
+            <div class="text-sm font-extrabold text-emerald-800">Không có khách hàng nào sai mẫu chữ ký trong khoảng tháng đang chọn!</div>
+            <div class="text-xs text-slate-500">Tất cả hồ sơ chữ ký tại địa bàn phụ trách đều hợp lệ hoặc đã được Kế toán xác nhận hoàn thiện.</div>
+          </div>`;
+      } else {
+        container.innerHTML = htmlBlocks.join("");
+      }
+    }
+
+    function resolveWrongSigFromList06(soku) {
+      if (!soku) return;
+      quickSetSigVerdict(soku, "matched");
+      renderWrongSigMonthlyList06();
     }
 
     function openWrongSigItemFromBanner06(sheetIdx, soku) {
@@ -10745,21 +10935,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function jumpAndFilterWrongSig06() {
-      const items = collectScopedWrongSigItems06();
-      if (items.length === 0) return;
-      const inCurrent = items.some(it => it.sheetIdx === currentSheetIdx);
-      if (!inCurrent && typeof selectSheet === "function") {
-        selectSheet(items[0].sheetIdx);
-      }
-      const stSel = document.getElementById("filterStatus");
-      if (stSel) {
-        stSel.value = "error";
-      }
-      renderCurrentSheet();
-      showToast(`🔍 Đang lọc các khách hàng SAI CHỮ KÝ cần hoàn thiện!`);
+      switchMainView("signatures", "wrong_list");
     }
 
+    window.parseSheetMonthSortKey06 = parseSheetMonthSortKey06;
+    window.switchSigViewSubTab = switchSigViewSubTab;
     window.renderWrongSigAreaAlertBanner06 = renderWrongSigAreaAlertBanner06;
+    window.renderWrongSigMonthlyList06 = renderWrongSigMonthlyList06;
+    window.resolveWrongSigFromList06 = resolveWrongSigFromList06;
     window.openWrongSigItemFromBanner06 = openWrongSigItemFromBanner06;
     window.jumpAndFilterWrongSig06 = jumpAndFilterWrongSig06;
 
@@ -12261,7 +12444,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       document.getElementById("sigXaSelect").value = xaCode || "ALL";
       populateSigDgdDropdown();
       document.getElementById("sigDgdSelect").value = dgdName || "ALL";
-      switchMainView("signatures");
+      switchMainView("signatures", "dgd_master");
       renderSignatureComparisonView();
     }
 
@@ -17142,7 +17325,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       document.body.removeChild(ta);
     }
 
-    function switchMainView(view) {
+    function switchMainView(view, subTab) {
       if (view === "onlinesites" && !isSuperAdmin06Td()) {
         view = "grid";
         showToast("🔒 Chỉ Quản trị tổng (anhtoanvbsp@gmail.com) mới có quyền truy cập mục Quản trị!");
@@ -17181,7 +17364,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         updateMultiCheckedBadges();
       } else if (view === "signatures") {
         btnSig.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-800 shadow-sm transition";
-        renderSignatureComparisonView();
+        switchSigViewSubTab(subTab || "wrong_list");
         try { pullSigAssetIndexFromCloud({ loadMaster: true, prefetchBorrowers: true }); } catch (e) {}
       } else if (view === "htnv") {
         btnHtnv.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-900 shadow-sm transition";
