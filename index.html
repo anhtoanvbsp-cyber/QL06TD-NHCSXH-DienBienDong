@@ -1447,7 +1447,10 @@
 
       <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
         <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu Người Quản Trị:</label>
-        <input id="adminPinInput" type="password" value="" placeholder="Nhập mật khẩu quản trị..." onkeydown="if(event.key==='Enter') confirmUnlockAdminMode();" class="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded focus:outline-none focus:border-teal-600">
+        <div class="relative">
+          <input id="adminPinInput" type="password" value="" placeholder="Nhập mật khẩu quản trị..." onkeydown="if(event.key==='Enter') confirmUnlockAdminMode();" class="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded focus:outline-none focus:border-teal-600" style="padding-right:38px;">
+          <button type="button" onclick="togglePasswordVisibility06('adminPinInput', this)" title="Hiện / Ẩn mật khẩu" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:15px;padding:2px 4px;line-height:1;">👁️</button>
+        </div>
         <p id="adminAuthErrorMsg" class="text-[11px] text-rose-600 font-semibold mt-1 hidden">Mật khẩu quản trị không đúng!</p>
         <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
           <button type="button" onclick="requestAdminPasswordRecoveryEmail()" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">
@@ -2645,7 +2648,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">🔑 Mật khẩu:</label>
-                <input id="sigLoginPasswordInput" name="password" autocomplete="current-password" type="password" placeholder="Nhập mật khẩu tài khoản" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                <div class="relative">
+                  <input id="sigLoginPasswordInput" name="password" autocomplete="current-password" type="password" placeholder="Nhập mật khẩu tài khoản" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" style="padding-right:42px;" />
+                  <button type="button" onclick="togglePasswordVisibility06('sigLoginPasswordInput', this)" title="Hiện / Ẩn mật khẩu" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:16px;padding:4px;line-height:1;">👁️</button>
+                </div>
               </div>
               <label class="inline-flex items-center gap-2 text-xs font-semibold text-teal-900 cursor-pointer pt-0.5 select-none">
                 <input id="chkSigRememberLogin" type="checkbox" checked class="rounded accent-teal-700 w-3.5 h-3.5" />
@@ -2692,7 +2698,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-0.5">🔑 Mật khẩu tự tạo (tối thiểu 4 ký tự) *</label>
-              <input id="sigRegPassInput" type="password" placeholder="Nhập mật khẩu để đăng nhập sau khi được duyệt" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <div class="relative">
+                <input id="sigRegPassInput" type="password" placeholder="Nhập mật khẩu để đăng nhập sau khi được duyệt" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" style="padding-right:42px;" />
+                <button type="button" onclick="togglePasswordVisibility06('sigRegPassInput', this)" title="Hiện / Ẩn mật khẩu" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:16px;padding:4px;line-height:1;">👁️</button>
+              </div>
             </div>
 
             <div>
@@ -4475,15 +4484,23 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       populateToTruongFilterDropdown();
       renderSheetTabs();
       renderCurrentSheet();
-      renderPrint06View();
-      if (typeof initSignatureViewControls === "function") initSignatureViewControls();
-      if (typeof renderSignatureComparisonView === "function") renderSignatureComparisonView();
+      const vPrintEl = document.getElementById("viewPrint06");
+      if (vPrintEl && !vPrintEl.classList.contains("hidden")) {
+        renderPrint06View();
+      }
+      const vSigEl = document.getElementById("viewSignatures");
+      if (vSigEl && !vSigEl.classList.contains("hidden")) {
+        if (typeof initSignatureViewControls === "function") initSignatureViewControls();
+        if (typeof renderSignatureComparisonView === "function") renderSignatureComparisonView();
+      }
       loadChatFromStorage();
       updateSigBadgeCount();
 
       // Kéo Cloud song song ngay tức khắc trong lúc khôi phục IndexedDB (không chặn giao diện đăng nhập)
-      pullStateFromCloudSync(true);
-      restorePersistedStateOnLoad({ skipCloudPull: true });
+      setTimeout(() => {
+        try { pullStateFromCloudSync(true); } catch (e) {}
+        try { restorePersistedStateOnLoad({ skipCloudPull: true }); } catch (e) {}
+      }, 60);
       if (document.getElementById("viewSignatures") && !document.getElementById("viewSignatures").classList.contains("hidden")) {
         setTimeout(() => { try { pullSigAssetIndexFromCloud(); } catch (e) {} }, 1200);
       }
@@ -4947,6 +4964,17 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       }
     }
 
+    function togglePasswordVisibility06(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      if (btnEl) {
+        btnEl.textContent = isHidden ? "🙈" : "👁️";
+        btnEl.title = isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+      }
+    }
+
     function confirmUnlockAdminMode() {
       if (isGrantedNonAdminUserActive()) {
         closeAdminAuthModal();
@@ -4981,9 +5009,21 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       closeAdminAuthModal();
       const gateModal = document.getElementById("sigAuthGateModal");
       if (gateModal) gateModal.classList.add("hidden");
-      switchActivePgdUnit(activePgdUnitCode, { silent: true });
       logOfficerAction("Mở khóa quyền Người Quản Trị");
       showToast("🔓 Đã mở khóa quyền Người Quản Trị! Anh có thể quản lý & chuyển xem toàn bộ 10 PGD.");
+      // Nhường 1 khung hình để đóng popup tức thì, không bao giờ gây treo trình duyệt ("Trang không phản hồi")
+      setTimeout(() => {
+        try {
+          if (Array.isArray(appSheets) && appSheets.length > 0) {
+            applyActivePgdBranding();
+            renderSheetTabs();
+            renderCurrentSheet();
+            pullStateFromCloudSync(true);
+          } else {
+            switchActivePgdUnit(activePgdUnitCode, { silent: true });
+          }
+        } catch (e) {}
+      }, 40);
     }
 
     function lockAdminMode() {
