@@ -2701,6 +2701,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                 <option value="hoi" selected>🤝 Tổ chức Hội (HND / HLHPN / CCB / ĐTN — Chỉ xem 06/TD đúng Xã, ĐGD &amp; Hội)</option>
                 <option value="cbtd">🏦 Cán bộ Tín dụng (CBTD NHCSXH)</option>
                 <option value="kt">📊 Cán bộ Kế toán / Kiểm soát (NHCSXH)</option>
+                <option value="thuquy">💰 Cán bộ thủ quỹ (Chỉ được xem)</option>
                 <option value="lanhdao">👑 Lãnh đạo đơn vị (Chỉ xem theo dõi)</option>
               </select>
             </div>
@@ -2761,8 +2762,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- ======================================== -->
   <!-- MODAL QUẢN TRỊ VIÊN: DUYỆT & PHÂN QUYỀN TÀI KHOẢN CHỤP CHỮ KÝ -->
   <!-- ======================================== -->
-  <div id="adminSigAccountsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 no-print">
-    <div id="adminSigAccountsModalBox" class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden transition-all">
+  <div id="adminSigAccountsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 no-print" style="padding-top:max(14px, env(safe-area-inset-top));padding-bottom:max(10px, env(safe-area-inset-bottom));">
+    <div id="adminSigAccountsModalBox" class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden transition-all" style="min-height:0;">
       <div class="bg-gradient-to-r from-indigo-950 via-teal-900 to-teal-800 text-white px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
         <div>
           <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">👥 Quản Lý Tất Cả User Đăng Nhập &amp; Phân Quyền Hệ Thống 06/TD</h3>
@@ -2811,6 +2812,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             <option value="cbtd">🏦 Cán bộ tín dụng (CBTD)</option>
             <option value="hoi">🤝 Tổ chức Hội</option>
             <option value="kt">📊 Kế toán / Kiểm soát</option>
+            <option value="thuquy">💰 Cán bộ thủ quỹ (Chỉ xem)</option>
             <option value="lanhdao">👑 Lãnh đạo đơn vị</option>
           </select>
         </div>
@@ -2819,7 +2821,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <div id="adminAccGroupFilterBar" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/80 text-[11.5px]"></div>
       </div>
 
-      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+      <div class="p-4 overflow-y-auto flex-1 space-y-4" style="min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">
         <!-- Form tạo / sửa tài khoản & phân quyền -->
         <div id="adminAccEditorBox" class="hidden bg-indigo-50/70 border-2 border-indigo-300 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
@@ -2847,6 +2849,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                 <option value="cbtd">🏦 Cán bộ tín dụng (CBTD — Theo dõi, tích CBTD, chụp CK &amp; gửi Hội)</option>
                 <option value="hoi">🤝 Tổ chức Hội (Chỉ xem 06/TD đúng Xã / ĐGD / Hội quản lý — ẩn xã khác)</option>
                 <option value="kt">📊 Kế toán / Kiểm soát (Tích KT nhận &amp; đối chiếu)</option>
+                <option value="thuquy">💰 Cán bộ thủ quỹ (Chỉ được xem — không tích / không sửa)</option>
                 <option value="lanhdao">👑 Lãnh đạo đơn vị (Chỉ xem theo dõi &amp; Nhắn tin chỉ đạo)</option>
                 <option id="optAdminAccRolePgdAdmin" value="admin_pgd">🛡️ Lãnh đạo PGD — Quản trị PGD (Chỉ anhtoanvbsp@gmail.com cấp: Phân quyền CBTD, Kế toán &amp; Hội ĐT trong PGD)</option>
               </select>
@@ -3608,11 +3611,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       return `<span style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:9999px;background:#fee2e2;color:#dc2626;border:1px solid #f87171;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;">[Đã tất toán]</span>`;
     }
 
-    function hydrateLoanAmountsAndSettled06(sheetsArr) {
+    function hydrateLoanAmountsAndSettled06(sheetsArr, force) {
       const list = Array.isArray(sheetsArr) ? sheetsArr : (typeof appSheets !== "undefined" ? appSheets : []);
       let fixedAmt = 0;
       list.forEach(sh => {
         if (!sh || !Array.isArray(sh.rows)) return;
+        if (!force && sh._hydratedAmt06 === sh.rows.length) return;
         sh.rows.forEach(r => {
           if (!r) return;
           const nextAmt = resolveLoanAmountClient06(r.so_tien, r.ma_mon_vay);
@@ -3624,6 +3628,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             r.da_tat_toan = true;
           }
         });
+        sh._hydratedAmt06 = sh.rows.length;
       });
       return fixedAmt;
     }
@@ -4722,24 +4727,21 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         });
       } else {
         renderCurrentSheet();
-        // Chưa đăng nhập: đánh thức trước V8 container của Google Apps Script (pre-warm 0ms cold-start khi bấm Đăng nhập)
-        try {
-          const warmUrl = (document.getElementById("cloudSyncWebhookUrl") && document.getElementById("cloudSyncWebhookUrl").value || "").trim();
-          if (warmUrl && warmUrl.startsWith("https://")) {
-            jsonpCallAppsScript(warmUrl, { api: "ping" }, 8000).catch(() => {});
-          }
-        } catch (eWarm) {}
-        pullAdminPassHashFromCloud();
+        // Chưa đăng nhập: chỉ gọi pullSigAccountsFromCloud (vừa nạp danh sách TK vừa đánh thức Apps Script, tránh 3 JSONP cạnh tranh cùng lúc)
         pullSigAccountsFromCloud(true);
+        setTimeout(() => { try { pullAdminPassHashFromCloud(); } catch (e) {} }, 600);
         enforceMandatoryLoginGate();
       }
-      initSignatureViewControls();
-      setupCropperCanvasEvents();
-      setupMasterDgdCanvasClickEvents();
       updateOfficerHeaderUI();
       renderOfficerActivityLogs();
       updateMultiCheckedBadges();
       switchMainView("grid");
+      // Trì hoãn nhẹ khởi tạo canvas/controls chữ ký phụ để bảng chính hiển thị & bấm được ngay tức thì
+      setTimeout(() => {
+        try { initSignatureViewControls(); } catch (e) {}
+        try { setupCropperCanvasEvents(); } catch (e) {}
+        try { setupMasterDgdCanvasClickEvents(); } catch (e) {}
+      }, 250);
     }
 
     // =========================================================================
@@ -4981,6 +4983,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     const SUPER_ADMIN_EMAIL_06 = "anhtoanvbsp@gmail.com";
 
     function isSuperAdmin06Td() {
+      if (typeof currentSigUserSession !== "undefined" && currentSigUserSession && currentSigUserSession.status === "approved") {
+        const sessEmail = String(currentSigUserSession.email || "").trim().toLowerCase();
+        if (sessEmail === SUPER_ADMIN_EMAIL_06) return true;
+      }
       if (typeof isAdminMode === "undefined" || !isAdminMode) return false;
       const admEmail = String((typeof savedAdminGoogleEmail !== "undefined" && savedAdminGoogleEmail) || SUPER_ADMIN_EMAIL_06).trim().toLowerCase();
       return admEmail === SUPER_ADMIN_EMAIL_06;
@@ -5884,7 +5890,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       } catch (e) {}
       try {
         const sessRaw = localStorage.getItem(SIG_SESSION_STORAGE_KEY) || sessionStorage.getItem(SIG_SESSION_STORAGE_KEY);
-        if (sessRaw) currentSigUserSession = JSON.parse(sessRaw);
+        if (sessRaw) {
+          currentSigUserSession = JSON.parse(sessRaw);
+          if (currentSigUserSession && currentSigUserSession.status === "approved" && String(currentSigUserSession.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL_06) {
+            isAdminMode = true;
+          }
+        }
       } catch (e) {}
       try {
         const admRemRaw = localStorage.getItem("nhcsxh_06td_admin_remember_v1");
@@ -5986,6 +5997,13 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           msg: "👑 Tài khoản Lãnh đạo đơn vị ở chế độ Chỉ xem theo dõi & Nhắn tin chỉ đạo (không chụp/tải chữ ký)."
         };
       }
+      if (user.role === "thuquy") {
+        return {
+          ok: false,
+          reason: "read_only_thuquy",
+          msg: "💰 Tài khoản Cán bộ thủ quỹ ở chế độ Chỉ được xem (không tích nhận, không ghi chú, không chụp/tải chữ ký)."
+        };
+      }
       if (user.role === "chua_phan_quyen" || !Array.isArray(user.allowedXaCodes) || user.allowedXaCodes.length === 0) {
         return {
           ok: false,
@@ -6038,27 +6056,28 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         scopeEl.textContent = `Phạm vi: ${formatScopeSummary(user)}`;
       }
       if (logoutBtn) {
-        logoutBtn.classList.toggle("hidden", !!user.isAdmin);
+        logoutBtn.classList.remove("hidden");
       }
     }
 
     function logoutCurrentActiveUser06() {
-      if (isAdminMode) {
-        lockAdminMode();
-        return;
-      }
-      logoutSigUserAccount();
-    }
-
-    function logoutSigUserAccount() {
+      isAdminMode = false;
       currentSigUserSession = null;
+      try { localStorage.removeItem("nhcsxh_06td_admin_remember_v1"); } catch (e) {}
       try { localStorage.removeItem(SIG_SESSION_STORAGE_KEY); } catch (e) {}
       try { sessionStorage.removeItem(SIG_SESSION_STORAGE_KEY); } catch (e) {}
-      closeMobileSigCaptureModal();
+      try { updateAdminUI(); } catch (e) {}
+      try { closeAdminAuthModal(); } catch (e) {}
+      try { closeAdminSigAccountsModal(); } catch (e) {}
+      try { closeMobileSigCaptureModal(); } catch (e) {}
       updateSigAuthHeaderUI();
       resetChatSessionOnAccountChange();
       enforceMandatoryLoginGate();
       showToast("🔒 Đã đăng xuất tài khoản! Vui lòng đăng nhập lại để tiếp tục.");
+    }
+
+    function logoutSigUserAccount() {
+      logoutCurrentActiveUser06();
     }
 
     // --- CỔNG ĐĂNG NHẬP & ĐĂNG KÝ ONLINE ---
@@ -6287,6 +6306,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       acc.pgdUnit = accPgdNorm;
 
       currentSigUserSession = acc;
+      if (String(acc.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL_06) {
+        isAdminMode = true;
+        try { applyAdminLockUI(); } catch (eAdm) {}
+      }
       const rememberPc = !document.getElementById("chkSigRememberLogin") || document.getElementById("chkSigRememberLogin").checked;
       try {
         localStorage.setItem("nhcsxh_06td_last_login_user_v1", String(acc.username || acc.email || ""));
@@ -6344,7 +6367,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       }
 
       await pullSigAccountsFromCloud(true);
-      const existing = sigUserAccounts.find(a => a.email === email);
+      const existing = sigUserAccounts.find(a =>
+        ((a.email || "").trim().toLowerCase() === email) ||
+        ((a.username || "").trim().toLowerCase() === email)
+      );
       if (existing) {
         showFb(false, `⚠️ Email ${escapeHtml(email)} đã được đăng ký trước đó (Trạng thái: ${existing.status === 'approved' ? 'Đã duyệt' : existing.status === 'pending' ? 'Chờ duyệt' : 'Đang khóa'}).`);
         return;
@@ -6457,11 +6483,20 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         }
         if (res && res.status === "ok" && Array.isArray(res.accounts)) {
           // Merge cloud accounts (cloud is source of truth for status/scope) + keep any unsynced local pending
+          // Hỗ trợ cả tài khoản tạo bằng Tên đăng nhập (không có email) như 26595
+          const getAccKey06 = (a) => {
+            if (!a || typeof a !== "object") return "";
+            return String(a.username || a.email || a.id || "").trim().toLowerCase();
+          };
           const cloudMap = new Map();
-          res.accounts.forEach(a => { if (a && a.email) cloudMap.set(a.email.toLowerCase(), a); });
+          res.accounts.forEach(a => {
+            const k = getAccKey06(a);
+            if (k) cloudMap.set(k, a);
+          });
           sigUserAccounts.forEach(localA => {
-            if (localA && localA.email && !cloudMap.has(localA.email.toLowerCase())) {
-              cloudMap.set(localA.email.toLowerCase(), localA);
+            const k = getAccKey06(localA);
+            if (k && !cloudMap.has(k)) {
+              cloudMap.set(k, localA);
             }
           });
           sigUserAccounts = Array.from(cloudMap.values());
@@ -7074,6 +7109,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
       if (role === "cbtd") return "🏦 CBTD phụ trách";
       if (role === "hoi") return "🤝 Tổ chức Hội";
       if (role === "kt") return "📊 Kế toán / KS";
+      if (role === "thuquy") return "💰 Cán bộ thủ quỹ (Chỉ xem)";
       return "👤 Cán bộ";
     }
 
@@ -7238,10 +7274,16 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
       adminAccModalExpanded = !adminAccModalExpanded;
       if (adminAccModalExpanded) {
         box.classList.remove("max-w-4xl", "max-h-[92vh]");
-        box.classList.add("max-w-[98vw]", "h-[96vh]", "max-h-[96vh]");
+        box.style.maxWidth = "98vw";
+        box.style.width = "98vw";
+        box.style.height = "94vh";
+        box.style.maxHeight = "94vh";
         if (btn) btn.textContent = "🗗 Thu gọn";
       } else {
-        box.classList.remove("max-w-[98vw]", "h-[96vh]", "max-h-[96vh]");
+        box.style.maxWidth = "";
+        box.style.width = "";
+        box.style.height = "";
+        box.style.maxHeight = "";
         box.classList.add("max-w-4xl", "max-h-[92vh]");
         if (btn) btn.textContent = "⛶ Mở rộng";
       }
@@ -7285,6 +7327,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         const cCbtd = scopedAccounts.filter(a => !a.role || a.role === "cbtd").length;
         const cHoi = scopedAccounts.filter(a => a.role === "hoi").length;
         const cKt = scopedAccounts.filter(a => a.role === "kt").length;
+        const cTq = scopedAccounts.filter(a => a.role === "thuquy").length;
         const cLd = scopedAccounts.filter(a => a.role === "lanhdao").length;
         sumBar.innerHTML = `
           <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">Tổng: <strong>${allCnt}</strong> user</span>
@@ -7292,6 +7335,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
           <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900">🏦 CBTD: <strong>${cCbtd}</strong></span>
           <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">🤝 Tổ chức Hội: <strong>${cHoi}</strong></span>
           <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900">📊 Kế toán: <strong>${cKt}</strong></span>
+          <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">💰 Thủ quỹ: <strong>${cTq}</strong></span>
           <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900">👑 Lãnh đạo: <strong>${cLd}</strong></span>
         `;
       }
@@ -7303,6 +7347,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         const cntLdPgd = scopedAccounts.filter(a => a.role === "admin_pgd" || a.role === "lanhdao").length;
         const cntCbtdG = scopedAccounts.filter(a => !a.role || a.role === "cbtd").length;
         const cntKtG = scopedAccounts.filter(a => a.role === "kt").length;
+        const cntTqG = scopedAccounts.filter(a => a.role === "thuquy").length;
         const cntHoiG = scopedAccounts.filter(a => a.role === "hoi").length;
         const pills = [
           { id: "all", label: `👥 Tất cả (${cntAllG})` },
@@ -7310,6 +7355,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
           { id: "lanhdao_pgd", label: `🛡️ Lãnh đạo / QT PGD (${cntLdPgd})` },
           { id: "cbtd", label: `🏦 CBTD (${cntCbtdG})` },
           { id: "kt", label: `📊 Kế toán (${cntKtG})` },
+          { id: "thuquy", label: `💰 Thủ quỹ (${cntTqG})` },
           { id: "hoi", label: `🤝 Cán bộ HĐT Xã (${cntHoiG})` }
         ];
         grpBar.innerHTML = `<span class="text-[11px] font-extrabold text-slate-600 mr-1">Nhóm:</span>` + pills.map(p => {
@@ -7329,6 +7375,7 @@ Nhờ Quản trị viên vào mục Quản trị -> Phân quyền TK Chụp Ch�
         if (adminAccGroupFilterMode === "lanhdao_pgd" && rRole !== "admin_pgd" && rRole !== "lanhdao") return false;
         if (adminAccGroupFilterMode === "cbtd" && rRole !== "cbtd") return false;
         if (adminAccGroupFilterMode === "kt" && rRole !== "kt") return false;
+        if (adminAccGroupFilterMode === "thuquy" && rRole !== "thuquy") return false;
         if (adminAccGroupFilterMode === "hoi" && rRole !== "hoi") return false;
         if (fPgd !== "ALL" && normalizePgdUnitCode(a.pgdUnit || DEFAULT_PGD_UNIT_CODE, true) !== fPgd) return false;
         if (fRole !== "ALL" && rRole !== fRole) return false;
@@ -8790,6 +8837,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       if (!user.isAdmin && user.role === "lanhdao") {
         showToast("👑 Tài khoản Lãnh đạo đơn vị chỉ có quyền theo dõi & gửi tin nhắn chỉ đạo (không chụp ảnh chữ ký).");
+        return;
+      }
+      if (!user.isAdmin && user.role === "thuquy") {
+        showToast("💰 Tài khoản Cán bộ thủ quỹ chỉ được xem (không chụp/tải ảnh chữ ký).");
         return;
       }
       if (preselectSoku) {
@@ -11506,10 +11557,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const mobAuthBarHtml = activeMobUser
         ? `<div class="bg-white rounded-2xl border border-emerald-200 px-3 py-2 mb-2.5 shadow-sm flex items-center justify-between gap-2">
              <div class="min-w-0">
-               <div class="text-xs font-extrabold text-teal-900 truncate">${activeMobUser.isAdmin ? '🔓 Quản trị viên' : `${formatRoleLabel(activeMobUser.role)} ${escapeHtml(activeMobUser.fullName)}`} ${(!activeMobUser.isAdmin && activeMobUser.role === 'lanhdao') ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Chỉ xem &amp; Chỉ đạo</span>' : ''}</div>
+               <div class="text-xs font-extrabold text-teal-900 truncate">${activeMobUser.isAdmin ? '🔓 Quản trị viên' : `${formatRoleLabel(activeMobUser.role)} ${escapeHtml(activeMobUser.fullName)}`} ${(!activeMobUser.isAdmin && activeMobUser.role === 'lanhdao') ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Chỉ xem &amp; Chỉ đạo</span>' : (!activeMobUser.isAdmin && activeMobUser.role === 'thuquy') ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[9.5px] font-extrabold">Chỉ xem</span>' : ''}</div>
                <div class="text-[10.5px] text-slate-500 truncate">${escapeHtml(formatScopeSummary(activeMobUser))}</div>
              </div>
-             ${activeMobUser.isAdmin ? '' : `<button type="button" onclick="logoutSigUserAccount()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold flex-shrink-0">Đăng xuất</button>`}
+             <button type="button" onclick="logoutCurrentActiveUser06()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold flex-shrink-0">🚪 Đăng xuất</button>
            </div>`
         : `<div class="grid grid-cols-2 gap-2 mb-2.5">
              <button type="button" onclick="openSigAuthGateModal('', 'login')" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
@@ -12132,6 +12183,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           msg: "👑 Tài khoản Lãnh đạo đơn vị chỉ xem theo dõi & gửi tin nhắn chỉ đạo (không tích thay Kế toán)."
         };
       }
+      if (user.role === "thuquy") {
+        return {
+          ok: false,
+          reason: "read_only_thuquy",
+          msg: "💰 Tài khoản Cán bộ thủ quỹ chỉ được xem (không có quyền tích Kế toán đã nhận)."
+        };
+      }
       if (user.role !== "kt" && user.role !== "admin_pgd") {
         return {
           ok: false,
@@ -12183,6 +12241,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           ok: false,
           reason: "read_only_leader",
           msg: "👑 Tài khoản Lãnh đạo đơn vị chỉ xem theo dõi & gửi tin nhắn chỉ đạo (không tích thay CBTD)."
+        };
+      }
+      if (user.role === "thuquy") {
+        return {
+          ok: false,
+          reason: "read_only_thuquy",
+          msg: "💰 Tài khoản Cán bộ thủ quỹ chỉ được xem (không có quyền tích CBTD nhận)."
         };
       }
       const scope = canUserUploadSigForRow(row);
@@ -13615,6 +13680,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       if (user.role === "lanhdao") {
         return { ok: false, reason: "read_only_leader", msg: "👑 Tài khoản Lãnh đạo đơn vị chỉ xem theo dõi, không có quyền upload Bảng chữ ký!" };
+      }
+      if (user.role === "thuquy") {
+        return { ok: false, reason: "read_only_thuquy", msg: "💰 Tài khoản Cán bộ thủ quỹ chỉ được xem, không có quyền upload Bảng chữ ký!" };
       }
       const fXa = document.getElementById("sigXaSelect") ? document.getElementById("sigXaSelect").value : "ALL";
       const fDgd = document.getElementById("sigDgdSelect") ? document.getElementById("sigDgdSelect").value : "ALL";
