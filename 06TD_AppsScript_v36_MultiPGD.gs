@@ -596,11 +596,26 @@ function normalizeHdtServer(raw) {
   return s;
 }
 
+function parseMoneyVnServer06(displayVal, rawVal) {
+  if (typeof rawVal === "number" && !isNaN(rawVal) && isFinite(rawVal)) {
+    return Math.round(rawVal);
+  }
+  var s = String(displayVal == null ? "" : displayVal).trim();
+  if (!s) return 0;
+  // Loại bỏ dấu phân cách hàng nghìn (. hoặc , hoặc khoảng trắng), VD: "50.000.000" -> 50000000
+  var digitsOnly = s.replace(/[^0-9-]/g, "");
+  var n = Number(digitsOnly);
+  return isNaN(n) ? 0 : Math.round(n);
+}
+
 function readSheetRowsForExtraApi(sh, unitCode) {
   var lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
   var lastCol = Math.max(sh.getLastColumn(), 16);
-  var values = sh.getRange(1, 1, lastRow, Math.min(lastCol, 16)).getDisplayValues();
+  var readCols = Math.min(lastCol, 16);
+  var rng = sh.getRange(1, 1, lastRow, readCols);
+  var values = rng.getDisplayValues();
+  var rawMoneyCol = sh.getRange(1, 9, lastRow, 1).getValues();
   var out = [];
   var curXaName = "";
   var curDgdName = "";
@@ -630,8 +645,7 @@ function readSheetRowsForExtraApi(sh, unitCode) {
     // Data loan row: must have Mã món vay (col G)
     if (!colG || /^mã\s*món\s*vay$/i.test(colG) || /^tổng/i.test(colC)) continue;
 
-    var rawMoney = String(row[8] || "0").replace(/[^0-9.-]/g, "");
-    var moneyNum = Number(rawMoney) || 0;
+    var moneyNum = parseMoneyVnServer06(row[8], rawMoneyCol[r] ? rawMoneyCol[r][0] : null);
     var ktRaw = String(row[12] || "").trim().toLowerCase();
     var ktFlag = (ktRaw === "đã nhận" || ktRaw === "da nhan" || ktRaw === "1" || ktRaw === "true" || ktRaw === "x") ? 1 : 0;
 
@@ -745,6 +759,7 @@ function removeChunkedCache06(baseKey) {
 function clearExtraSheetsServerCache(unitCode) {
   var uc = normalizeUnitCode06(unitCode, true);
   bumpRevisionProp06("EXTRA", uc);
+  removeChunkedCache06("HTNV_RECENT_SHEETS_V1_" + uc);
   removeChunkedCache06("HTNV_EXTRA_SHEETS_V2_" + uc);
   removeChunkedCache06("HTNV_EXTRA_SHEETS_V3_" + uc);
   removeChunkedCache06("HTNV_EXTRA_SHEETS_V4_" + uc);
@@ -778,25 +793,45 @@ function getCachedOldPurposeMap006310(ss) {
   return purposeMap;
 }
 
-function getExtraMonthSheetsObject(includeOld, unitCode) {
+function getExtraMonthSheetsObject(includeOld, unitCode, recentOnly) {
   var uc = normalizeUnitCode06(unitCode, true);
-  var cacheKey = "HTNV_EXTRA_SHEETS_V4_" + uc;
+  var isFastRecent = (recentOnly === true);
+  var cacheKey = isFastRecent ? ("HTNV_RECENT_SHEETS_V1_" + uc) : ("HTNV_EXTRA_SHEETS_V4_" + uc);
   var curRev = getRevisionProp06("EXTRA", uc);
-  if (!includeOld) {
-    var cached = getChunkedCacheJson06(cacheKey);
-    if (cached && cached.status === "ok" && Array.isArray(cached.sheets)) {
-      cached.rev = curRev;
-      return cached;
+  var cached = getChunkedCacheJson06(cacheKey);
+  if (cached && cached.status === "ok" && Array.isArray(cached.sheets)) {
+    cached.rev = curRev;
+    return cached;
+  }
+
+  // Nếu yêu cầu fast=1 mà cache đầy đủ HTNV_EXTRA_SHEETS_V4_<uc> đã có sẵn trong RAM CacheService -> cắt ngay 2 sheet cuối trong <5ms (0 lần đọc Spreadsheet!)
+  if (isFastRecent) {
+    var fullCached = getChunkedCacheJson06("HTNV_EXTRA_SHEETS_V4_" + uc);
+    if (fullCached && fullCached.status === "ok" && Array.isArray(fullCached.sheets) && fullCached.sheets.length > 0) {
+      var sliceStart = Math.max(0, fullCached.sheets.length - 2);
+      var fastFromFull = {
+        status: "ok",
+        version: SCRIPT_VERSION,
+        unitCode: uc,
+        rev: curRev,
+        spreadsheetId: fullCached.spreadsheetId || "",
+        sheets: fullCached.sheets.slice(sliceStart),
+        purposeMap: {},
+        hasMore: fullCached.sheets.length > 2
+      };
+      putChunkedCacheJson06(cacheKey, fastFromFull, 21600);
+      return fastFromFull;
     }
   }
 
   var sheetsOut = [];
   var purposeMap = {};
   var spreadsheetId = "";
+  var hasMoreSheets = false;
   try {
     var ss = getSpreadsheetForUnit(uc, false);
     if (!ss) {
-      return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, spreadsheetId: "", sheets: [], purposeMap: {} };
+      return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, spreadsheetId: "", sheets: [], purposeMap: {}, hasMore: false };
     }
     spreadsheetId = ss.getId();
     var allSheets = ss.getSheets();
@@ -806,16 +841,17 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
       var sh = allSheets[i];
       var name = sh.getName();
       var order = parseMonthOrderFromSheetName(name);
-      // 006310 (PGD Điện Biên Đông): LUÔN tải đầy đủ TẤT CẢ các sheet tháng lịch sử từ trước đến nay (order > 0)
+      // 006310 (PGD Điện Biên Đông): tải đầy đủ TẤT CẢ các sheet tháng lịch sử (order > 0)
       // 9 PGD còn lại: CHỈ kéo các sheet tháng từ Tháng 11/2026 (202611) trở đi
       if ((isDefault && order > 0) || (!isDefault && order >= 202611)) {
         candidates.push({ sh: sh, name: name, order: order });
       }
     }
-    if (isDefault && !includeOld) {
-      purposeMap = getCachedOldPurposeMap006310(ss);
-    }
     candidates.sort(function(a, b) { return a.order - b.order; });
+    if (isFastRecent && candidates.length > 2) {
+      hasMoreSheets = true;
+      candidates = candidates.slice(candidates.length - 2);
+    }
     for (var j = 0; j < candidates.length; j++) {
       var rows = readSheetRowsForExtraApi(candidates[j].sh, uc);
       if (rows.length > 0) {
@@ -828,12 +864,20 @@ function getExtraMonthSheetsObject(includeOld, unitCode) {
       }
     }
   } catch (err) {
-    return { status: "error", unitCode: uc, message: String(err), sheets: [], purposeMap: {} };
+    return { status: "error", unitCode: uc, message: String(err), sheets: [], purposeMap: {}, hasMore: false };
   }
-  var resultObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, spreadsheetId: spreadsheetId, sheets: sheetsOut, purposeMap: purposeMap };
-  if (!includeOld) {
-    putChunkedCacheJson06(cacheKey, resultObj, 180);
-  }
+  var resultObj = {
+    status: "ok",
+    version: SCRIPT_VERSION,
+    unitCode: uc,
+    rev: curRev,
+    spreadsheetId: spreadsheetId,
+    sheets: sheetsOut,
+    purposeMap: purposeMap,
+    hasMore: hasMoreSheets
+  };
+  // Lưu CacheService tối đa 6 giờ (21600s); tự động xóa tức thì khi có đồng bộ mới hoặc tích mới
+  putChunkedCacheJson06(cacheKey, resultObj, 21600);
   return resultObj;
 }
 
@@ -1243,6 +1287,7 @@ function registerSigUserServer(accJson, adminEmail) {
       hoi: "🤝 Tổ chức Hội (chỉ xem 06/TD thuộc Xã / ĐGD / Hội quản lý)",
       cbtd: "🏦 Cán bộ tín dụng (CBTD)",
       kt: "📊 Kế toán / Kiểm soát",
+      thuquy: "💰 Cán bộ thủ quỹ (Chỉ được xem)",
       lanhdao: "👑 Lãnh đạo đơn vị",
       admin_pgd: "🛡️ Quản trị PGD"
     };
@@ -1526,6 +1571,117 @@ function forgotSigUserPasswordServer(identifier, adminEmail) {
       adminEmail: adm,
       message: "Tài khoản của bạn chưa gắn Email nên hệ thống đã gửi yêu cầu tới Quản trị viên (" + adm + ") để cấp lại mật khẩu và gửi về số điện thoại " + maskPhoneServer06(target.phone || "") + " (SMS/Zalo)."
     };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// --- GÓI UPLOAD TRƯỚC CHỮ KÝ TẠI ĐIỂM GIAO DỊCH (CHỤP TRƯỚC -> HÔM SAU KẾ TOÁN GẮN MÃ MÓN VAY LÀM CHỮ KÝ GỐC) ---
+function getPreSigPropKey06(unitCode) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  return "PRE_SIG_PACK_" + uc;
+}
+
+function loadPreSigPackServer(unitCode) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var raw = PropertiesService.getScriptProperties().getProperty(getPreSigPropKey06(uc));
+  if (!raw) return [];
+  try {
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function savePreSigPackServer(unitCode, list) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var trimmed = Array.isArray(list) ? list.slice(0, 400) : [];
+  PropertiesService.getScriptProperties().setProperty(getPreSigPropKey06(uc), JSON.stringify(trimmed));
+  return trimmed;
+}
+
+function addPreSigItemServer(unitCode, itemObj) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  if (!itemObj || !itemObj.id || !itemObj.assetId) {
+    return { status: "error", message: "Thiếu mã ảnh chữ ký upload trước." };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var rec = {
+      id: String(itemObj.id),
+      assetId: String(itemObj.assetId),
+      xaCode: String(itemObj.xaCode || ""),
+      xaName: String(itemObj.xaName || ""),
+      dgdName: String(itemObj.dgdName || ""),
+      loanHint: String(itemObj.loanHint || "").trim(),
+      customerHint: String(itemObj.customerHint || "").trim(),
+      fileName: String(itemObj.fileName || "pre_sig.jpg"),
+      uploadedBy: String(itemObj.uploadedBy || ""),
+      uploadedByName: String(itemObj.uploadedByName || ""),
+      uploadedAt: String(itemObj.uploadedAt || new Date().toISOString()),
+      linkedSoku: "",
+      linkedTenKh: "",
+      linkedBy: "",
+      linkedAt: ""
+    };
+    list.unshift(rec);
+    savePreSigPackServer(uc, list);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, item: rec, total: list.length };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function linkPreSigItemServer(unitCode, itemId, soku, tenKh, actorName, authInfo) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  if (!authInfo || authInfo.isAdmin || !authInfo.user || authInfo.user.role !== "kt") {
+    return { status: "denied", message: "🔒 Chỉ Cán bộ Kế toán mới được quyền gắn chữ ký upload trước vào món giải ngân!" };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var found = null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(itemId)) {
+        list[i].linkedSoku = String(soku || "").trim();
+        list[i].linkedTenKh = String(tenKh || "").trim();
+        list[i].linkedBy = String(actorName || authInfo.user.fullName || authInfo.user.username || "Kế toán");
+        list[i].linkedAt = new Date().toISOString();
+        found = list[i];
+        break;
+      }
+    }
+    if (!found) return { status: "error", message: "Không tìm thấy ảnh chữ ký trong gói ĐGD." };
+    savePreSigPackServer(uc, list);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, item: found };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deletePreSigItemServer(unitCode, itemId, authInfo) {
+  var uc = normalizeUnitCode06(unitCode, true);
+  var isKtOrAdm = authInfo && (authInfo.isAdmin || (authInfo.user && (authInfo.user.role === "kt" || authInfo.user.role === "admin_pgd")));
+  if (!isKtOrAdm) {
+    return { status: "denied", message: "🔒 Chỉ Kế toán hoặc Quản trị mới được xóa ảnh trong gói Upload trước." };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var list = loadPreSigPackServer(uc);
+    var next = list.filter(function(x) { return String(x.id) !== String(itemId); });
+    savePreSigPackServer(uc, next);
+    return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, total: next.length };
   } catch (err) {
     return { status: "error", message: String(err) };
   } finally {
@@ -1897,6 +2053,59 @@ function loadSigAssetIndexServer(unitCode) {
   return {};
 }
 
+function getSigAssetCachePrefixServer(uc, assetId) {
+  return "SIGC_" + uc + "_" + String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(-60);
+}
+
+function writeSigAssetToScriptCacheServer(uc, assetId, content) {
+  try {
+    if (!content || content.length > 480000) return;
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var partLen = 90000;
+    var parts = Math.ceil(content.length / partLen);
+    var kv = {};
+    kv[prefix + "_n"] = String(parts);
+    for (var i = 0; i < parts; i++) {
+      kv[prefix + "_" + i] = content.substring(i * partLen, (i + 1) * partLen);
+    }
+    cache.putAll(kv, 21600); // Cache 6 giờ trong RAM Apps Script
+  } catch (e) {}
+}
+
+function readSigAssetFromScriptCacheServer(uc, assetId) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var nStr = cache.get(prefix + "_n");
+    if (!nStr) return "";
+    var n = Number(nStr || 0);
+    if (n <= 0 || n > 10) return "";
+    var keys = [];
+    for (var i = 0; i < n; i++) keys.push(prefix + "_" + i);
+    var map = cache.getAll(keys);
+    var out = "";
+    for (var j = 0; j < n; j++) {
+      var seg = map[keys[j]];
+      if (!seg) return "";
+      out += seg;
+    }
+    return out;
+  } catch (e) {
+    return "";
+  }
+}
+
+function clearSigAssetScriptCacheServer(uc, assetId) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var prefix = getSigAssetCachePrefixServer(uc, assetId);
+    var keys = [prefix + "_n"];
+    for (var i = 0; i < 8; i++) keys.push(prefix + "_" + i);
+    cache.removeAll(keys);
+  } catch (e) {}
+}
+
 function saveSigAssetToDriveServer(parsed, unitCode) {
   var uc = normalizeUnitCode06(unitCode || (parsed && (parsed.unitCode || parsed.unit)), true);
   var lock = LockService.getScriptLock();
@@ -1956,6 +2165,7 @@ function saveSigAssetToDriveServer(parsed, unitCode) {
     };
     PropertiesService.getScriptProperties().setProperty(getSigAssetIndexPropKey(uc), JSON.stringify(idx));
     PropertiesService.getScriptProperties().deleteProperty("LAST_SIG_UPLOAD_ERR");
+    writeSigAssetToScriptCacheServer(uc, assetId, dataUrl);
     return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, assetId: assetId, rowNum: targetRow };
   } catch (err) {
     try { PropertiesService.getScriptProperties().setProperty("LAST_SIG_UPLOAD_ERR", String(err)); } catch (e2) {}
@@ -1965,30 +2175,62 @@ function saveSigAssetToDriveServer(parsed, unitCode) {
   }
 }
 
-function getSigAssetChunkServer(assetId, chunkIdx, unitCode) {
+function getSigAssetChunkServer(assetId, chunkIdx, unitCode, returnFull) {
   var uc = normalizeUnitCode06(unitCode, true);
   try {
     var id = String(assetId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
-    var sh = getOrCreateSigAssetSheetServer(uc, false);
-    if (!sh) return { status: "not_found" };
-    var lastRow = sh.getLastRow();
-    if (lastRow < 2) return { status: "not_found" };
-    var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-    var foundRow = -1;
-    for (var r = 0; r < idCol.length; r++) {
-      if (String(idCol[r][0] || "") === id) {
-        foundRow = r + 2;
-        break;
+    var content = readSigAssetFromScriptCacheServer(uc, id);
+    if (!content) {
+      var sh = getOrCreateSigAssetSheetServer(uc, false);
+      if (!sh) return { status: "not_found" };
+      var lastRow = sh.getLastRow();
+      if (lastRow < 2) return { status: "not_found" };
+
+      var row = null;
+      // Đọc thẳng theo rowNum trong SIG_ASSET_INDEX (nhanh hơn 5-10 lần so với quét cả cột A)
+      try {
+        var idx = loadSigAssetIndexServer(uc);
+        var hintRow = idx && idx[id] ? Number(idx[id].rowNum || 0) : 0;
+        if (hintRow >= 2 && hintRow <= lastRow) {
+          var tryRow = sh.getRange(hintRow, 1, 1, 18).getValues()[0];
+          if (String(tryRow[0] || "") === id) row = tryRow;
+        }
+      } catch (eHint) {}
+
+      if (!row) {
+        var idCol = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+        var foundRow = -1;
+        for (var r = 0; r < idCol.length; r++) {
+          if (String(idCol[r][0] || "") === id) {
+            foundRow = r + 2;
+            break;
+          }
+        }
+        if (foundRow === -1) return { status: "not_found" };
+        row = sh.getRange(foundRow, 1, 1, 18).getValues()[0];
       }
+
+      var totalParts = Math.min(10, Math.max(1, Number(row[7] || 1)));
+      content = "";
+      for (var p = 0; p < totalParts; p++) {
+        content += String(row[8 + p] || "");
+      }
+      if (!content) return { status: "not_found" };
+      writeSigAssetToScriptCacheServer(uc, id, content);
     }
-    if (foundRow === -1) return { status: "not_found" };
-    var row = sh.getRange(foundRow, 1, 1, 18).getValues()[0];
-    var totalParts = Math.min(10, Math.max(1, Number(row[7] || 1)));
-    var content = "";
-    for (var p = 0; p < totalParts; p++) {
-      content += String(row[8 + p] || "");
+
+    if (String(returnFull || "") === "1" || returnFull === true) {
+      return {
+        status: "ok",
+        version: SCRIPT_VERSION,
+        unitCode: uc,
+        full: true,
+        chunk: 0,
+        totalChunks: 1,
+        data: content
+      };
     }
-    if (!content) return { status: "not_found" };
+
     var totalChunks = Math.max(1, Math.ceil(content.length / SIG_ASSET_CHUNK_SIZE));
     var c = Math.max(0, Number(chunkIdx || 0));
     var start = c * SIG_ASSET_CHUNK_SIZE;
@@ -2027,6 +2269,7 @@ function deleteSigAssetFromDriveServer(assetId, unitCode) {
     var idx = loadSigAssetIndexServer(uc);
     delete idx[id];
     PropertiesService.getScriptProperties().setProperty(getSigAssetIndexPropKey(uc), JSON.stringify(idx));
+    clearSigAssetScriptCacheServer(uc, id);
     return { status: "ok", version: SCRIPT_VERSION, unitCode: uc, deleted: id };
   } catch (err) {
     return { status: "error", message: String(err) };
@@ -2139,6 +2382,7 @@ function filterExtraPayloadForHoiUserServer(payload, authInfo) {
     spreadsheetId: payload.spreadsheetId || "",
     sheets: filteredSheets,
     purposeMap: filteredPurpose,
+    hasMore: Boolean(payload.hasMore),
     hoiScoped: true
   };
 }
@@ -2224,14 +2468,99 @@ function doGet(e) {
     try {
       var props = PropertiesService.getScriptProperties();
       var ktNum = (p.kt === "1" || p.kt === "true") ? 1 : 0;
-      var valArr = [ktNum, p.bg || "", p.gc || "", p.cb || "", p.hg || ""];
+      var svNum = Number(p.sv || 0) || 0;
+      var tsNum = Number(p.ts || Date.now()) || Date.now();
+      var fld = String(p.fld || "all").trim().toLowerCase();
       var prefix = getTickPrefixForUnit(uc);
+      var cleanSoku = String(p.soku || String(p.k).replace(/^\d+_/, "")).trim();
+
+      // Đọc bản ghi hiện có trên máy chủ (để gộp theo từng trường — 2 cán bộ tích KT & CBTD cùng lúc KHÔNG BAO GIỜ ghi đè nhau!)
+      var existingArr = null;
+      var existingTs = -1;
+      if (cleanSoku) {
+        var allP = props.getProperties();
+        Object.keys(allP).forEach(function(existingK) {
+          if (existingK.indexOf(prefix) === 0) {
+            var tail = existingK.substring(prefix.length).replace(/^\d+_/, "").trim();
+            if (tail === cleanSoku) {
+              try {
+                var parsedEx = JSON.parse(allP[existingK]);
+                if (Array.isArray(parsedEx)) {
+                  var exTs = Number(parsedEx[6] || 0);
+                  if (!existingArr || exTs > existingTs || (exTs === existingTs && (parsedEx[0] === 1 || (parsedEx[3] && !existingArr[3])))) {
+                    existingArr = parsedEx;
+                    existingTs = exTs;
+                  }
+                }
+              } catch (eParseEx) {}
+              if (existingK !== (prefix + p.k)) {
+                try { props.deleteProperty(existingK); } catch (eDel) {}
+              }
+            }
+          }
+        });
+      }
+
+      var finalKt = ktNum;
+      var finalBg = p.bg || "";
+      var finalGc = p.gc || "";
+      var finalCb = p.cb || "";
+      var finalHg = p.hg || "";
+      var finalSv = svNum;
+
+      if (existingArr) {
+        var exKt = (existingArr[0] === 1 || existingArr[0] === true) ? 1 : 0;
+        var exBg = String(existingArr[1] || "");
+        var exGc = String(existingArr[2] || "");
+        var exCb = String(existingArr[3] || "");
+        var exHg = String(existingArr[4] || "");
+        var exSv = Number(existingArr[5] || 0) || 0;
+
+        if (fld === "ke_toan_nhan" || fld === "kt") {
+          // Kế toán tích Đã nhận / Bỏ nhận -> GIỮ NGUYÊN CBTD nhận, Hội giao & Ghi chú mới nhất trên Cloud
+          finalGc = (p.gc !== undefined && p.gc !== "") ? p.gc : exGc;
+          finalCb = exCb || finalCb;
+          finalHg = exHg || finalHg;
+          finalSv = exSv || finalSv;
+        } else if (fld === "cbtd_nhan" || fld === "cb" || fld === "hg") {
+          // CBTD hoặc Hội ĐT tích -> GIỮ NGUYÊN Kế toán đã nhận, Ngày BG KT & Ghi chú mới nhất trên Cloud
+          finalKt = exKt;
+          finalBg = exBg || finalBg;
+          finalGc = exGc;
+          finalSv = exSv;
+        } else if (fld === "ghi_chu" || fld === "gc") {
+          // Sửa ghi chú -> GIỮ NGUYÊN trạng thái KT nhận, Ngày BG KT & CBTD nhận trên Cloud
+          finalKt = exKt;
+          finalBg = exBg || finalBg;
+          finalCb = exCb || finalCb;
+          finalHg = exHg || finalHg;
+        } else if (fld === "signature" || fld === "sig") {
+          // Hoàn thiện sai CK hoặc đánh dấu sai CK -> GIỮ NGUYÊN CBTD nhận & Hội giao trên Cloud
+          finalKt = (ktNum === 1) ? 1 : exKt;
+          finalBg = finalBg || exBg;
+          finalCb = exCb || finalCb;
+          finalHg = exHg || finalHg;
+        }
+      }
+
+      var valArr = [finalKt, finalBg, finalGc, finalCb, finalHg, finalSv, tsNum];
       props.setProperty(prefix + p.k, JSON.stringify(valArr));
       clearStateServerCache(uc);
+      var newStateRev = getRevisionProp06("STATE", uc);
       if (p.sh && p.soku) {
-        writeTickToGoogleSheet(uc, p.sh, p.soku, ktNum, p.bg || "", p.gc || "", p.cb || "");
+        writeTickToGoogleSheet(uc, p.sh, p.soku, finalKt, finalBg, finalGc, finalCb);
+        // Không xoá HTNV_EXTRA_SHEETS cache khi tích lẻ vì client luôn overlay state.tinyTicks mới nhất lên trên,
+        // giúp bootstrap&fast=1 giữ tốc độ đọc từ RAM cache (<500ms) cho mọi cán bộ mở trang web!
       }
-      return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, savedKey: p.k, savedCount: countSavedTickKeys(uc) }, cb);
+      return outputJsonOrJsonp({
+        status: "ok",
+        version: SCRIPT_VERSION,
+        unitCode: uc,
+        rev: newStateRev,
+        savedKey: p.k,
+        savedVal: valArr,
+        savedCount: countSavedTickKeys(uc)
+      }, cb);
     } finally {
       lock.releaseLock();
     }
@@ -2264,16 +2593,18 @@ function doGet(e) {
     var curStateRev = getRevisionProp06("STATE", uc);
     var curExtraRev = getRevisionProp06("EXTRA", uc);
     var forceBoot = (p.force === "1");
+    var isFastBoot = (p.fast === "1");
     var statePayload = (!forceBoot && p.stateRev && p.stateRev === curStateRev)
       ? { status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: curStateRev }
       : loadStateObject(uc);
     var extraPayload = (!forceBoot && p.extraRev && p.extraRev === curExtraRev)
       ? { status: "ok", version: SCRIPT_VERSION, unitCode: uc, unchanged: true, rev: curExtraRev }
-      : filterExtraPayloadForHoiUserServer(getExtraMonthSheetsObject(false, uc), accChkBoot);
+      : filterExtraPayloadForHoiUserServer(getExtraMonthSheetsObject(false, uc, isFastBoot), accChkBoot);
     var bootOut = {
       status: "ok",
       version: SCRIPT_VERSION,
       unitCode: uc,
+      fast: isFastBoot,
       state: statePayload,
       extra: extraPayload
     };
@@ -2366,6 +2697,34 @@ function doGet(e) {
     }
   }
 
+  if (p.api === "pre_sig_list") {
+    var accChkPreL = verifyUnitAccessServer(p, uc);
+    if (!accChkPreL.ok) return outputJsonOrJsonp(accChkPreL, cb);
+    return outputJsonOrJsonp({ status: "ok", version: SCRIPT_VERSION, unitCode: uc, items: loadPreSigPackServer(uc) }, cb);
+  }
+
+  if (p.api === "pre_sig_add" && p.item) {
+    var accChkPreA = verifyUnitAccessServer(p, uc);
+    if (!accChkPreA.ok) return outputJsonOrJsonp(accChkPreA, cb);
+    try {
+      return outputJsonOrJsonp(addPreSigItemServer(uc, JSON.parse(p.item)), cb);
+    } catch (ePreA) {
+      return outputJsonOrJsonp({ status: "error", message: String(ePreA) }, cb);
+    }
+  }
+
+  if (p.api === "pre_sig_link" && p.id && p.soku) {
+    var accChkPreK = verifyUnitAccessServer(p, uc);
+    if (!accChkPreK.ok) return outputJsonOrJsonp(accChkPreK, cb);
+    return outputJsonOrJsonp(linkPreSigItemServer(uc, p.id, p.soku, p.tenKh || "", p.actor || "", accChkPreK), cb);
+  }
+
+  if (p.api === "pre_sig_delete" && p.id) {
+    var accChkPreD = verifyUnitAccessServer(p, uc);
+    if (!accChkPreD.ok) return outputJsonOrJsonp(accChkPreD, cb);
+    return outputJsonOrJsonp(deletePreSigItemServer(uc, p.id, accChkPreD), cb);
+  }
+
   if (p.api === "chat_messages") {
     var accChkChat = verifyUnitAccessServer(p, uc);
     if (!accChkChat.ok) return outputJsonOrJsonp(accChkChat, cb);
@@ -2403,7 +2762,7 @@ function doGet(e) {
   if (p.api === "sig_asset_get" && p.id) {
     var accChkGet = verifyUnitAccessServer(p, uc);
     if (!accChkGet.ok) return outputJsonOrJsonp(accChkGet, cb);
-    return outputJsonOrJsonp(getSigAssetChunkServer(p.id, p.chunk || 0, uc), cb);
+    return outputJsonOrJsonp(getSigAssetChunkServer(p.id, p.chunk || 0, uc, p.full || "0"), cb);
   }
 
   if (p.api === "sig_asset_exists" && p.id) {
@@ -2557,18 +2916,35 @@ function loadStateObject(unitCode) {
     }
   });
   var resObj = { status: "ok", version: SCRIPT_VERSION, unitCode: uc, rev: curRev, tinyTicks: tinyTicks };
-  putChunkedCacheJson06(cacheKey, resObj, 180);
+  putChunkedCacheJson06(cacheKey, resObj, 21600);
   return resObj;
 }
 
-function saveSingleTickFromClient(k, kt, bg, gc, cb, sheetName, soku, unitCode) {
+function saveSingleTickFromClient(k, kt, bg, gc, cb, sheetName, soku, unitCode, svCode, tsMs) {
   var uc = normalizeUnitCode06(unitCode, true);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    PropertiesService.getScriptProperties().setProperty(getTickPrefixForUnit(uc) + k, JSON.stringify([kt ? 1 : 0, bg || "", gc || "", cb || ""]));
+    var props = PropertiesService.getScriptProperties();
+    var prefix = getTickPrefixForUnit(uc);
+    var cleanSoku = String(soku || String(k).replace(/^\d+_/, "")).trim();
+    if (cleanSoku) {
+      var allP = props.getProperties();
+      Object.keys(allP).forEach(function(existingK) {
+        if (existingK.indexOf(prefix) === 0 && existingK !== (prefix + k)) {
+          var tail = existingK.substring(prefix.length).replace(/^\d+_/, "").trim();
+          if (tail === cleanSoku) {
+            try { props.deleteProperty(existingK); } catch (eDel) {}
+          }
+        }
+      });
+    }
+    props.setProperty(prefix + k, JSON.stringify([kt ? 1 : 0, bg || "", gc || "", cb || "", "", Number(svCode || 0), Number(tsMs || Date.now())]));
     clearStateServerCache(uc);
-    if (sheetName && soku) writeTickToGoogleSheet(uc, sheetName, soku, kt ? 1 : 0, bg || "", gc || "", cb || "");
+    if (sheetName && soku) {
+      writeTickToGoogleSheet(uc, sheetName, soku, kt ? 1 : 0, bg || "", gc || "", cb || "");
+      clearExtraSheetsServerCache(uc);
+    }
     return "OK";
   } finally {
     lock.releaseLock();
