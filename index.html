@@ -4983,10 +4983,6 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     const SUPER_ADMIN_EMAIL_06 = "anhtoanvbsp@gmail.com";
 
     function isSuperAdmin06Td() {
-      if (typeof currentSigUserSession !== "undefined" && currentSigUserSession && currentSigUserSession.status === "approved") {
-        const sessEmail = String(currentSigUserSession.email || "").trim().toLowerCase();
-        if (sessEmail === SUPER_ADMIN_EMAIL_06) return true;
-      }
       if (typeof isAdminMode === "undefined" || !isAdminMode) return false;
       const admEmail = String((typeof savedAdminGoogleEmail !== "undefined" && savedAdminGoogleEmail) || SUPER_ADMIN_EMAIL_06).trim().toLowerCase();
       return admEmail === SUPER_ADMIN_EMAIL_06;
@@ -5890,12 +5886,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       } catch (e) {}
       try {
         const sessRaw = localStorage.getItem(SIG_SESSION_STORAGE_KEY) || sessionStorage.getItem(SIG_SESSION_STORAGE_KEY);
-        if (sessRaw) {
-          currentSigUserSession = JSON.parse(sessRaw);
-          if (currentSigUserSession && currentSigUserSession.status === "approved" && String(currentSigUserSession.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL_06) {
-            isAdminMode = true;
-          }
-        }
+        if (sessRaw) currentSigUserSession = JSON.parse(sessRaw);
       } catch (e) {}
       try {
         const admRemRaw = localStorage.getItem("nhcsxh_06td_admin_remember_v1");
@@ -6306,10 +6297,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       acc.pgdUnit = accPgdNorm;
 
       currentSigUserSession = acc;
-      if (String(acc.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL_06) {
-        isAdminMode = true;
-        try { applyAdminLockUI(); } catch (eAdm) {}
-      }
+      isAdminMode = false;
+      try { localStorage.removeItem("nhcsxh_06td_admin_remember_v1"); } catch (e) {}
+      try { updateAdminUI(); } catch (eAdm) {}
       const rememberPc = !document.getElementById("chkSigRememberLogin") || document.getElementById("chkSigRememberLogin").checked;
       try {
         localStorage.setItem("nhcsxh_06td_last_login_user_v1", String(acc.username || acc.email || ""));
