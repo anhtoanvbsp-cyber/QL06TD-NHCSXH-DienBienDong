@@ -615,6 +615,38 @@
         display: flex !important;
         padding-top: max(10px, env(safe-area-inset-top));
       }
+      /* Dịch khung các hộp thoại trên điện thoại/iPhone xuống dưới thanh giờ, pin & Dynamic Island để bấm nút Đóng / Thoát cực dễ */
+      #modalUnhanded06TdReport,
+      #modalQuickViewUploadedSigs,
+      #modalWrongSigZoom,
+      #dgdMasterZoomModal,
+      #preUploadDgdSigModal,
+      #sigFullscreenLightboxModal {
+        align-items: flex-start !important;
+        padding-top: max(50px, calc(env(safe-area-inset-top, 0px) + 24px)) !important;
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #modalUnhanded06TdReport > div,
+      #modalQuickViewUploadedSigs > div,
+      #preUploadDgdSigModal > div {
+        max-height: calc(100vh - max(66px, calc(env(safe-area-inset-top, 0px) + 40px))) !important;
+      }
+      #mobileSigCaptureModal,
+      #quickRowSigReviewModal {
+        padding-top: max(46px, calc(env(safe-area-inset-top, 0px) + 20px)) !important;
+      }
+      #mobileSigCaptureModal > div,
+      #quickRowSigReviewModal > div {
+        max-height: calc(100vh - max(50px, calc(env(safe-area-inset-top, 0px) + 24px))) !important;
+      }
+    }
+    .sig-tap-zoom-card {
+      position: relative;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sig-tap-zoom-card:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
@@ -1455,28 +1487,28 @@
   <!-- =====================================================================
        MODAL: ZOOM PREVIEW WRONG SIGNATURE IMAGE FROM "GHI CHÚ"
        ===================================================================== -->
-  <div id="modalWrongSigZoom" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 no-print">
+  <div id="modalWrongSigZoom" onclick="if(event.target===this) closeWrongSigZoomModal()" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-xl max-w-2xl w-full p-5 shadow-2xl border border-rose-300">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
-        <div>
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-3">
+        <div class="min-w-0">
           <span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 rounded">HÌNH ẢNH CHỮ KÝ SAI TRONG MỤC GHI CHÚ</span>
           <h3 id="wrongSigZoomTitle" class="text-base font-extrabold text-slate-900 mt-0.5">Chi tiết hình ảnh chữ ký sai của hộ vay</h3>
         </div>
-        <button onclick="closeWrongSigZoomModal()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕ Đóng</button>
+        <button type="button" onclick="closeWrongSigZoomModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex-shrink-0 cursor-pointer">✕ Thoát ảnh</button>
       </div>
 
       <div id="wrongSigZoomNote" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mb-3"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         <div class="border border-rose-300 rounded-lg p-2.5 bg-rose-50/30 text-center">
-          <div class="text-xs font-bold text-rose-800 mb-1.5">⚠️ Hình ảnh Chữ ký bị đánh dấu SAI (Hiển thị tại Ghi chú)</div>
-          <div class="h-44 bg-white border border-rose-200 rounded flex items-center justify-center overflow-hidden p-2">
+          <div class="text-xs font-bold text-rose-800 mb-1.5">⚠️ Hình ảnh Chữ ký bị đánh dấu SAI (Bấm ảnh để phóng to)</div>
+          <div class="h-44 bg-white border border-rose-200 rounded flex items-center justify-center overflow-hidden p-2 sig-tap-zoom-card" onclick="if(this.querySelector('img') && this.querySelector('img').getAttribute('src')) openCustomerSigLightbox06({ url: this.querySelector('img').src, title: document.getElementById('wrongSigZoomTitle').textContent + ' — Ảnh CK sai', soku: activeZoomWrongSigSoku, mode: 'wrong' })">
             <img id="wrongSigZoomImg" src="" alt="Chữ ký sai" class="max-h-full max-w-full object-contain">
           </div>
         </div>
         <div class="border border-blue-200 rounded-lg p-2.5 bg-blue-50/30 text-center">
-          <div class="text-xs font-bold text-blue-900 mb-1.5">✓ Mẫu chữ ký đối chiếu / Bảng chữ ký chung</div>
-          <div class="h-44 bg-white border border-blue-200 rounded flex items-center justify-center overflow-hidden p-2">
+          <div class="text-xs font-bold text-blue-900 mb-1.5">✓ Mẫu chữ ký gốc / Bảng đối chiếu (Bấm ảnh để phóng to)</div>
+          <div class="h-44 bg-white border border-blue-200 rounded flex items-center justify-center overflow-hidden p-2 sig-tap-zoom-card" onclick="if(this.querySelector('img') && this.querySelector('img').getAttribute('src')) openCustomerSigLightbox06({ url: this.querySelector('img').src, title: document.getElementById('wrongSigZoomTitle').textContent + ' — Chữ ký gốc / Đối chiếu', soku: activeZoomWrongSigSoku, mode: 'ref' })">
             <img id="wrongSigZoomRefImg" src="" alt="Chữ ký mẫu" class="max-h-full max-w-full object-contain">
           </div>
         </div>
@@ -2113,97 +2145,17 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             </button>
           </td>
         </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@ketoan_dbd</td>
-          <td class="px-2.5 py-1.5">Cán bộ Kế toán PGD</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Kiểm soát &amp; Nhận bàn giao 06/TD</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('ketoan_dbd')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_muongluan</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Mường Luân</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách I. Xã Mường Luân</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_muongluan')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_nason</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Na Son</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách II. Xã Na Son</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_nason')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_phinhgiang</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Phình Giàng</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách III. Xã Phình Giàng</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_phinhgiang')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_punhi</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Pu Nhi</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách IV. Xã Pu Nhi</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_punhi')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_tiadinh</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Tìa Dình</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách V. Xã Tìa Dình</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_tiadinh')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
-      
-        <tr class="border-b border-slate-100 hover:bg-slate-50 ">
-          <td class="px-2.5 py-1.5 font-mono font-bold text-teal-900">@cbtd_xadung</td>
-          <td class="px-2.5 py-1.5">CBTD Xã Xa Dung</td>
-          <td class="px-2.5 py-1.5 text-slate-600">Phụ trách VI. Xã Xa Dung</td>
-          <td class="px-2 py-1.5 text-center">
-            <button onclick="quickSwitchOfficerAccount('cbtd_xadung')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
-              Chọn
-            </button>
-          </td>
-        </tr>
       </tbody>
             </table>
           </div>
 
-          <!-- Add New Officer Account (Admin Only) -->
-          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div class="text-xs font-bold text-slate-800 mb-2">+ Thêm Tên đăng nhập Cán bộ mới (Yêu cầu quyền Quản trị):</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
-              <input id="newOfficerUsername" type="text" placeholder="Tên ĐN (VD: cbtd_nam)" class="px-2 py-1 text-xs border border-slate-300 rounded font-mono">
-              <input id="newOfficerFullname" type="text" placeholder="Họ và tên cán bộ" class="px-2 py-1 text-xs border border-slate-300 rounded">
-              <input id="newOfficerRole" type="text" placeholder="Phụ trách (VD: Xã Na Son)" class="px-2 py-1 text-xs border border-slate-300 rounded">
+          <!-- Mở bảng phân quyền tài khoản thực tế (đã xoá danh sách user mẫu cũ) -->
+          <div class="bg-teal-50/70 p-3 rounded-lg border border-teal-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-teal-950">
+              <strong>Phân quyền tài khoản Cán bộ PGD &amp; Hội đoàn thể thực tế:</strong> Quản lý tập trung trên Cloud (theo PGD, Xã, Điểm GD, Hội).
             </div>
-            <button onclick="addNewOfficerAccount()" class="w-full py-1.5 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-              + Lưu Tài Khoản Cán Bộ
+            <button type="button" onclick="openAdminSigAccountsModal()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+              🔐 Mở Bảng Phân Quyền Tài Khoản
             </button>
           </div>
         </div>
@@ -2318,15 +2270,15 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
     </div>
   </div>
 
-  <div id="modalUnhanded06TdReport" class="fixed inset-0 bg-slate-950/80 z-[65] hidden items-center justify-center p-2 sm:p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-amber-400 overflow-hidden">
+  <div id="modalUnhanded06TdReport" onclick="if(event.target===this) closeUnhanded06TdReportModal()" class="fixed inset-0 bg-slate-950/80 z-[65] hidden items-start sm:items-center justify-center p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-amber-400 overflow-hidden">
       <!-- Header -->
-      <div class="bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 flex-shrink-0">
+      <div class="bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3.5 py-3 flex items-center justify-between gap-2 flex-shrink-0">
         <div class="min-w-0">
           <div id="unhandedReportUnitLabel" class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">NHCSXH PGD Điện Biên Đông</div>
           <h3 class="text-sm sm:text-base font-extrabold truncate">📋 Báo Cáo Món Vay Chưa Giao Nhận Mẫu 06/TD</h3>
         </div>
-        <button type="button" onclick="closeUnhanded06TdReportModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex-shrink-0 cursor-pointer">✕ Đóng</button>
+        <button type="button" onclick="closeUnhanded06TdReportModal()" style="min-height: 38px; min-width: 82px;" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-white/30 text-white text-xs font-extrabold flex items-center justify-center gap-1 flex-shrink-0 shadow-md cursor-pointer">✕ Đóng</button>
       </div>
 
       <!-- Filters & Export Actions -->
@@ -2401,16 +2353,9 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       <div class="space-y-3 mb-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Chọn nhanh hoặc nhập Tên đăng nhập Cán bộ (*):</label>
-          <input id="loginUsernameInput" type="text" list="officerUsernamesList" value="cbtd_dbd" placeholder="VD: cbtd_dbd, ketoan_dbd, admin..." class="w-full px-3 py-1.5 border border-slate-300 rounded font-mono font-bold text-teal-900">
+          <input id="loginUsernameInput" type="text" list="officerUsernamesList" value="anhtoanvbsp@gmail.com" placeholder="Nhập email hoặc tên đăng nhập quản trị..." class="w-full px-3 py-1.5 border border-slate-300 rounded font-mono font-bold text-teal-900">
           <datalist id="officerUsernamesList">
-            <option value="admin">Người Quản Trị (Toàn quyền chỉnh sửa DS)</option>
-            <option value="ketoan_dbd">Cán bộ Kế toán PGD Điện Biên Đông</option>
-            <option value="cbtd_muongluan">CBTD phụ trách Xã Mường Luân</option>
-            <option value="cbtd_nason">CBTD phụ trách Xã Na Son</option>
-            <option value="cbtd_phinhgiang">CBTD phụ trách Xã Phình Giàng</option>
-            <option value="cbtd_punhi">CBTD phụ trách Xã Pu Nhi</option>
-            <option value="cbtd_tiadinh">CBTD phụ trách Xã Tìa Dình</option>
-            <option value="cbtd_xadung">CBTD phụ trách Xã Xa Dung</option>
+            <option value="anhtoanvbsp@gmail.com">Người Quản Trị (Toàn quyền chỉnh sửa DS)</option>
           </datalist>
         </div>
 
@@ -2617,21 +2562,30 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
             <span>✨ Tăng độ rõ nét & tự động nén nhẹ ảnh chữ ký</span>
           </label>
 
-          <!-- Khung đối chiếu chữ ký gốc & xem trước ảnh vừa chụp -->
-          <div id="mobileSigPreviewBox" class="hidden bg-white border-2 border-dashed border-sky-400 rounded-xl p-2.5 space-y-2">
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div id="mobileSigRefSlotBox" class="bg-teal-50/60 border border-teal-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]">
-                <div class="text-[10.5px] font-bold text-teal-800 mb-1">📌 Chữ ký gốc</div>
-                <img id="mobileSigRefCompareImg" src="" alt="Chữ ký gốc" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-teal-200" />
-                <div id="mobileSigRefEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có chữ ký gốc</div>
+          <!-- Khung đối chiếu chữ ký gốc & xem trước ảnh vừa chụp (lưu tách biệt 100% theo từng khách hàng) -->
+          <div id="mobileSigPreviewBox" class="bg-white border-2 border-dashed border-sky-400 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1.5 pb-1.5 border-b border-slate-100">
+              <div class="text-[11px] font-extrabold text-teal-950 truncate">
+                📂 Hồ sơ CK riêng: <span id="mobileSigOwnerNameLbl" class="text-rose-700">—</span>
               </div>
-              <div id="mobileSigWrongSlotBox" class="bg-rose-50/50 border border-rose-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]">
+              <span class="text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded flex-shrink-0">🔍 Chạm ảnh để phóng to</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div id="mobileSigRefSlotBox" class="bg-teal-50/60 border border-teal-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px]">
+                <div class="text-[10.5px] font-bold text-teal-800 mb-1">📌 Chữ ký gốc</div>
+                <img id="mobileSigRefCompareImg" src="" alt="Chữ ký gốc" onclick="openSigZoomFromMobileModal06('ref')" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-teal-200 sig-tap-zoom-card" />
+                <button type="button" id="mobileSigRefZoomHintBtn" onclick="openSigZoomFromMobileModal06('ref')" class="hidden mt-1 px-2 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold cursor-pointer">🔍 Phóng to</button>
+                <div id="mobileSigRefEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có chữ ký gốc của KH này</div>
+              </div>
+              <div id="mobileSigWrongSlotBox" class="bg-rose-50/50 border border-rose-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px]">
                 <div class="text-[10.5px] font-bold text-rose-800 mb-1">📷 Ảnh vừa chụp</div>
-                <img id="mobileSigPreviewImg" src="" alt="Ảnh vừa chụp" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-rose-300" />
-                <div id="mobileSigWrongEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có ảnh vừa chụp</div>
+                <img id="mobileSigPreviewImg" src="" alt="Ảnh vừa chụp" onclick="openSigZoomFromMobileModal06('wrong')" class="hidden max-h-28 mx-auto object-contain rounded bg-white border border-rose-300 sig-tap-zoom-card" />
+                <button type="button" id="mobileSigWrongZoomHintBtn" onclick="openSigZoomFromMobileModal06('wrong')" class="hidden mt-1 px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">🔍 Phóng to</button>
+                <div id="mobileSigWrongEmpty" class="text-[10px] text-slate-400 italic py-4">Chưa có ảnh chụp của KH này</div>
               </div>
             </div>
             <div id="mobileSigFileMeta" class="text-[11px] text-slate-500 text-center"></div>
+            <div id="mobileSigCustomerUploadsList" class="hidden pt-2 border-t border-slate-200 space-y-1.5"></div>
           </div>
         </div>
       </div>
@@ -3239,11 +3193,64 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           <input id="dgdModalEnhanceChk" type="checkbox" onchange="applyDgdModalZoomTransform()" class="accent-amber-400" />
           <span>✨ Làm nét</span>
         </label>
-        <button type="button" onclick="closeDgdMasterZoomModal()" class="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeDgdMasterZoomModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center shadow cursor-pointer" style="min-height: 36px;">✕ Thoát ảnh</button>
       </div>
     </div>
     <div id="dgdModalZoomScrollArea" class="flex-1 bg-slate-950 border-x border-b border-slate-700 rounded-b-2xl overflow-auto p-4 flex items-start justify-center cursor-grab active:cursor-grabbing">
       <img id="dgdModalZoomImg" src="" alt="Bảng chữ ký Điểm GD phóng to" class="bg-white rounded shadow-2xl origin-top transition-transform select-none" draggable="false" />
+    </div>
+  </div>
+
+  <!-- ======================================== -->
+  <!-- MODAL PHÓNG TO CHỮ KÝ CÁ NHÂN & ĐỐI CHIẾU SONG SONG (CÓ NÚT THOÁT ẢNH RÕ RÀNG) -->
+  <!-- ======================================== -->
+  <div id="sigFullscreenLightboxModal" onclick="if(event.target===this) closeCustomerSigLightbox06()" class="fixed inset-0 hidden bg-slate-950/95 backdrop-blur-sm flex flex-col p-2 sm:p-4 no-print" style="z-index: 99999;">
+    <div class="bg-slate-900 text-white rounded-t-2xl border border-slate-700 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+      <div class="min-w-0 flex-1">
+        <div id="sigLbTitle" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">🔍 Phóng to chữ ký khách hàng</div>
+        <div id="sigLbSub" class="text-[10.5px] text-slate-300 truncate">Kéo trượt để soi nét chữ • Bấm nút Thoát ảnh để quay lại</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+        <button type="button" id="btnSigLbToggleCompare" onclick="toggleSigLbCompareMode06()" class="hidden px-2.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-extrabold border border-teal-400 shadow cursor-pointer">
+          ⚖️ So sánh Gốc &amp; Chụp
+        </button>
+        <button type="button" onclick="stepSigLbZoom06(-0.25)" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-extrabold cursor-pointer">➖</button>
+        <span id="sigLbZoomPct" class="font-mono text-xs font-extrabold text-emerald-300 min-w-[44px] text-center">100%</span>
+        <button type="button" onclick="stepSigLbZoom06(0.25)" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-extrabold cursor-pointer">➕</button>
+        <button type="button" onclick="rotateSigLb06()" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold cursor-pointer">↻ Xoay</button>
+        <button type="button" onclick="closeCustomerSigLightbox06()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-extrabold text-xs shadow-lg border border-rose-300 flex items-center gap-1 cursor-pointer" style="min-height: 38px;">
+          ✕ Thoát ảnh
+        </button>
+      </div>
+    </div>
+
+    <div id="sigLbViewport" onclick="if(event.target===this) closeCustomerSigLightbox06()" class="flex-1 bg-slate-950 border-x border-slate-700 overflow-auto p-3 flex items-center justify-center">
+      <!-- Chế độ xem 1 ảnh lớn -->
+      <div id="sigLbSingleWrap" class="flex items-center justify-center min-h-full">
+        <img id="sigLbMainImg" src="" alt="Chữ ký phóng to" class="max-w-full max-h-[75vh] object-contain bg-white rounded-xl p-2 shadow-2xl transition-transform select-none" draggable="false" />
+      </div>
+      <!-- Chế độ đối chiếu song song Chữ ký gốc & Ảnh vừa chụp của cùng 1 khách hàng -->
+      <div id="sigLbCompareWrap" class="hidden w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-3 my-auto">
+        <div class="bg-slate-900 border-2 border-teal-500 rounded-xl p-2.5 flex flex-col items-center">
+          <div class="text-xs font-extrabold text-teal-300 mb-2">📌 Chữ ký gốc (Hồ sơ gốc của KH này)</div>
+          <div class="w-full bg-white rounded-lg p-2 flex items-center justify-center min-h-[180px] overflow-auto">
+            <img id="sigLbCompareRefImg" src="" alt="Chữ ký gốc" class="max-w-full max-h-[56vh] object-contain transition-transform select-none" draggable="false" />
+          </div>
+        </div>
+        <div class="bg-slate-900 border-2 border-rose-500 rounded-xl p-2.5 flex flex-col items-center">
+          <div class="text-xs font-extrabold text-rose-300 mb-2">📷 Ảnh vừa chụp / Sai chữ ký (Đối chiếu)</div>
+          <div class="w-full bg-white rounded-lg p-2 flex items-center justify-center min-h-[180px] overflow-auto">
+            <img id="sigLbCompareWrongImg" src="" alt="Ảnh vừa chụp" class="max-w-full max-h-[56vh] object-contain transition-transform select-none" draggable="false" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-700 rounded-b-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 flex-shrink-0" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
+      <div id="sigLbThumbsBar" class="flex items-center gap-1.5 overflow-x-auto max-w-full py-0.5"></div>
+      <button type="button" onclick="closeCustomerSigLightbox06()" class="ml-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow cursor-pointer">
+        ✕ Thoát ảnh
+      </button>
     </div>
   </div>
 
@@ -4949,53 +4956,59 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
           </div>`);
       }
 
-      // 2. Chữ ký đã upload của riêng khách hàng đó
+      // 2. Chữ ký đã upload của RIÊNG khách hàng đó (tuyệt đối không lẫn bảng ĐGD hay chữ ký mẫu giả)
       const sig = signatureBank[soku] || {};
       const custImgBlocks = [];
-      if (sig.refSigDataUrl) {
+      const realRefUrl = isRealRefSigUrl06(sig.refSigDataUrl, sig) ? sig.refSigDataUrl : "";
+      const personalUploads = (typeof getCustomerPersonalUploadsList06 === "function")
+        ? getCustomerPersonalUploadsList06(soku)
+        : [];
+      const custDisplayName = r ? r.ten_kh : soku;
+
+      if (realRefUrl) {
         custImgBlocks.push(`
           <div class="bg-slate-50 border border-teal-200 rounded-lg p-2">
-            <div class="text-xs font-extrabold text-teal-900 mb-1.5">📄 Chữ ký gốc / Ngân hàng upload</div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="text-xs font-extrabold text-teal-900">📌 Chữ ký gốc (Hồ sơ gốc của ${escapeHtml(custDisplayName)})</div>
+              <span class="text-[10px] font-bold text-teal-700">🔍 Bấm phóng to</span>
+            </div>
             <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
-              <img src="${sig.refSigDataUrl}" alt="Chữ ký gốc" onclick="openChatSigLightbox(this.src, 'Chữ ký gốc - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+              <img src="${realRefUrl}" alt="Chữ ký gốc" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', 'ref', 0)" class="max-h-56 max-w-full w-auto h-auto object-contain rounded sig-tap-zoom-card" />
             </div>
           </div>`);
       }
-      if (sig.actualSigDataUrl) {
+      personalUploads.forEach((up, uIdx) => {
+        if (!up || !up.url) return;
+        const lbl = uIdx === 0 ? "📷 Ảnh chữ ký vừa chụp / đối chiếu (Mới nhất)" : `📷 Ảnh chữ ký đã chụp #${uIdx + 1}`;
         custImgBlocks.push(`
-          <div class="bg-slate-50 border border-sky-200 rounded-lg p-2">
-            <div class="text-xs font-extrabold text-sky-900 mb-1.5">📷 Chữ ký thực tế / Các bên upload</div>
-            <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
-              <img src="${sig.actualSigDataUrl}" alt="Chữ ký upload" onclick="openChatSigLightbox(this.src, 'Chữ ký upload - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+          <div class="bg-rose-50/40 border border-rose-300 rounded-lg p-2">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="text-xs font-extrabold text-rose-800">${lbl}</div>
+              <span class="text-[10px] font-bold text-rose-700">🔍 Bấm phóng to</span>
             </div>
-          </div>`);
-      }
-      if (sig.wrongSigDataUrl && sig.wrongSigDataUrl !== sig.actualSigDataUrl) {
-        custImgBlocks.push(`
-          <div class="bg-rose-50/50 border border-rose-300 rounded-lg p-2">
-            <div class="text-xs font-extrabold text-rose-800 mb-1.5">⚠️ Ảnh chữ ký sai đã đánh dấu</div>
             <div class="bg-white rounded-lg p-1.5 flex items-center justify-center">
-              <img src="${sig.wrongSigDataUrl}" alt="Chữ ký sai" onclick="openChatSigLightbox(this.src, 'Chữ ký sai - ${escapeHtml(r ? r.ten_kh : soku)}')" class="max-h-56 max-w-full w-auto h-auto object-contain rounded cursor-pointer" />
+              <img src="${up.url}" alt="Chữ ký chụp" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', 'wrong', ${uIdx})" class="max-h-56 max-w-full w-auto h-auto object-contain rounded sig-tap-zoom-card" />
             </div>
+            ${up.uploadedBy ? `<div class="text-[10px] text-slate-500 mt-1 truncate">👤 ${escapeHtml(up.uploadedBy)}</div>` : ""}
           </div>`);
-      }
+      });
 
       if (custImgBlocks.length > 0) {
         sections.push(`
           <div class="bg-white border-2 border-teal-400 rounded-xl p-2.5 shadow-sm space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">👤 Chữ ký đã upload — ${escapeHtml(r ? r.ten_kh : soku)}</div>
+                <div class="text-xs font-extrabold text-slate-900 truncate">👤 Danh sách chữ ký riêng — ${escapeHtml(custDisplayName)} (${custImgBlocks.length} ảnh)</div>
                 <div class="text-[10.5px] text-slate-500 font-mono truncate">${escapeHtml(targetDgd)} • Tổ: ${escapeHtml(r ? (r.to_truong || '-') : '-')}</div>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sig.status === 'mismatch' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'} flex-shrink-0">${sig.status === 'mismatch' ? '⚠️ Sai CK' : '✅ Đã gắn'}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sig.status === 'mismatch' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'} flex-shrink-0">${sig.status === 'mismatch' ? '⚠️ Sai CK' : '✅ Đã lưu riêng'}</span>
             </div>
             ${custImgBlocks.join("")}
           </div>`);
       } else {
         sections.push(`
           <div class="bg-white border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">
-            Chưa có chữ ký riêng nào được upload cho khách hàng <strong>${escapeHtml(r ? r.ten_kh : soku)}</strong>.
+            Chưa có chữ ký riêng nào được upload vào danh sách của khách hàng <strong>${escapeHtml(custDisplayName)}</strong>.
           </div>`);
       }
 
@@ -7931,12 +7944,198 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       </div>`;
     }
 
-    function openChatSigLightbox(src, title) {
-      const w = window.open("", "_blank", "width=700,height=520");
-      if (w) {
-        w.document.write(`<html><head><title>${escapeHtml(title)}</title></head><body style="margin:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;color:#fff;padding:16px;"><h3 style="margin:0 0 12px 0;font-size:15px;">${escapeHtml(title)}</h3><img src="${src}" style="max-width:95%;max-height:80vh;background:#fff;border-radius:10px;padding:8px;" /></body></html>`);
-        w.document.close();
+    let sigLbState06 = {
+      url: "",
+      title: "",
+      sub: "",
+      soku: "",
+      refUrl: "",
+      wrongUrl: "",
+      gallery: [],
+      activeIdx: 0,
+      compareMode: false,
+      zoom: 1,
+      rotate: 0
+    };
+
+    function applySigLbTransform06() {
+      const z = sigLbState06.zoom || 1;
+      const rot = sigLbState06.rotate || 0;
+      const tf = `scale(${z}) rotate(${rot}deg)`;
+      ["sigLbMainImg", "sigLbCompareRefImg", "sigLbCompareWrongImg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.transform = tf;
+          el.style.transformOrigin = "center center";
+        }
+      });
+      const pctEl = document.getElementById("sigLbZoomPct");
+      if (pctEl) pctEl.textContent = `${Math.round(z * 100)}%`;
+    }
+
+    function renderSigLightboxUI06() {
+      const modal = document.getElementById("sigFullscreenLightboxModal");
+      if (!modal) return;
+      const titleEl = document.getElementById("sigLbTitle");
+      const subEl = document.getElementById("sigLbSub");
+      const singleWrap = document.getElementById("sigLbSingleWrap");
+      const compareWrap = document.getElementById("sigLbCompareWrap");
+      const mainImg = document.getElementById("sigLbMainImg");
+      const cRefImg = document.getElementById("sigLbCompareRefImg");
+      const cWrongImg = document.getElementById("sigLbCompareWrongImg");
+      const btnCmp = document.getElementById("btnSigLbToggleCompare");
+      const thumbsBar = document.getElementById("sigLbThumbsBar");
+
+      if (titleEl) titleEl.textContent = sigLbState06.title || "🔍 Phóng to chữ ký khách hàng";
+      if (subEl) subEl.textContent = sigLbState06.sub || "Kéo trượt để soi nét chữ • Bấm ✕ Thoát ảnh để quay lại";
+
+      const canCompare = Boolean(sigLbState06.refUrl && sigLbState06.wrongUrl);
+      if (btnCmp) {
+        btnCmp.classList.toggle("hidden", !canCompare);
+        btnCmp.textContent = sigLbState06.compareMode ? "🖼️ Xem 1 ảnh lớn" : "⚖️ So sánh Gốc & Chụp";
       }
+
+      if (canCompare && sigLbState06.compareMode) {
+        if (singleWrap) singleWrap.classList.add("hidden");
+        if (compareWrap) compareWrap.classList.remove("hidden");
+        if (cRefImg) cRefImg.src = sigLbState06.refUrl;
+        if (cWrongImg) cWrongImg.src = sigLbState06.wrongUrl;
+      } else {
+        if (compareWrap) compareWrap.classList.add("hidden");
+        if (singleWrap) singleWrap.classList.remove("hidden");
+        if (mainImg) mainImg.src = sigLbState06.url || sigLbState06.wrongUrl || sigLbState06.refUrl || "";
+      }
+
+      if (thumbsBar) {
+        const gal = Array.isArray(sigLbState06.gallery) ? sigLbState06.gallery : [];
+        if (gal.length <= 1) {
+          thumbsBar.innerHTML = `<span class="text-[11px] text-slate-300 font-semibold">💡 Dùng ➕ / ➖ để phóng to chữ ký</span>`;
+        } else {
+          thumbsBar.innerHTML = gal.map((g, idx) => {
+            const active = !sigLbState06.compareMode && idx === sigLbState06.activeIdx;
+            return `<button type="button" onclick="selectSigLbGalleryIdx06(${idx})" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border flex-shrink-0 cursor-pointer ${active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 text-slate-200 border-slate-600 hover:bg-slate-700'}">
+              <span>${escapeHtml(g.label || ('Ảnh #' + (idx + 1)))}</span>
+            </button>`;
+          }).join("");
+        }
+      }
+      applySigLbTransform06();
+    }
+
+    function openCustomerSigLightbox06(opts) {
+      if (typeof opts === "string") opts = { url: opts };
+      opts = opts || {};
+      const soku = opts.soku || "";
+      const r = soku ? findRowBySoku(soku) : null;
+      const sig = soku ? (signatureBank[soku] || {}) : {};
+      const realRef = opts.refUrl || ((sig && isRealRefSigUrl06(sig.refSigDataUrl, sig)) ? sig.refSigDataUrl : "");
+      const uploads = (soku && typeof getCustomerPersonalUploadsList06 === "function")
+        ? getCustomerPersonalUploadsList06(soku)
+        : [];
+      const firstWrong = opts.wrongUrl || (uploads[0] && uploads[0].url) || "";
+
+      const gallery = [];
+      if (realRef) {
+        gallery.push({ label: "📌 Chữ ký gốc", url: realRef, kind: "ref" });
+      }
+      uploads.forEach((u, i) => {
+        if (u && u.url) {
+          gallery.push({
+            label: i === 0 ? "📷 Ảnh vừa chụp" : `📷 Ảnh chụp #${i + 1}`,
+            url: u.url,
+            kind: "wrong"
+          });
+        }
+      });
+      if (opts.url && !gallery.some(g => g.url === opts.url)) {
+        gallery.unshift({ label: opts.badgeLabel || "🖼️ Ảnh đang xem", url: opts.url, kind: opts.mode || "single" });
+      }
+
+      const targetUrl = opts.url || (opts.mode === "ref" ? realRef : firstWrong) || realRef || firstWrong;
+      if (!targetUrl) {
+        showToast("ℹ️ Khách hàng này chưa có ảnh chữ ký để phóng to.");
+        return;
+      }
+      let activeIdx = gallery.findIndex(g => g.url === targetUrl);
+      if (activeIdx < 0) activeIdx = 0;
+
+      const custTitle = r ? `${r.ten_kh} (${r.ma_mon_vay})` : (soku || "");
+      sigLbState06 = {
+        url: targetUrl,
+        title: opts.title || (custTitle ? `🔍 Chữ ký KH: ${custTitle}` : "🔍 Phóng to chữ ký"),
+        sub: opts.sub || (r ? `${r.xa_name || ''} - ${r.dgd_name || ''} • TT: ${r.to_truong || '-'} • Bấm ✕ Thoát ảnh để đóng` : "Kéo trượt để soi rõ nét chữ • Bấm ✕ Thoát ảnh để đóng"),
+        soku: soku,
+        refUrl: realRef,
+        wrongUrl: (opts.mode === "wrong" && opts.url) ? opts.url : firstWrong,
+        gallery: gallery,
+        activeIdx: activeIdx,
+        compareMode: Boolean(opts.compareMode && realRef && (opts.wrongUrl || firstWrong)),
+        zoom: 1,
+        rotate: 0
+      };
+
+      const modal = document.getElementById("sigFullscreenLightboxModal");
+      if (!modal) return;
+      renderSigLightboxUI06();
+      modal.classList.remove("hidden");
+    }
+
+    function openCustomerSigLightboxBySoku06(soku, mode, uploadIdx) {
+      const r = soku ? findRowBySoku(soku) : null;
+      const sig = soku ? (signatureBank[soku] || {}) : {};
+      const realRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl, sig)) ? sig.refSigDataUrl : "";
+      const uploads = (typeof getCustomerPersonalUploadsList06 === "function") ? getCustomerPersonalUploadsList06(soku) : [];
+      const chosenUpload = uploads[Number(uploadIdx) || 0] || uploads[0] || null;
+      const url = (mode === "ref") ? (realRef || (chosenUpload && chosenUpload.url) || "") : ((chosenUpload && chosenUpload.url) || realRef || "");
+      const labelTxt = (mode === "ref") ? "📌 Chữ ký gốc" : "📷 Ảnh vừa chụp / Sai CK";
+      openCustomerSigLightbox06({
+        url: url,
+        soku: soku,
+        mode: mode || "wrong",
+        wrongUrl: (chosenUpload && chosenUpload.url) || "",
+        refUrl: realRef,
+        title: r ? `🔍 ${r.ten_kh} — ${labelTxt}` : `🔍 ${labelTxt} (${soku})`
+      });
+    }
+
+    function selectSigLbGalleryIdx06(idx) {
+      const gal = sigLbState06.gallery || [];
+      if (idx < 0 || idx >= gal.length) return;
+      sigLbState06.activeIdx = idx;
+      sigLbState06.compareMode = false;
+      sigLbState06.url = gal[idx].url;
+      if (gal[idx].kind === "wrong") sigLbState06.wrongUrl = gal[idx].url;
+      const r = sigLbState06.soku ? findRowBySoku(sigLbState06.soku) : null;
+      if (r) sigLbState06.title = `🔍 ${r.ten_kh} — ${gal[idx].label}`;
+      renderSigLightboxUI06();
+    }
+
+    function toggleSigLbCompareMode06() {
+      if (!sigLbState06.refUrl || !sigLbState06.wrongUrl) return;
+      sigLbState06.compareMode = !sigLbState06.compareMode;
+      sigLbState06.zoom = 1;
+      renderSigLightboxUI06();
+    }
+
+    function stepSigLbZoom06(delta) {
+      const next = Math.min(3.5, Math.max(0.5, Math.round(((sigLbState06.zoom || 1) + delta) * 100) / 100));
+      sigLbState06.zoom = next;
+      applySigLbTransform06();
+    }
+
+    function rotateSigLb06() {
+      sigLbState06.rotate = ((sigLbState06.rotate || 0) + 90) % 360;
+      applySigLbTransform06();
+    }
+
+    function closeCustomerSigLightbox06() {
+      const modal = document.getElementById("sigFullscreenLightboxModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openChatSigLightbox(src, title) {
+      if (!src) return;
+      openCustomerSigLightbox06({ url: src, title: title || "🔍 Phóng to chữ ký" });
     }
 
     function toggleChatSigPickerDrawer(forceState) {
@@ -8274,10 +8473,180 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
     }
 
-    let mobileSigActiveSlot = "actual";
+    let mobileSigActiveSlot = "wrong";
     let mobileSigRawFile = null;
     let mobileSigProcessedDataUrl = "";
     let mobileSigProcessedFileName = "";
+    let mobileSigSelectedSoku06 = "";
+    let mobileSigSelectedUploadIdx06 = 0;
+
+    function getCustomerPersonalUploadsList06(soku) {
+      if (!soku) return [];
+      const sig = signatureBank[soku];
+      if (!sig || sig.linkedFromDgdMaster) return [];
+      const out = [];
+      const seenUrls = new Set();
+      if (Array.isArray(sig.uploads)) {
+        sig.uploads.forEach((u, idx) => {
+          if (!u || !u.url || seenUrls.has(u.url)) return;
+          if (String(u.url).startsWith("data:image/svg+xml")) return;
+          seenUrls.add(u.url);
+          out.push({
+            id: u.id || ("u_" + idx),
+            url: u.url,
+            fileName: u.fileName || `Ảnh chữ ký #${idx + 1}`,
+            uploadedBy: u.uploadedBy || sig.uploadedBy || "",
+            uploadedAt: u.uploadedAt || sig.uploadedAt || "",
+            assetId: u.assetId || ""
+          });
+        });
+      }
+      if (sig.isPersonalUpload) {
+        [sig.wrongSigDataUrl, sig.actualSigDataUrl].forEach(uUrl => {
+          if (uUrl && !seenUrls.has(uUrl) && !String(uUrl).startsWith("data:image/svg+xml")) {
+            seenUrls.add(uUrl);
+            out.push({
+              id: "main_personal",
+              url: uUrl,
+              fileName: sig.fileName || "Ảnh chữ ký cá nhân",
+              uploadedBy: sig.uploadedBy || "",
+              uploadedAt: sig.uploadedAt || "",
+              assetId: "borrower_sig_" + sanitizeCloudKey(soku)
+            });
+          }
+        });
+      }
+      return out;
+    }
+
+    async function hydrateCustomerSignaturesForSoku06(soku) {
+      if (!soku) return false;
+      let changed = false;
+      const refAssetId = "borrower_sig_" + sanitizeCloudKey(`${soku}__ref`);
+      const baseAssetId = "borrower_sig_" + sanitizeCloudKey(soku);
+
+      if (!signatureBank[soku]) {
+        signatureBank[soku] = {
+          refSigDataUrl: "",
+          actualSigDataUrl: "",
+          wrongSigDataUrl: "",
+          status: "unverified",
+          fileName: "",
+          isPersonalUpload: false,
+          linkedFromDgdMaster: false,
+          uploads: []
+        };
+      }
+      const sig = signatureBank[soku];
+      if (!Array.isArray(sig.uploads)) sig.uploads = [];
+
+      // 1. Tải Chữ ký gốc của riêng khách hàng này (nếu có trong IndexedDB hoặc Cloud)
+      if (!isRealRefSigUrl06(sig.refSigDataUrl, sig)) {
+        let rUrl = await getSigAssetFromLocalCache(refAssetId);
+        if (!rUrl && cloudSigAssetIndex && cloudSigAssetIndex[refAssetId]) {
+          rUrl = await fetchSigAssetFast06(refAssetId);
+        }
+        if (rUrl) {
+          sig.refSigDataUrl = rUrl;
+          changed = true;
+        }
+      }
+
+      // 2. Tải danh sách ảnh chụp riêng của khách hàng này (__u<timestamp> và bản chính)
+      const cloudUploads = (typeof discoverBorrowerUploadAssetIds06 === "function")
+        ? discoverBorrowerUploadAssetIds06(soku)
+        : [];
+      for (let i = 0; i < Math.min(cloudUploads.length, 6); i++) {
+        const cu = cloudUploads[i];
+        if (!cu || !cu.assetId) continue;
+        const already = sig.uploads.find(x => x && x.assetId === cu.assetId && x.url);
+        if (already) continue;
+        const uUrl = await fetchSigAssetFast06(cu.assetId);
+        if (uUrl) {
+          const existingEntry = sig.uploads.find(x => x && x.assetId === cu.assetId);
+          if (existingEntry) existingEntry.url = uUrl;
+          else {
+            sig.uploads.push({
+              id: cu.assetId,
+              url: uUrl,
+              fileName: cu.fileName || "Ảnh chữ ký đã chụp",
+              uploadedBy: cu.uploadedBy || "",
+              uploadedAt: cu.uploadedAt || "",
+              slot: "wrong",
+              assetId: cu.assetId
+            });
+          }
+          sig.isPersonalUpload = true;
+          sig.linkedFromDgdMaster = false;
+          changed = true;
+        }
+      }
+
+      if (sig.uploads.length === 0 && (sig.linkedFromDgdMaster || !sig.isPersonalUpload || !sig.actualSigDataUrl)) {
+        let pUrl = await getSigAssetFromLocalCache(baseAssetId);
+        if (!pUrl && cloudSigAssetIndex && cloudSigAssetIndex[baseAssetId]) {
+          pUrl = await fetchSigAssetFast06(baseAssetId);
+        }
+        if (pUrl) {
+          sig.actualSigDataUrl = pUrl;
+          if (!isWrongSigExplicitlyResolved06(soku) && sig.status === "mismatch") sig.wrongSigDataUrl = pUrl;
+          sig.isPersonalUpload = true;
+          sig.linkedFromDgdMaster = false;
+          if (!sig.uploads.some(u => u && u.url === pUrl)) {
+            sig.uploads.unshift({
+              id: baseAssetId,
+              url: pUrl,
+              fileName: sig.fileName || "Ảnh chữ ký cá nhân",
+              uploadedBy: sig.uploadedBy || "",
+              uploadedAt: sig.uploadedAt || "",
+              slot: "wrong",
+              assetId: baseAssetId
+            });
+          }
+          changed = true;
+        }
+      }
+
+      if (sig.uploads.length > 0 && sig.uploads[0].url) {
+        sig.actualSigDataUrl = sig.uploads[0].url;
+        if (!isWrongSigExplicitlyResolved06(soku)) sig.wrongSigDataUrl = sig.uploads[0].url;
+      }
+      return changed;
+    }
+
+    function openSigZoomFromMobileModal06(slotMode) {
+      const sel = document.getElementById("mobileSigCustomerSelect");
+      const soku = sel ? sel.value : "";
+      const r = soku ? findRowBySoku(soku) : null;
+      const sig = soku ? (signatureBank[soku] || null) : null;
+      const existingRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl, sig)) ? sig.refSigDataUrl : "";
+      const personalUploads = getCustomerPersonalUploadsList06(soku);
+      const chosenSavedWrong = (personalUploads[mobileSigSelectedUploadIdx06] && personalUploads[mobileSigSelectedUploadIdx06].url)
+        || (personalUploads[0] && personalUploads[0].url)
+        || "";
+
+      const refUrl = (mobileSigActiveSlot === "ref" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : existingRef;
+      const wrongUrl = (mobileSigActiveSlot === "wrong" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : chosenSavedWrong;
+      const targetUrl = (slotMode === "ref") ? refUrl : wrongUrl;
+      if (!targetUrl) {
+        showToast("ℹ️ Mục này chưa có ảnh chữ ký của khách hàng để phóng to.");
+        return;
+      }
+      const labelTxt = (slotMode === "ref") ? "📌 Chữ ký gốc" : "📷 Ảnh vừa chụp";
+      openCustomerSigLightbox06({
+        url: targetUrl,
+        soku: soku,
+        mode: slotMode,
+        refUrl: refUrl,
+        wrongUrl: wrongUrl,
+        title: r ? `🔍 ${r.ten_kh} — ${labelTxt}` : `🔍 ${labelTxt}`
+      });
+    }
+
+    function selectCustomerSavedUploadInModal06(idx) {
+      mobileSigSelectedUploadIdx06 = Math.max(0, Number(idx) || 0);
+      renderMobileSigDualPreview06();
+    }
 
     function openMobileSigCaptureModal(preselectSoku) {
       const user = getEffectiveSigUser();
@@ -8301,6 +8670,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       mobileSigRawFile = null;
       mobileSigProcessedDataUrl = "";
       mobileSigProcessedFileName = "";
+      mobileSigSelectedSoku06 = "";
+      mobileSigSelectedUploadIdx06 = 0;
       setMobileSigSlot("wrong");
       renderMobileSigAuthBanner(user);
 
@@ -8310,9 +8681,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const galEl = document.getElementById("mobileSigGalleryInput");
       if (camEl) camEl.value = "";
       if (galEl) galEl.value = "";
+      const metaEl = document.getElementById("mobileSigFileMeta");
+      if (metaEl) metaEl.textContent = "";
 
-      const prevBox = document.getElementById("mobileSigPreviewBox");
-      if (prevBox) prevBox.classList.add("hidden");
       const saveBtn = document.getElementById("btnSaveMobileSig");
       if (saveBtn) saveBtn.disabled = true;
 
@@ -8330,11 +8701,37 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const searchEl = document.getElementById("mobileSigSearchInput");
       if (!sel) return;
       const sheet = appSheets[currentSheetIdx];
-      const rows = sheet ? sheet.rows : [];
       const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
 
-      const matched = rows.filter(r => {
-        if (!canUserUploadSigForRow(r).ok) return false;
+      // Khi gõ tìm kiếm (>= 2 ký tự) thì tìm xuyên tất cả các tháng; mặc định lấy sheet hiện tại + luôn ghim KH được chọn (forceSoku) kể cả ở tháng khác
+      const pool = [];
+      const seenSoku = new Set();
+      const pushCandidate = (r, sheetName) => {
+        if (!r || !r.ma_mon_vay || seenSoku.has(r.ma_mon_vay)) return;
+        if (!canUserUploadSigForRow(r).ok) return;
+        seenSoku.add(r.ma_mon_vay);
+        pool.push({ row: r, sheetName: sheetName || "" });
+      };
+
+      if (forceSoku) {
+        (Array.isArray(appSheets) ? appSheets : []).forEach(sh => {
+          const hit = (sh && Array.isArray(sh.rows)) ? sh.rows.find(x => x && x.ma_mon_vay === forceSoku) : null;
+          if (hit) pushCandidate(hit, sh.name);
+        });
+      }
+      if (sheet && Array.isArray(sheet.rows)) {
+        sheet.rows.forEach(r => pushCandidate(r, sheet.name));
+      }
+      if (q.length >= 2) {
+        (Array.isArray(appSheets) ? appSheets : []).forEach((sh, idx) => {
+          if (idx === currentSheetIdx || !sh || !Array.isArray(sh.rows)) return;
+          sh.rows.forEach(r => pushCandidate(r, sh.name));
+        });
+      }
+
+      const matched = pool.filter(item => {
+        const r = item.row;
+        if (forceSoku && !q && r.ma_mon_vay === forceSoku) return true;
         if (!q) return true;
         return (
           (r.ten_kh || "").toLowerCase().includes(q) ||
@@ -8348,81 +8745,181 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (matched.length === 0) {
         sel.innerHTML = `<option value="">-- Không tìm thấy khách hàng --</option>`;
       } else {
-        sel.innerHTML = matched.slice(0, 250).map((r, idx) => {
-          const hasSig = signatureBank[r.ma_mon_vay] && (signatureBank[r.ma_mon_vay].actualSigDataUrl || signatureBank[r.ma_mon_vay].wrongSigDataUrl);
-          const tag = hasSig ? " [Đã có CK]" : "";
-          return `<option value="${escapeHtml(r.ma_mon_vay)}">${idx + 1}. ${escapeHtml(r.ten_kh)} - ${escapeHtml(r.ma_mon_vay)} (${escapeHtml(r.dgd_name || r.xa_name || '')})${tag}</option>`;
+        const curSheetName = (sheet && sheet.name) || "";
+        sel.innerHTML = matched.slice(0, 250).map((item, idx) => {
+          const r = item.row;
+          const sig = signatureBank[r.ma_mon_vay];
+          const hasOwnRef = Boolean(sig && isRealRefSigUrl06(sig.refSigDataUrl, sig));
+          const ownUploadsCnt = getCustomerPersonalUploadsList06(r.ma_mon_vay).length;
+          const totalOwn = (hasOwnRef ? 1 : 0) + ownUploadsCnt;
+          const tag = totalOwn > 0 ? ` [Đã lưu ${totalOwn} CK riêng]` : "";
+          const monthSuffix = (item.sheetName && item.sheetName !== curSheetName) ? ` • ${item.sheetName}` : "";
+          return `<option value="${escapeHtml(r.ma_mon_vay)}">${idx + 1}. ${escapeHtml(r.ten_kh)} - ${escapeHtml(r.ma_mon_vay)} (${escapeHtml(r.dgd_name || r.xa_name || '')}${escapeHtml(monthSuffix)})${tag}</option>`;
         }).join("");
-        if (prevVal && matched.some(r => r.ma_mon_vay === prevVal)) {
+        if (prevVal && matched.some(item => item.row.ma_mon_vay === prevVal)) {
           sel.value = prevVal;
         }
       }
-      onMobileSigCustomerSelectChange();
+      onMobileSigCustomerSelectChange(false);
     }
 
-    function onMobileSigCustomerSelectChange() {
+    function onMobileSigCustomerSelectChange(keepPendingCapture) {
       const sel = document.getElementById("mobileSigCustomerSelect");
       const infoBox = document.getElementById("mobileSigCustomerInfo");
       if (!sel || !infoBox) return;
       const soku = sel.value;
+
+      // QUAN TRỌNG: Khi chuyển sang khách hàng khác (VD: sang Vừ A Chùa), xoá sạch ảnh chụp nháp của khách hàng trước để tuyệt đối không bị lẫn chữ ký!
+      if (!keepPendingCapture || soku !== mobileSigSelectedSoku06) {
+        if (soku !== mobileSigSelectedSoku06) {
+          mobileSigSelectedSoku06 = soku;
+          mobileSigSelectedUploadIdx06 = 0;
+          mobileSigRawFile = null;
+          mobileSigProcessedDataUrl = "";
+          mobileSigProcessedFileName = "";
+          const camEl = document.getElementById("mobileSigCameraInput");
+          const galEl = document.getElementById("mobileSigGalleryInput");
+          if (camEl) camEl.value = "";
+          if (galEl) galEl.value = "";
+          const metaEl = document.getElementById("mobileSigFileMeta");
+          if (metaEl) metaEl.textContent = "";
+          const saveBtn = document.getElementById("btnSaveMobileSig");
+          if (saveBtn) saveBtn.disabled = true;
+        }
+      }
+
       const r = soku ? findRowBySoku(soku) : null;
       if (!r) {
         infoBox.classList.add("hidden");
+        const ownerLbl = document.getElementById("mobileSigOwnerNameLbl");
+        if (ownerLbl) ownerLbl.textContent = "—";
+        renderMobileSigDualPreview06();
         return;
       }
+
       const sig = signatureBank[soku];
-      const existingThumb = sig ? (sig.wrongSigDataUrl || sig.actualSigDataUrl || "") : "";
+      const realRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl, sig)) ? sig.refSigDataUrl : "";
+      const ownUploads = getCustomerPersonalUploadsList06(soku);
+      const existingThumb = (ownUploads[0] && ownUploads[0].url) || realRef || "";
+      const thumbMode = (ownUploads[0] && ownUploads[0].url) ? "wrong" : "ref";
+      const totalSaved = (realRef ? 1 : 0) + ownUploads.length;
+
       infoBox.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="font-extrabold text-slate-900 truncate">${escapeHtml(r.ten_kh)}</div>
             <div class="text-[11px] text-slate-600 font-mono">${escapeHtml(r.ma_mon_vay)} • ${formatCurrencyVND(r.so_tien)} đ</div>
             <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.xa_name || '')} - ${escapeHtml(r.dgd_name || '')} • TT: ${escapeHtml(r.to_truong || '-')}</div>
+            <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${totalSaved > 0 ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-slate-100 text-slate-500'}">
+              📂 Danh sách ${escapeHtml(r.ten_kh)}: ${totalSaved} ảnh chữ ký riêng
+            </div>
           </div>
-          ${existingThumb ? `<div class="flex flex-col items-end gap-1 flex-shrink-0"><img src="${existingThumb}" alt="CK hiện tại" class="h-11 w-20 object-contain bg-slate-50 border border-slate-300 rounded" />${canCurrentUserDeleteOrEditSig() ? `<button type="button" onclick="clearBorrowerSigOrLink('${escapeHtml(soku)}').then(()=>onMobileSigCustomerSelectChange())" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🗑️ ${sig && sig.linkedFromDgdMaster ? 'Gỡ liên kết ĐGD' : 'Xóa CK cũ'}</button>` : ''}</div>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-500 flex-shrink-0">Chưa có ảnh</span>`}
+          ${existingThumb ? `<div class="flex flex-col items-end gap-1 flex-shrink-0">
+            <img src="${existingThumb}" alt="CK của ${escapeHtml(r.ten_kh)}" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', '${thumbMode}', 0)" title="Bấm vào ảnh để phóng to chữ ký" class="h-12 w-20 object-contain bg-slate-50 border border-teal-400 rounded sig-tap-zoom-card" />
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', '${thumbMode}', 0)" class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-bold cursor-pointer">🔍 Phóng to</button>
+              ${canCurrentUserDeleteOrEditSig() ? `<button type="button" onclick="clearBorrowerSigOrLink('${escapeHtml(soku)}').then(()=>onMobileSigCustomerSelectChange(true))" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold cursor-pointer">🗑️ Xóa CK</button>` : ''}
+            </div>
+          </div>` : `<span class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-500 flex-shrink-0">Chưa có CK riêng</span>`}
         </div>`;
       infoBox.classList.remove("hidden");
       renderMobileSigDualPreview06();
+
+      // Tải ngầm chữ ký riêng của khách hàng này từ IndexedDB / Cloud (nếu có) và chỉ cập nhật khi vẫn đang chọn đúng khách hàng này
+      hydrateCustomerSignaturesForSoku06(soku).then(didLoad => {
+        const curSel = document.getElementById("mobileSigCustomerSelect");
+        if (didLoad && curSel && curSel.value === soku) {
+          onMobileSigCustomerSelectChange(true);
+        }
+      }).catch(() => {});
     }
 
     function renderMobileSigDualPreview06() {
       const sel = document.getElementById("mobileSigCustomerSelect");
       const soku = sel ? sel.value : "";
+      const r = soku ? findRowBySoku(soku) : null;
+      const ownerLbl = document.getElementById("mobileSigOwnerNameLbl");
+      if (ownerLbl) ownerLbl.textContent = r ? `${r.ten_kh} (${r.ma_mon_vay})` : (soku || "Chưa chọn KH");
+
       const sig = soku ? (signatureBank[soku] || null) : null;
-      const existingRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl)) ? sig.refSigDataUrl : "";
-      const existingWrong = (sig && sig.isPersonalUpload && (sig.wrongSigDataUrl || sig.actualSigDataUrl)) ? (sig.wrongSigDataUrl || sig.actualSigDataUrl) : "";
+      const existingRef = (sig && isRealRefSigUrl06(sig.refSigDataUrl, sig)) ? sig.refSigDataUrl : "";
+      const personalUploads = getCustomerPersonalUploadsList06(soku);
+      if (mobileSigSelectedUploadIdx06 >= personalUploads.length) mobileSigSelectedUploadIdx06 = 0;
+      const existingWrong = (personalUploads[mobileSigSelectedUploadIdx06] && personalUploads[mobileSigSelectedUploadIdx06].url)
+        || (personalUploads[0] && personalUploads[0].url)
+        || "";
 
       const refUrl = (mobileSigActiveSlot === "ref" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : existingRef;
       const wrongUrl = (mobileSigActiveSlot === "wrong" && mobileSigProcessedDataUrl) ? mobileSigProcessedDataUrl : existingWrong;
 
       const refImg = document.getElementById("mobileSigRefCompareImg");
+      const refZoomBtn = document.getElementById("mobileSigRefZoomHintBtn");
       const refEmpty = document.getElementById("mobileSigRefEmpty");
       const wrongImg = document.getElementById("mobileSigPreviewImg");
+      const wrongZoomBtn = document.getElementById("mobileSigWrongZoomHintBtn");
       const wrongEmpty = document.getElementById("mobileSigWrongEmpty");
       const refBox = document.getElementById("mobileSigRefSlotBox");
       const wrongBox = document.getElementById("mobileSigWrongSlotBox");
       const boxEl = document.getElementById("mobileSigPreviewBox");
+      const listEl = document.getElementById("mobileSigCustomerUploadsList");
 
       if (refImg) {
         if (refUrl) { refImg.src = refUrl; refImg.classList.remove("hidden"); }
         else { refImg.removeAttribute("src"); refImg.classList.add("hidden"); }
       }
+      if (refZoomBtn) refZoomBtn.classList.toggle("hidden", !refUrl);
       if (refEmpty) refEmpty.classList.toggle("hidden", Boolean(refUrl));
 
       if (wrongImg) {
         if (wrongUrl) { wrongImg.src = wrongUrl; wrongImg.classList.remove("hidden"); }
         else { wrongImg.removeAttribute("src"); wrongImg.classList.add("hidden"); }
       }
+      if (wrongZoomBtn) wrongZoomBtn.classList.toggle("hidden", !wrongUrl);
       if (wrongEmpty) wrongEmpty.classList.toggle("hidden", Boolean(wrongUrl));
 
       if (refBox) refBox.className = (mobileSigActiveSlot === "ref")
-        ? "bg-teal-50 border-2 border-teal-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px] shadow-sm"
-        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]";
+        ? "bg-teal-50 border-2 border-teal-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px] shadow-sm"
+        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px]";
       if (wrongBox) wrongBox.className = (mobileSigActiveSlot === "wrong")
-        ? "bg-rose-50 border-2 border-rose-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px] shadow-sm"
-        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[110px]";
+        ? "bg-rose-50 border-2 border-rose-500 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px] shadow-sm"
+        : "bg-slate-50 border border-slate-200 rounded-lg p-1.5 flex flex-col items-center justify-center min-h-[118px]";
 
-      if (boxEl && (mobileSigProcessedDataUrl || existingRef || existingWrong)) {
+      if (listEl) {
+        const totalItems = (existingRef ? 1 : 0) + personalUploads.length;
+        if (!soku || totalItems === 0) {
+          listEl.classList.add("hidden");
+          listEl.innerHTML = "";
+        } else {
+          const thumbCards = [];
+          if (existingRef) {
+            thumbCards.push(`
+              <button type="button" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', 'ref', 0)" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-300 text-left flex-shrink-0 cursor-pointer">
+                <img src="${existingRef}" alt="CK gốc" class="w-10 h-7 object-contain bg-white rounded border border-teal-200" />
+                <span class="text-[10px] font-extrabold text-teal-900">📌 CK gốc 🔍</span>
+              </button>`);
+          }
+          personalUploads.forEach((u, idx) => {
+            const isSel = idx === mobileSigSelectedUploadIdx06;
+            thumbCards.push(`
+              <div class="flex items-center gap-1 px-1.5 py-1 rounded-lg border flex-shrink-0 ${isSel ? 'bg-rose-50 border-rose-400 shadow-sm' : 'bg-slate-50 border-slate-200'}">
+                <img src="${u.url}" alt="Ảnh chụp #${idx + 1}" onclick="selectCustomerSavedUploadInModal06(${idx}); openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', 'wrong', ${idx});" class="w-10 h-7 object-contain bg-white rounded border border-rose-200 sig-tap-zoom-card" />
+                <button type="button" onclick="selectCustomerSavedUploadInModal06(${idx})" class="text-[10px] font-extrabold ${isSel ? 'text-rose-800' : 'text-slate-700'} cursor-pointer">
+                  ${idx === 0 ? '📷 Mới nhất' : ('📷 Ảnh #' + (idx + 1))}
+                </button>
+                <button type="button" onclick="openCustomerSigLightboxBySoku06('${escapeHtml(soku)}', 'wrong', ${idx})" class="px-1 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-bold cursor-pointer" title="Phóng to ảnh này">🔍</button>
+              </div>`);
+          });
+          listEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold text-slate-700">🗂️ Danh sách chữ ký đã lưu của ${escapeHtml(r ? r.ten_kh : soku)} (${totalItems} ảnh):</span>
+              ${(existingRef && personalUploads.length > 0) ? `<button type="button" onclick="openCustomerSigLightbox06({ soku: '${escapeHtml(soku)}', compareMode: true, title: '⚖️ Đối chiếu chữ ký — ${escapeHtml(r ? r.ten_kh : soku)}' })" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold cursor-pointer">⚖️ Phóng to đối chiếu 2 ảnh</button>` : ""}
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">${thumbCards.join("")}</div>`;
+          listEl.classList.remove("hidden");
+        }
+      }
+
+      if (boxEl) {
         boxEl.classList.remove("hidden");
       }
     }
@@ -8591,13 +9088,28 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       signatureBank[soku].uploadedBy = uploaderTag;
       signatureBank[soku].uploadedAt = nowIso;
 
+      const savedSlot = mobileSigActiveSlot;
+      const savedDataUrl = mobileSigProcessedDataUrl;
+      mobileSigRawFile = null;
+      mobileSigProcessedDataUrl = "";
+      mobileSigProcessedFileName = "";
+      mobileSigSelectedUploadIdx06 = 0;
+      const camEl = document.getElementById("mobileSigCameraInput");
+      const galEl = document.getElementById("mobileSigGalleryInput");
+      if (camEl) camEl.value = "";
+      if (galEl) galEl.value = "";
+      const saveBtn = document.getElementById("btnSaveMobileSig");
+      if (saveBtn) saveBtn.disabled = true;
+      const metaEl = document.getElementById("mobileSigFileMeta");
+      if (metaEl) metaEl.textContent = `✅ Đã lưu vào danh sách chữ ký riêng của ${r ? r.ten_kh : soku} • Bấm vào ảnh để phóng to đối chiếu`;
+
       updateSigBadgeCount();
       renderCurrentSheet();
       renderSignatureComparisonView();
       renderPrint06View();
-      recordAndSaveChange("signature", r, `📷 ${uploaderTag} chụp & tải chữ ký (${mobileSigActiveSlot === "ref" ? "📌 Mẫu gốc - Hồ sơ gốc" : "⚠️ Sai CK - Vừa chụp"})`, mobileSigProcessedDataUrl);
-      showToast(`✅ Đã lưu ${mobileSigActiveSlot === "ref" ? "Mẫu gốc (hồ sơ gốc)" : "ảnh chữ ký vừa chụp"} cho KH ${r ? r.ten_kh : soku}!`);
-      closeMobileSigCaptureModal();
+      onMobileSigCustomerSelectChange(true);
+      recordAndSaveChange("signature", r, `📷 ${uploaderTag} chụp & tải chữ ký riêng cho ${r ? r.ten_kh : soku} (${savedSlot === "ref" ? "📌 Mẫu gốc - Hồ sơ gốc" : "⚠️ Sai CK - Vừa chụp"})`, savedDataUrl);
+      showToast(`✅ Đã lưu ${savedSlot === "ref" ? "Mẫu gốc (hồ sơ gốc)" : "ảnh chữ ký vừa chụp"} vào danh sách riêng của KH ${r ? r.ten_kh : soku}!`);
     }
 
     // =========================================================================
@@ -8708,36 +9220,80 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               ent.totalPages = Math.max(ent.totalPages || 1, ent.pages.length);
             }
           } else if (item.assetType === "borrower_sig") {
-            const soku = item.rawKey;
-            const r = findRowBySoku(soku);
-            const isResolved = isWrongSigExplicitlyResolved06(soku);
-            const effectiveWrong = (item.slot === "wrong") && !isResolved;
-            if (!signatureBank[soku]) {
-              signatureBank[soku] = {
-                refSigDataUrl: r ? generateHandwrittenSigDataUrl(r.ten_kh, "ref") : "",
-                actualSigDataUrl: item.dataUrl,
-                wrongSigDataUrl: effectiveWrong ? item.dataUrl : "",
-                status: effectiveWrong ? "mismatch" : (isResolved ? "matched" : "unverified"),
+            const rawK = String(item.rawKey || "").trim();
+            if (!rawK) return;
+            const isRefKey = rawK.endsWith("__ref") || item.slot === "ref";
+            const uMatch = !isRefKey ? rawK.match(/^(.*)__u(\d+)$/) : null;
+            const pMatch = (!isRefKey && !uMatch) ? rawK.match(/^(.*)__p(\d+)$/) : null;
+            const baseSoku = isRefKey
+              ? (rawK.endsWith("__ref") ? rawK.slice(0, -5) : rawK)
+              : (uMatch ? uMatch[1] : (pMatch ? pMatch[1] : rawK));
+            if (!baseSoku) return;
+
+            const isResolved = isWrongSigExplicitlyResolved06(baseSoku);
+            if (!signatureBank[baseSoku]) {
+              signatureBank[baseSoku] = {
+                refSigDataUrl: "",
+                actualSigDataUrl: "",
+                wrongSigDataUrl: "",
+                status: isResolved ? "matched" : "unverified",
                 fileName: item.fileName || "Chu_Ky_Local.jpg",
-                isPersonalUpload: true,
-                linkedFromDgdMaster: false
+                isPersonalUpload: false,
+                linkedFromDgdMaster: false,
+                uploads: []
               };
-            } else {
-              if (item.slot === "ref") signatureBank[soku].refSigDataUrl = item.dataUrl;
-              else if (effectiveWrong) {
-                signatureBank[soku].wrongSigDataUrl = item.dataUrl;
-                signatureBank[soku].actualSigDataUrl = item.dataUrl;
-                signatureBank[soku].status = "mismatch";
-              } else {
-                signatureBank[soku].actualSigDataUrl = item.dataUrl;
-                if (isResolved) {
-                  signatureBank[soku].wrongSigDataUrl = "";
-                  signatureBank[soku].status = "matched";
-                }
+            }
+            const entry = signatureBank[baseSoku];
+            if (!Array.isArray(entry.uploads)) entry.uploads = [];
+
+            if (isRefKey) {
+              entry.refSigDataUrl = item.dataUrl;
+              entry.refFileName = item.fileName || entry.refFileName || "Mau_Goc.jpg";
+            } else if (uMatch) {
+              const tsNum = Number(uMatch[2]) || item.savedAt || 0;
+              if (!entry.uploads.some(u => u && (u.assetId === item.assetId || u.url === item.dataUrl))) {
+                entry.uploads.push({
+                  id: "u_" + tsNum,
+                  url: item.dataUrl,
+                  fileName: item.fileName || "Chu_Ky_Chup.jpg",
+                  uploadedAt: tsNum ? new Date(tsNum).toISOString() : "",
+                  slot: item.slot || "wrong",
+                  assetId: item.assetId || ("borrower_sig_" + sanitizeCloudKey(rawK)),
+                  _ts: tsNum
+                });
+                entry.uploads.sort((a, b) => (Number(b._ts) || 0) - (Number(a._ts) || 0));
               }
-              signatureBank[soku].fileName = item.fileName || signatureBank[soku].fileName;
-              signatureBank[soku].isPersonalUpload = true;
-              signatureBank[soku].linkedFromDgdMaster = false;
+              entry.isPersonalUpload = true;
+              entry.linkedFromDgdMaster = false;
+              const newestUrl = (entry.uploads[0] && entry.uploads[0].url) || item.dataUrl;
+              entry.actualSigDataUrl = newestUrl;
+              if (!isResolved && item.slot === "wrong") {
+                entry.wrongSigDataUrl = newestUrl;
+                entry.status = "mismatch";
+              } else if (isResolved) {
+                entry.wrongSigDataUrl = "";
+                entry.status = "matched";
+              }
+            } else if (pMatch) {
+              const pIdx = Math.max(1, parseInt(pMatch[2], 10)) - 1;
+              if (!Array.isArray(entry.pages)) entry.pages = [];
+              entry.pages[pIdx] = item.dataUrl;
+              entry.isPersonalUpload = true;
+              entry.linkedFromDgdMaster = false;
+            } else {
+              const effectiveWrong = (item.slot === "wrong") && !isResolved;
+              entry.isPersonalUpload = true;
+              entry.linkedFromDgdMaster = false;
+              entry.fileName = item.fileName || entry.fileName;
+              const newestUrl = (entry.uploads[0] && entry.uploads[0].url) || item.dataUrl;
+              entry.actualSigDataUrl = newestUrl;
+              if (effectiveWrong) {
+                entry.wrongSigDataUrl = newestUrl;
+                entry.status = "mismatch";
+              } else if (isResolved) {
+                entry.wrongSigDataUrl = "";
+                entry.status = "matched";
+              }
             }
             restoredCnt++;
           }
@@ -11119,6 +11675,22 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const cards = matched.map((it, idx) => {
           const r = it.row;
           const canKt = canUserEditNoteAndWrongSig06(r);
+          const sigObj = signatureBank[r.ma_mon_vay] || null;
+          const ownRefUrl = (sigObj && isRealRefSigUrl06(sigObj.refSigDataUrl, sigObj)) ? sigObj.refSigDataUrl : "";
+          const ownUploads = getCustomerPersonalUploadsList06(r.ma_mon_vay);
+          const ownWrongUrl = (ownUploads[0] && ownUploads[0].url) || "";
+          const ownThumbsHtml = (ownRefUrl || ownWrongUrl) ? `
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${ownRefUrl ? `<div onclick="openCustomerSigLightboxBySoku06('${escapeHtml(r.ma_mon_vay)}', 'ref', 0)" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-teal-50 border border-teal-300 sig-tap-zoom-card" title="Bấm phóng to Chữ ký gốc của ${escapeHtml(r.ten_kh)}">
+                <img src="${ownRefUrl}" alt="CK gốc" class="h-9 w-16 object-contain bg-white rounded border border-teal-200" />
+                <span class="text-[10.5px] font-extrabold text-teal-900">📌 CK gốc 🔍</span>
+              </div>` : ""}
+              ${ownWrongUrl ? `<div onclick="openCustomerSigLightboxBySoku06('${escapeHtml(r.ma_mon_vay)}', 'wrong', 0)" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-300 sig-tap-zoom-card" title="Bấm phóng to Ảnh chụp sai chữ ký của ${escapeHtml(r.ten_kh)}">
+                <img src="${ownWrongUrl}" alt="Ảnh chụp CK" class="h-9 w-16 object-contain bg-white rounded border border-rose-200" />
+                <span class="text-[10.5px] font-extrabold text-rose-800">📷 Ảnh chụp (${ownUploads.length}) 🔍</span>
+              </div>` : ""}
+              ${(ownRefUrl && ownWrongUrl) ? `<button type="button" onclick="openCustomerSigLightbox06({ soku: '${escapeHtml(r.ma_mon_vay)}', compareMode: true, title: '⚖️ Đối chiếu chữ ký — ${escapeHtml(r.ten_kh)}' })" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10.5px] font-extrabold cursor-pointer">⚖️ So sánh 2 ảnh</button>` : ""}
+            </div>` : "";
           return `
             <div class="bg-white rounded-xl border-2 border-rose-300 shadow-sm p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
               <div class="min-w-0 flex-1 space-y-1">
@@ -11136,6 +11708,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                 <div class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">
                   ⚠️ ${escapeHtml(r.ghi_chu || 'Khách hàng bị đánh dấu Sai mẫu chữ ký')}
                 </div>
+                ${ownThumbsHtml}
                 <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                   ${r.ke_toan_nhan
                     ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">⚠️ KT đã nhận (Sai CK)</span>`
@@ -11817,15 +12390,26 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       activeZoomWrongSigSoku = soku;
       const r = findRowBySoku(soku);
       const sig = signatureBank[soku] || {};
-      const wrongImg = sig.wrongSigDataUrl || sig.actualSigDataUrl || generateHandwrittenSigDataUrl(r ? r.ten_kh : "Hộ vay", "mismatch");
-      const refImg = sig.refSigDataUrl || generateHandwrittenSigDataUrl(r ? r.ten_kh : "Hộ vay", "ref");
+      const ownUploads = getCustomerPersonalUploadsList06(soku);
+      const dgdKey = r ? getDgdKeyForRow(r) : "";
+      const dgdImg = (dgdKey && dgdMasterSheetBank[dgdKey] && dgdMasterSheetBank[dgdKey].customDataUrl) || "";
+      const wrongImg = (ownUploads[0] && ownUploads[0].url) || (!sig.linkedFromDgdMaster && (sig.wrongSigDataUrl || sig.actualSigDataUrl)) || "";
+      const refImg = (isRealRefSigUrl06(sig.refSigDataUrl, sig) ? sig.refSigDataUrl : "") || dgdImg || "";
 
       document.getElementById("wrongSigZoomTitle").textContent = r
         ? `Hộ vay: ${r.ten_kh} — Mã món vay: ${r.ma_mon_vay} (${r.dgd_name} - ${r.xa_name})`
         : `Mã món vay: ${soku}`;
       document.getElementById("wrongSigZoomNote").textContent = `Nội dung Ghi chú: ${r && r.ghi_chu ? r.ghi_chu : "Sai chữ ký trên bảng chữ ký Điểm giao dịch"}`;
-      document.getElementById("wrongSigZoomImg").src = wrongImg;
-      document.getElementById("wrongSigZoomRefImg").src = refImg;
+      const wEl = document.getElementById("wrongSigZoomImg");
+      const rEl = document.getElementById("wrongSigZoomRefImg");
+      if (wEl) {
+        if (wrongImg) { wEl.src = wrongImg; wEl.classList.remove("hidden"); }
+        else { wEl.removeAttribute("src"); wEl.classList.add("hidden"); }
+      }
+      if (rEl) {
+        if (refImg) { rEl.src = refImg; rEl.classList.remove("hidden"); }
+        else { rEl.removeAttribute("src"); rEl.classList.add("hidden"); }
+      }
 
       document.getElementById("modalWrongSigZoom").classList.remove("hidden");
       document.getElementById("modalWrongSigZoom").classList.add("flex");
@@ -11837,36 +12421,64 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     async function uploadWrongSigImageFromZoomModal(event) {
-      if (!isAdminMode) {
-        openAdminAuthModal();
-        showToast("🔒 Mục Sai CK đã khóa! Vui lòng mở khóa Quản trị để cập nhật ảnh.");
+      const soku = activeZoomWrongSigSoku;
+      if (!soku) return;
+      const perm = canUserUploadSigForSoku(soku);
+      if (!perm.ok && !isAdminMode) {
+        event.target.value = "";
+        handleSigPermissionDenied(perm, soku);
         return;
       }
       const file = event.target.files[0];
-      if (!file || !activeZoomWrongSigSoku) return;
-      const dataUrl = await renderFileToDataUrl(file);
-      const r = findRowBySoku(activeZoomWrongSigSoku);
-      if (!signatureBank[activeZoomWrongSigSoku]) {
-        signatureBank[activeZoomWrongSigSoku] = {
-          refSigDataUrl: r ? generateHandwrittenSigDataUrl(r.ten_kh, "ref") : "",
+      if (!file) return;
+      const rawUrl = await renderFileToDataUrl(file);
+      const dataUrl = await compressDataUrlForCloud(rawUrl, 1400, 0.88);
+      const r = findRowBySoku(soku);
+      const curUser = getEffectiveSigUser();
+      const uploaderTag = curUser ? `${curUser.fullName} (${curUser.email || curUser.username || ""})` : "Quản trị";
+      const tsTag = Date.now();
+      const uAssetKey = `${soku}__u${tsTag}`;
+      const uAssetId = "borrower_sig_" + sanitizeCloudKey(uAssetKey);
+
+      if (!signatureBank[soku]) {
+        signatureBank[soku] = {
+          refSigDataUrl: "",
           actualSigDataUrl: dataUrl,
           wrongSigDataUrl: dataUrl,
           status: "mismatch",
-          fileName: file.name
+          fileName: file.name,
+          isPersonalUpload: true,
+          linkedFromDgdMaster: false,
+          uploads: []
         };
       } else {
-        signatureBank[activeZoomWrongSigSoku].wrongSigDataUrl = dataUrl;
-        signatureBank[activeZoomWrongSigSoku].actualSigDataUrl = dataUrl;
-        signatureBank[activeZoomWrongSigSoku].status = "mismatch";
+        signatureBank[soku].wrongSigDataUrl = dataUrl;
+        signatureBank[soku].actualSigDataUrl = dataUrl;
+        signatureBank[soku].status = "mismatch";
+        signatureBank[soku].isPersonalUpload = true;
+        signatureBank[soku].linkedFromDgdMaster = false;
       }
-      if (r && !r.ghi_chu) {
+      if (!Array.isArray(signatureBank[soku].uploads)) signatureBank[soku].uploads = [];
+      signatureBank[soku].uploads.unshift({
+        id: "u_" + tsTag,
+        url: dataUrl,
+        fileName: file.name,
+        uploadedBy: uploaderTag,
+        uploadedAt: new Date().toISOString(),
+        slot: "wrong",
+        assetId: uAssetId
+      });
+      if (r && !r.ghi_chu && canUserEditNoteAndWrongSig06(r)) {
         r.ghi_chu = "Sai chữ ký: Đã đính kèm hình ảnh chữ ký sai";
       }
-      document.getElementById("wrongSigZoomImg").src = dataUrl;
+      const wEl = document.getElementById("wrongSigZoomImg");
+      if (wEl) { wEl.src = dataUrl; wEl.classList.remove("hidden"); }
+      uploadSigAssetToCloud("borrower_sig", soku, "wrong", file.name, dataUrl);
+      uploadSigAssetToCloud("borrower_sig", uAssetKey, "wrong", file.name, dataUrl);
       renderCurrentSheet();
       renderSignatureComparisonView();
-      recordAndSaveChange("signature", r, `📷 Cập nhật & lưu hình ảnh chữ ký sai trong mục Ghi chú (${file.name})`, dataUrl);
-      showToast("💾 Đã cập nhật & tự động lưu hình ảnh chữ ký sai trong mục Ghi chú!");
+      recordAndSaveChange("signature", r, `📷 Cập nhật & lưu hình ảnh chữ ký riêng cho ${r ? r.ten_kh : soku} (${file.name})`, dataUrl);
+      showToast(`💾 Đã lưu hình ảnh chữ ký riêng vào danh sách của KH ${r ? r.ten_kh : soku}!`);
     }
 
     function clearWrongSigStatusFromZoomModal() {
@@ -12881,29 +13493,36 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function linkDgdMasterToBorrowersWithoutPersonalSig(dgdKey, dataUrl, fileName) {
-      if (!dataUrl) return 0;
-      const sheet = appSheets[currentSheetIdx];
-      if (!sheet) return 0;
-      const fXa = document.getElementById("sigXaSelect") ? document.getElementById("sigXaSelect").value : "ALL";
-      const fDgd = document.getElementById("sigDgdSelect") ? document.getElementById("sigDgdSelect").value : "ALL";
-      const rows = getVisibleRowsForSheet(sheet).filter(r =>
-        (fXa === "ALL" || r.xa_code === fXa) && (fDgd === "ALL" || r.dgd_name === fDgd)
+      if (!dataUrl || !dgdKey) return 0;
+      const parts = String(dgdKey).split("__");
+      const targetSheetName = (parts[0] || "").trim();
+      const targetDgdName = parts.slice(1).join("__").trim();
+      if (!targetDgdName) return 0;
+
+      const targetSheet = (Array.isArray(appSheets) ? appSheets.find(s => s && s.name === targetSheetName) : null) || appSheets[currentSheetIdx];
+      if (!targetSheet || !Array.isArray(targetSheet.rows)) return 0;
+
+      // CHỈ liên kết cho các hộ vay đúng thuộc Điểm GD của bảng chữ ký đó (tuyệt đối không gán nhầm sang xã/ĐGD khác khi bộ lọc đang để ALL!)
+      const rows = getVisibleRowsForSheet(targetSheet).filter(r =>
+        r && String(r.dgd_name || "").trim() === targetDgdName
       );
       let linkedCnt = 0;
       rows.forEach(r => {
         const cur = signatureBank[r.ma_mon_vay];
         // Chỉ liên kết cho cá nhân CHƯA có chữ ký cá nhân upload riêng
-        if (cur && cur.isPersonalUpload) return;
+        if (cur && (cur.isPersonalUpload || (Array.isArray(cur.uploads) && cur.uploads.length > 0))) return;
+        const keepRef = (cur && isRealRefSigUrl06(cur.refSigDataUrl, cur)) ? cur.refSigDataUrl : "";
         if (!signatureBank[r.ma_mon_vay]) {
           signatureBank[r.ma_mon_vay] = {
-            refSigDataUrl: generateHandwrittenSigDataUrl(r.ten_kh, "ref"),
+            refSigDataUrl: keepRef,
             actualSigDataUrl: dataUrl,
             wrongSigDataUrl: "",
             status: "unverified",
             fileName: "🔗 Liên kết ĐGD: " + (fileName || "Bang_CK_DGD"),
             linkedFromDgdMaster: true,
             linkedDgdKey: dgdKey,
-            isPersonalUpload: false
+            isPersonalUpload: false,
+            uploads: []
           };
         } else {
           signatureBank[r.ma_mon_vay].actualSigDataUrl = dataUrl;
@@ -12933,12 +13552,26 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       const r = findRowBySoku(soku);
       if (signatureBank[soku]) {
-        const wasLink = !!signatureBank[soku].linkedFromDgdMaster;
-        delete signatureBank[soku];
+        const prevSig = signatureBank[soku];
+        const wasLink = !!prevSig.linkedFromDgdMaster;
+        const assetIdsToDelete = new Set();
         if (!wasLink) {
-          deleteSigAssetFromLocalCache("borrower_sig_" + sanitizeCloudKey(soku));
-          deleteSigAssetFromCloud("borrower_sig_" + sanitizeCloudKey(soku));
+          assetIdsToDelete.add("borrower_sig_" + sanitizeCloudKey(soku));
+          assetIdsToDelete.add("borrower_sig_" + sanitizeCloudKey(`${soku}__ref`));
+          if (Array.isArray(prevSig.uploads)) {
+            prevSig.uploads.forEach(u => { if (u && u.assetId) assetIdsToDelete.add(u.assetId); });
+          }
+          if (typeof discoverBorrowerUploadAssetIds06 === "function") {
+            discoverBorrowerUploadAssetIds06(soku).forEach(cu => { if (cu && cu.assetId) assetIdsToDelete.add(cu.assetId); });
+          }
         }
+        delete signatureBank[soku];
+        assetIdsToDelete.forEach(aid => {
+          try { if (typeof __sigAssetMemCache06 !== "undefined" && __sigAssetMemCache06) __sigAssetMemCache06.delete(aid); } catch (e1) {}
+          try { if (cloudSigAssetIndex && cloudSigAssetIndex[aid]) delete cloudSigAssetIndex[aid]; } catch (e2) {}
+          deleteSigAssetFromLocalCache(aid);
+          deleteSigAssetFromCloud(aid);
+        });
         updateSigBadgeCount();
         renderSignatureComparisonView();
         renderCurrentSheet();
@@ -15143,24 +15776,62 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     let multiSelectedCustomerIds = new Set();
+    const LEGACY_DEMO_OFFICER_USERNAMES06 = new Set([
+      "cbtd_dbd",
+      "ketoan_dbd",
+      "cbtd_muongluan",
+      "cbtd_nason",
+      "cbtd_phinhgiang",
+      "cbtd_punhi",
+      "cbtd_tiadinh",
+      "cbtd_xadung"
+    ]);
+    function isLegacyDemoOfficerUsername06(uname) {
+      const clean = String(uname || "").trim().replace(/^@+/, "").toLowerCase();
+      return !clean || LEGACY_DEMO_OFFICER_USERNAMES06.has(clean);
+    }
+    function sanitizeOfficerAccountsList06(list) {
+      const adminEmail = (typeof savedAdminGoogleEmail === "string" && savedAdminGoogleEmail.trim())
+        ? savedAdminGoogleEmail.trim()
+        : "anhtoanvbsp@gmail.com";
+      const cleaned = [];
+      const seen = new Set();
+      (Array.isArray(list) ? list : []).forEach(acc => {
+        if (!acc || !acc.username) return;
+        const rawU = String(acc.username).trim().replace(/^@+/, "");
+        if (!rawU || isLegacyDemoOfficerUsername06(rawU)) return;
+        const key = rawU.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        cleaned.push({
+          username: rawU,
+          fullname: acc.fullname || rawU,
+          role: acc.role || "Cán bộ cập nhật 06/TD",
+          isAdmin: Boolean(acc.isAdmin || key === adminEmail.toLowerCase())
+        });
+      });
+      if (!seen.has(adminEmail.toLowerCase())) {
+        cleaned.unshift({
+          username: adminEmail,
+          fullname: `Quản Trị Viên (${adminEmail})`,
+          role: "Quản trị viên (Toàn quyền sửa DS & Đăng Google Sites)",
+          isAdmin: true
+        });
+      }
+      return cleaned;
+    }
+
     let currentOfficer = {
-      username: "cbtd_dbd",
-      fullname: "Cán bộ Tín dụng / Kế toán",
-      role: "Cán bộ theo dõi & cập nhật 06/TD"
+      username: "anhtoanvbsp@gmail.com",
+      fullname: "Quản Trị Viên (anhtoanvbsp@gmail.com)",
+      role: "Quản trị viên"
     };
     let savedAdminGoogleEmail = "anhtoanvbsp@gmail.com";
     let autoPublishSitesEnabled = true;
     let isTopRedBoxCollapsed = false;
 
     let officerAccounts = [
-      { username: "anhtoanvbsp@gmail.com", fullname: "Quản Trị Viên (anhtoanvbsp@gmail.com)", role: "Quản trị viên (Toàn quyền sửa DS & Đăng Google Sites)", isAdmin: true },
-      { username: "ketoan_dbd", fullname: "Cán bộ Kế toán PGD", role: "Kiểm soát & Nhận bàn giao 06/TD", isAdmin: false },
-      { username: "cbtd_muongluan", fullname: "CBTD Xã Mường Luân", role: "Phụ trách I. Xã Mường Luân", isAdmin: false },
-      { username: "cbtd_nason", fullname: "CBTD Xã Na Son", role: "Phụ trách II. Xã Na Son", isAdmin: false },
-      { username: "cbtd_phinhgiang", fullname: "CBTD Xã Phình Giàng", role: "Phụ trách III. Xã Phình Giàng", isAdmin: false },
-      { username: "cbtd_punhi", fullname: "CBTD Xã Pu Nhi", role: "Phụ trách IV. Xã Pu Nhi", isAdmin: false },
-      { username: "cbtd_tiadinh", fullname: "CBTD Xã Tìa Dình", role: "Phụ trách V. Xã Tìa Dình", isAdmin: false },
-      { username: "cbtd_xadung", fullname: "CBTD Xã Xa Dung", role: "Phụ trách VI. Xã Xa Dung", isAdmin: false }
+      { username: "anhtoanvbsp@gmail.com", fullname: "Quản Trị Viên (anhtoanvbsp@gmail.com)", role: "Quản trị viên (Toàn quyền sửa DS & Đăng Google Sites)", isAdmin: true }
     ];
     let officerActivityLogs = [
       "[Hệ thống] Khởi tạo dữ liệu 15 Sheet theo dõi Mẫu 06/TD PGD Điện Biên Đông."
@@ -15182,6 +15853,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function renderOfficerAccountsTable() {
+      officerAccounts = sanitizeOfficerAccountsList06(officerAccounts);
       const tbody = document.getElementById("officerAccountsTableBody");
       if (!tbody) return;
       tbody.innerHTML = officerAccounts.map(acc => `
@@ -15242,13 +15914,18 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           adminOk = verifyAdminSecret(pwdDecoded);
         }
         isAdminMode = adminOk;
-        const uname = data.username;
+        const uname = String(data.username || "").trim();
+        if (isLegacyDemoOfficerUsername06(uname)) {
+          try { localStorage.removeItem(OFFICER_SESSION_STORAGE_KEY); } catch (e3) {}
+          return false;
+        }
         const fname = data.fullname || uname;
         const role = adminOk ? "Quản trị viên" : (data.role || "Cán bộ cập nhật 06/TD");
         const existing = officerAccounts.find(a => a.username === uname);
         if (!existing) {
           officerAccounts.push({ username: uname, fullname: fname, role: role, isAdmin: adminOk });
         }
+        officerAccounts = sanitizeOfficerAccountsList06(officerAccounts);
         currentOfficer = { username: uname, fullname: fname, role: role };
         return true;
       } catch (e) {
@@ -15259,7 +15936,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     function logoutSavedOfficerSession() {
       try { localStorage.removeItem(OFFICER_SESSION_STORAGE_KEY); } catch (e) {}
       isAdminMode = false;
-      currentOfficer = { username: "cbtd_dbd", fullname: "Cán bộ Tín dụng / Kế toán", role: "Cán bộ cập nhật 06/TD" };
+      const activeSigU = (typeof getEffectiveSigUser === "function") ? getEffectiveSigUser() : null;
+      currentOfficer = activeSigU
+        ? { username: activeSigU.username || activeSigU.email || savedAdminGoogleEmail, fullname: activeSigU.fullName || "Cán bộ 06/TD", role: activeSigU.role || "Cán bộ cập nhật 06/TD" }
+        : { username: savedAdminGoogleEmail, fullname: `Quản Trị Viên (${savedAdminGoogleEmail})`, role: "Quản trị viên" };
       const pEl = document.getElementById("loginPasswordInput");
       if (pEl) pEl.value = "";
       updateOfficerHeaderUI();
@@ -15315,7 +15995,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     }
 
     function confirmOfficerLogin() {
-      const uname = (document.getElementById("loginUsernameInput").value || "").trim() || "cbtd_dbd";
+      const unameRaw = (document.getElementById("loginUsernameInput").value || "").trim();
+      const uname = (!unameRaw || isLegacyDemoOfficerUsername06(unameRaw)) ? savedAdminGoogleEmail : unameRaw;
       const fname = (document.getElementById("loginFullnameInput").value || "").trim() || uname;
       const pwd = (document.getElementById("loginPasswordInput").value || "").trim();
       const chkRem = document.getElementById("loginRememberCheckbox");
@@ -17218,7 +17899,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           const data = JSON.parse(e.target.result);
           if (data.appSheets) appSheets = data.appSheets;
           if (data.signatureBank) signatureBank = data.signatureBank;
-          if (data.officerAccounts) officerAccounts = data.officerAccounts;
+          if (data.officerAccounts) officerAccounts = sanitizeOfficerAccountsList06(data.officerAccounts);
           if (data.officerActivityLogs) officerActivityLogs = data.officerActivityLogs;
           updateSigBadgeCount();
           renderSheetTabs();
@@ -18639,8 +19320,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         if (e.key !== "Escape") return;
         window.hideGhiChuFloatingTooltip();
         const modalChecks = [
+          ["sigFullscreenLightboxModal", "closeCustomerSigLightbox06"],
           ["dgdMasterZoomModal", "closeDgdMasterZoomModal"],
           ["modalWrongSigZoom", "closeWrongSigZoomModal"],
+          ["modalQuickViewUploadedSigs", "closeMobileQuickViewUploadedSigs"],
+          ["modalUnhanded06TdReport", "closeUnhanded06TdReportModal"],
           ["rowNoteEditorModal", "closeRowNoteEditorModal"],
           ["quickRowSigReviewModal", "closeQuickRowSigReviewModal"],
           ["modalPdfCropper", "closePdfCropperModal"],
