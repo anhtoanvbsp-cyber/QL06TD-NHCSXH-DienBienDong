@@ -1320,7 +1320,16 @@
             <span class="px-2 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-900 rounded">1 BẢNG CHỮ KÝ CHUNG CỦA ĐIỂM GIAO DỊCH</span>
             <h3 id="dgdMasterSheetTitle" class="text-sm font-extrabold text-slate-900 mt-0.5">Bảng chữ ký tất cả thành viên — ĐGD Luân Giói (Thang 9 2026)</h3>
           </div>
-          <span id="dgdCloudUploadStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-extrabold">✅ Đã lưu Cloud</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="admin-or-kt-sig-btn hidden px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-sm" title="Chỉ Kế toán / Quản trị: Tải lên file Bảng chữ ký chung của Điểm giao dịch này">
+              📤 Upload File ĐGD (PDF/Ảnh)
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onchange="handleUploadDgdMasterSignatureSheet(event)" class="hidden">
+            </label>
+            <button type="button" id="btnUploadDgdMasterCloud" onclick="uploadCurrentDgdMasterToCloudManual()" class="admin-or-kt-sig-btn hidden px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer" title="Chỉ Kế toán / Quản trị: Đẩy Bảng chữ ký Điểm GD lên Google Drive Cloud">
+              ☁️ Upload lên Cloud
+            </button>
+            <span id="dgdCloudUploadStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-extrabold">✅ Đã lưu Cloud</span>
+          </div>
         </div>
 
         <!-- Page Navigation if Multi-Page PDF is uploaded for the Điểm Giao Dịch -->
@@ -5016,7 +5025,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
     function isKeToanOfficer(user) {
       if (!user) return false;
-      if (user.role === "ketoan") return true;
+      if (user.role === "kt" || user.role === "ketoan") return true;
       const uname = String(user.username || "").toLowerCase();
       const fname = String(user.fullName || user.fullname || "").toLowerCase();
       return uname.includes("ketoan") || fname.includes("kế toán");
@@ -13788,6 +13797,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       populateSigDgdDropdown();
       document.getElementById("sigDgdSelect").value = dgdName || "ALL";
       switchMainView("signatures", "dgd_master");
+      if (typeof refreshSigPermissionButtonsVisibility === "function") refreshSigPermissionButtonsVisibility();
       renderSignatureComparisonView();
       try {
         const key = getActiveDgdKey();
@@ -13828,13 +13838,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (isAdminMode) return { ok: true, user: getEffectiveSigUser() };
       const user = getEffectiveSigUser();
       if (!user) {
-        return { ok: false, reason: "not_logged_in", msg: "🔒 Vui lòng đăng nhập tài khoản được phân quyền để upload Bảng chữ ký Điểm GD!" };
+        return { ok: false, reason: "not_logged_in", msg: "🔒 Vui lòng đăng nhập tài khoản Kế toán được phân quyền để upload Bảng chữ ký Điểm GD!" };
       }
-      if (user.role === "lanhdao") {
-        return { ok: false, reason: "read_only_leader", msg: "👑 Tài khoản Lãnh đạo đơn vị chỉ xem theo dõi, không có quyền upload Bảng chữ ký!" };
-      }
-      if (user.role === "thuquy") {
-        return { ok: false, reason: "read_only_thuquy", msg: "💰 Tài khoản Cán bộ thủ quỹ chỉ được xem, không có quyền upload Bảng chữ ký!" };
+      if (!isKeToanOfficer(user) && user.role !== "admin_pgd") {
+        return { ok: false, reason: "only_kt", msg: "🔒 Chỉ Cán bộ Kế toán (hoặc Quản trị viên) mới có quyền upload file Bảng chữ ký Điểm giao dịch!" };
       }
       const fXa = document.getElementById("sigXaSelect") ? document.getElementById("sigXaSelect").value : "ALL";
       const fDgd = document.getElementById("sigDgdSelect") ? document.getElementById("sigDgdSelect").value : "ALL";
