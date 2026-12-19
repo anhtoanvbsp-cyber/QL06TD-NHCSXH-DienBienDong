@@ -240,19 +240,34 @@
     }
     .a4-page-06td {
       width: 297mm;
-      min-height: 210mm;
+      height: 209mm;
+      max-height: 209mm;
+      overflow: hidden;
       background: #ffffff;
       color: #000000;
-      padding: 10mm 12mm 10mm 12mm;
+      padding: 7mm 10mm 6mm 10mm;
       box-sizing: border-box;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
       font-family: 'Times New Roman', Times, serif;
-      font-size: 11.5pt;
-      line-height: 1.32;
+      font-size: 11pt;
+      line-height: 1.26;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+    .dot-line-06 {
+      display: block;
+      width: 100%;
+      border-bottom: 1px dotted #1e293b;
+      height: 15px;
+      line-height: 15px;
+    }
+    .dot-line-06-inline {
+      display: inline-block;
+      border-bottom: 1px dotted #1e293b;
+      height: 13px;
+      vertical-align: baseline;
     }
     .a4-page-06td [contenteditable="true"] {
       outline: none;
@@ -350,9 +365,16 @@
         box-shadow: none !important;
         margin: 0 !important;
         width: 297mm !important;
-        min-height: 209mm !important;
-        padding: 8mm 10mm !important;
+        height: 208mm !important;
+        max-height: 208mm !important;
+        overflow: hidden !important;
+        padding: 6mm 9mm 5mm 9mm !important;
         page-break-after: always;
+        break-after: page;
+      }
+      .a4-page-06td:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
       .chk-box-06.checked {
         background: transparent !important;
@@ -1225,43 +1247,10 @@
 
     <!-- SUB-TAB 2: BẢNG CHỮ KÝ TẬP TRUNG THEO ĐIỂM GIAO DỊCH -->
     <div id="sigSubPanelDgdMaster" class="hidden flex-1 flex flex-col">
-    <!-- Top Control Panel -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 mb-3">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-800 rounded">1 MẪU BIỂU BẢNG CHỮ KÝ TẬP TRUNG CHO MỖI ĐIỂM GIAO DỊCH</span>
-            <span class="text-xs text-slate-600">Mỗi Điểm GD chỉ cần upload <strong>1 Bảng chữ ký chung (PDF/Ảnh) của tất cả thành viên</strong> • Cho phép up riêng từng người &amp; đánh dấu <strong>⚠️ Sai chữ ký</strong></span>
-          </div>
-          <h2 class="text-base font-extrabold text-slate-900 mt-0.5">
-            Bảng Chữ Ký Tất Cả Thành Viên Theo Điểm Giao Dịch &amp; Đánh Dấu Chữ Ký Sai Vào Mục Ghi Chú
-          </h2>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Upload 1 Single Master Signature Sheet for the Selected Điểm Giao Dịch -->
-          <label class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer flex items-center gap-1.5">
-            <span>📤 Upload 1 Bảng Chữ Ký Chung (PDF/Ảnh) Cho Điểm GD Này</span>
-            <input type="file" accept=".pdf,image/*" onchange="handleUploadDgdMasterSignatureSheet(event)" class="hidden">
-          </label>
-          <button onclick="openDgdUnified06TDForm()" class="hide-on-mobile-06td px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm">
-            🖨️ Mở 1 Mẫu Biểu 06/TD Chung Của Tất Cả Hộ Điểm GD Này
-          </button>
-          <button onclick="openPdfCropperModal(null)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-            📄 Tải &amp; Cắt Chữ Ký Từ File PDF / Ảnh Bất Kỳ
-          </button>
-          <label class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm cursor-pointer flex items-center gap-1.5">
-            <span>📂 Upload Hàng Loạt Ảnh/PDF Cho Điểm GD Này</span>
-            <input type="file" accept=".pdf,image/*" multiple="" onchange="handleBatchSignatureUpload(event)" class="hidden">
-          </label>
-          <button id="btnSeedDemoSigAdmin" onclick="seedDemoSignaturesForCurrentDgd()" class="admin-only-sig-btn hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-sm">
-            ✨ Tạo Mẫu Chữ Ký Minh Họa Cho Điểm GD Này
-          </button>
-        </div>
-      </div>
-
+    <!-- Top Control Panel (Đã bỏ banner & 4 nút cồng kềnh theo yêu cầu để Bảng chữ ký ĐGD hiện ngay) -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 mb-2.5">
       <!-- Filter Bar for Signature Comparison -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
         <div class="md:col-span-3 flex items-center gap-2">
           <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Tháng GN:</label>
           <select id="sigSheetSelect" onchange="onSigSheetChange(this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg font-semibold bg-slate-50"><option value="0">THANG 9 2025 (146 món)</option><option value="1">THANG 10 2025 (313 món)</option><option value="2">THÁNG 11 2025 (258 món)</option><option value="3">THÁNG 12 2025 (128 món)</option><option value="4">THÁNG 1 2026 (202 món)</option><option value="5">Thang 2 2026 (203 món)</option><option value="6">Thang 3 2026 (449 món)</option><option value="7">Thang 4 2026 (306 món)</option><option value="8">Thang 5 2026 (316 món)</option><option value="9">Thang 6 2026 (261 món)</option><option value="10">Thang 7 2026 (96 món)</option><option value="11">Thang 8 2026 (127 món)</option><option value="12" selected="">Thang 9 2026 (123 món)</option><option value="13">Thang 10 2026 (109 món)</option><option value="14">Thang 11 2026 (171 món)</option><option value="15">⚠️ Tổng hợp thiếu, sai sót (87 món)</option></select>
@@ -1326,24 +1315,12 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1">
       <!-- Master Uploaded Signature Sheet of the Transaction Point (Full width mặc định) -->
       <div id="dgdMasterPanelBox" style="grid-column: 1 / -1;" class="col-span-12 bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 mb-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 mb-2">
           <div>
             <span class="px-2 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-900 rounded">1 BẢNG CHỮ KÝ CHUNG CỦA ĐIỂM GIAO DỊCH</span>
             <h3 id="dgdMasterSheetTitle" class="text-sm font-extrabold text-slate-900 mt-0.5">Bảng chữ ký tất cả thành viên — ĐGD Luân Giói (Thang 9 2026)</h3>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <label class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-sm">
-              📤 Tải File PDF, JPG, PNG
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onchange="handleUploadDgdMasterSignatureSheet(event)" class="hidden">
-            </label>
-            <button type="button" onclick="regenerateDefaultDgdMasterSheet()" class="admin-only-sig-btn hidden px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300" title="Tạo lại Bảng chữ ký tổng hợp từ danh sách các thành viên của Điểm giao dịch">
-              🔄 Tạo Bảng Tự Động
-            </button>
-            <button type="button" id="btnUploadDgdMasterCloud" onclick="uploadCurrentDgdMasterToCloudManual()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer" title="Đẩy Bảng chữ ký Điểm GD hiện tại lên Google Drive Cloud để mọi máy tải xem nhanh">
-              ☁️ Upload lên Cloud
-            </button>
-            <span id="dgdCloudUploadStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-extrabold">✅ Đã lưu Cloud</span>
-          </div>
+          <span id="dgdCloudUploadStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-extrabold">✅ Đã lưu Cloud</span>
         </div>
 
         <!-- Page Navigation if Multi-Page PDF is uploaded for the Điểm Giao Dịch -->
@@ -1359,10 +1336,6 @@
             <div id="dgdMasterPdfPagePills" class="flex flex-wrap items-center gap-1 ml-1"></div>
           </div>
         </div>
-
-        <p class="text-[11px] text-slate-600 mb-2">
-          💡 <strong>Tương tác trực tiếp trên 1 Bảng chữ ký chung của Điểm GD:</strong> Bấm trực tiếp vào dòng chữ ký của thành viên trên bảng dưới đây (hoặc bấm nút <strong>⚠️ Đánh dấu Sai chữ ký</strong> ở bảng bên phải) để đóng dấu đỏ <code class="text-rose-700 font-bold">[✗ SAI CHỮ KÝ]</code> ngay trên file và tự động cắt hình ảnh chữ ký sai đưa vào cột <strong>GHI CHÚ</strong>!
-        </p>
 
         <!-- Thanh phóng to / thu nhỏ & đồng bộ ảnh Cloud cho Bảng chữ ký cả Điểm GD -->
         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 p-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
@@ -1380,8 +1353,8 @@
           </div>
         </div>
 
-        <div id="dgdMasterCanvasViewport" style="min-height: 72vh; max-height: 86vh;" class="flex-1 bg-slate-800 rounded-lg p-3 overflow-auto flex items-start justify-center">
-          <canvas id="dgdMasterSheetCanvas" ondblclick="openDgdMasterZoomModal()" title="Bấm đúp để phóng to toàn màn hình đối chiếu" style="width: 100%; max-width: 100%; height: auto;" class="bg-white shadow-lg cursor-pointer rounded transition-all" width="680" height="762"></canvas>
+        <div id="dgdMasterCanvasViewport" style="min-height: 70vh; max-height: 84vh; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;" class="flex-1 bg-slate-800 rounded-lg p-2 overflow-auto flex items-start justify-start">
+          <canvas id="dgdMasterSheetCanvas" onclick="if(isMobileCardsModeActive06() && !window.__dgdCanvasJustDragged06) openDgdMasterZoomModal();" ondblclick="openDgdMasterZoomModal()" title="Chạm hoặc bấm đúp để phóng to soi chữ ký • Kéo trái/phải để xem rõ" style="width: 100%; max-width: 100%; height: auto; margin: 0 auto;" class="bg-white shadow-lg cursor-pointer rounded" width="680" height="762"></canvas>
         </div>
       </div>
 
@@ -3187,7 +3160,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
   <!-- ======================================== -->
   <!-- MODAL PHÓNG TO TOÀN MÀN HÌNH BẢNG CHỮ KÝ CẢ ĐIỂM GIAO DỊCH -->
   <!-- ======================================== -->
-  <div id="dgdMasterZoomModal" onclick="if(event.target===this) closeDgdMasterZoomModal()" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex flex-col p-2 sm:p-4 no-print">
+  <div id="dgdMasterZoomModal" onclick="if(event.target===this) closeDgdMasterZoomModal()" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex flex-col p-2 sm:p-4 no-print" style="z-index: 99995; padding-top: max(50px, calc(env(safe-area-inset-top, 0px) + 16px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));">
     <div class="bg-slate-900 text-white rounded-t-2xl border border-slate-700 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
       <div class="min-w-0">
         <div id="dgdZoomModalTitle" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">🔍 Phóng to Bảng chữ ký Điểm GD để đối chiếu</div>
@@ -3211,8 +3184,8 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         <button type="button" onclick="closeDgdMasterZoomModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center shadow cursor-pointer" style="min-height: 36px;">✕ Thoát ảnh</button>
       </div>
     </div>
-    <div id="dgdModalZoomScrollArea" class="flex-1 bg-slate-950 border-x border-b border-slate-700 rounded-b-2xl overflow-auto p-4 flex items-start justify-center cursor-grab active:cursor-grabbing">
-      <img id="dgdModalZoomImg" src="" alt="Bảng chữ ký Điểm GD phóng to" class="bg-white rounded shadow-2xl origin-top transition-transform select-none" draggable="false" />
+    <div id="dgdModalZoomScrollArea" style="min-height: 0; touch-action: none; -webkit-overflow-scrolling: touch;" class="flex-1 bg-slate-950 border-x border-b border-slate-700 rounded-b-2xl overflow-auto p-3 flex items-start justify-start cursor-grab active:cursor-grabbing">
+      <img id="dgdModalZoomImg" src="" alt="Bảng chữ ký Điểm GD phóng to" style="margin: 0 auto; transform-origin: top center;" class="bg-white rounded shadow-2xl select-none" draggable="false" />
     </div>
   </div>
 
@@ -5700,6 +5673,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         }
         xObj.dgdMap.get(r.dgd_name).rows.push(r);
       });
+
+      // TỐI ƯU TỐC ĐỘ MOBILE: Khi đang ở chế độ Mobile/iPad, bỏ qua hoàn toàn việc dựng bảng Desktop ẩn (tiết kiệm >75% thời gian mở app)
+      if (isMobileCardsModeActive06()) {
+        renderMobileCardsView(sheet, xaMap, filteredRows, filtAmt);
+        return;
+      }
 
       const tbody = document.getElementById("excelGridBody");
       let html = "";
@@ -11577,11 +11556,114 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const enh = document.getElementById("dgdModalEnhanceChk") && document.getElementById("dgdModalEnhanceChk").checked;
       if (pct) pct.textContent = Math.round(dgdModalZoom * 100) + "%";
       if (!img) return;
-      img.style.width = Math.round(720 * dgdModalZoom) + "px";
+      const baseW = Math.min(760, Math.max(320, window.innerWidth - 36));
+      img.style.width = Math.round(baseW * dgdModalZoom) + "px";
       img.style.maxWidth = "none";
       img.style.transform = dgdModalRotate ? `rotate(${dgdModalRotate}deg)` : "";
       img.style.filter = enh ? "contrast(1.45) brightness(1.06)" : "";
     }
+
+    // HỖ TRỢ PHÓNG TO / THU NHỎ BẰNG 2 NGÓN (PINCH) & KÉO TRÁI-PHẢI-LÊN-XUỐNG (PAN) KHI SOI CHỮ KÝ TRÊN MOBILE/PC
+    (function setupInteractiveSigZoomPan06() {
+      function bindPanAndPinch(containerId, getZoom, setZoom) {
+        const el = document.getElementById(containerId);
+        if (!el || el.dataset.panPinchBound === "1") return;
+        el.dataset.panPinchBound = "1";
+
+        let isDragging = false;
+        let dragStartX = 0, dragStartY = 0, startScrollL = 0, startScrollT = 0;
+        let pinchStartDist = 0, pinchStartZoom = 1;
+
+        el.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            isDragging = false;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchStartDist = Math.hypot(dx, dy) || 1;
+            pinchStartZoom = getZoom();
+          } else if (e.touches.length === 1) {
+            isDragging = true;
+            window.__dgdCanvasJustDragged06 = false;
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            startScrollL = el.scrollLeft;
+            startScrollT = el.scrollTop;
+          }
+        }, { passive: true });
+
+        el.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const nextZ = Math.max(0.5, Math.min(4.0, Math.round((pinchStartZoom * (dist / pinchStartDist)) * 100) / 100));
+            setZoom(nextZ);
+            window.__dgdCanvasJustDragged06 = true;
+          } else if (isDragging && e.touches.length === 1) {
+            const dx = e.touches[0].clientX - dragStartX;
+            const dy = e.touches[0].clientY - dragStartY;
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+              window.__dgdCanvasJustDragged06 = true;
+              e.preventDefault();
+              el.scrollLeft = startScrollL - dx;
+              el.scrollTop = startScrollT - dy;
+            }
+          }
+        }, { passive: false });
+
+        el.addEventListener("touchend", () => {
+          isDragging = false;
+          pinchStartDist = 0;
+          setTimeout(() => { window.__dgdCanvasJustDragged06 = false; }, 120);
+        }, { passive: true });
+
+        // Hỗ trợ kéo chuột trái-phải-lên-xuống trên PC
+        let mouseDown = false;
+        el.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          mouseDown = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          startScrollL = el.scrollLeft;
+          startScrollT = el.scrollTop;
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!mouseDown) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            el.scrollLeft = startScrollL - dx;
+            el.scrollTop = startScrollT - dy;
+          }
+        });
+        window.addEventListener("mouseup", () => { mouseDown = false; });
+      }
+
+      const initBindings = () => {
+        bindPanAndPinch("dgdModalZoomScrollArea", () => dgdModalZoom, (z) => {
+          dgdModalZoom = z;
+          const rng = document.getElementById("dgdModalZoomRange");
+          if (rng) rng.value = String(Math.round(z * 100));
+          applyDgdModalZoomTransform();
+        });
+        bindPanAndPinch("dgdMasterCanvasViewport", () => dgdInlineZoom, (z) => {
+          dgdInlineZoom = z;
+          applyDgdInlineZoom();
+        });
+        bindPanAndPinch("sigLbViewport", () => (typeof sigLbZoom !== "undefined" ? sigLbZoom : 1), (z) => {
+          if (typeof sigLbZoom !== "undefined" && typeof applySigLbTransform06 === "function") {
+            sigLbZoom = z;
+            applySigLbTransform06();
+          }
+        });
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initBindings);
+      } else {
+        setTimeout(initBindings, 300);
+      }
+    })();
 
     function isMobileCardsModeActive06() {
       if (document.body.classList.contains("force-mobile-view")) return true;
@@ -12945,7 +13027,6 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       const fillMode = (document.getElementById("select06FillMode") || {}).value || "dotted";
       const unitMode = (document.getElementById("select06UnitMode") || {}).value || "trieu";
       const groupMode = (document.getElementById("select06GroupMode") || {}).value || "dgd_all";
-      const showSig = document.getElementById("chkShowSigIn06") ? document.getElementById("chkShowSigIn06").checked : true;
 
       const hdtFullMap = {
         "HND": "Hội Nông dân",
@@ -12956,9 +13037,20 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         "ĐTN": "Đoàn TNCS Hồ Chí Minh"
       };
 
-      const pages = (groupMode === "single" || groupMode === "selected_pages") ? selectedPrintRows.map(r => [r]) : [selectedPrintRows];
+      // Chia trang tự động chuẩn A4 ngang (tối đa 6 hộ / trang khi in nhiều thành viên để không bị tràn sang trang lẻ)
+      let pages = [];
+      if (groupMode === "single" || groupMode === "selected_pages") {
+        pages = selectedPrintRows.map(r => [r]);
+      } else {
+        const MAX_ROWS_PER_A4 = 6;
+        for (let i = 0; i < selectedPrintRows.length; i += MAX_ROWS_PER_A4) {
+          pages.push(selectedPrintRows.slice(i, i + MAX_ROWS_PER_A4));
+        }
+      }
+      const totalPagesCount = pages.length;
 
       let html = "";
+      let runningStt06 = 0;
       pages.forEach((pageRows, pageIdx) => {
         const first = pageRows[0];
         const normFirstHdt = formatHdtDisplay(first.hdt);
@@ -12970,71 +13062,44 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
         let tableRowsHtml = "";
         pageRows.forEach((r, idx) => {
+          runningStt06++;
+          const displayStt = (groupMode === "single" || groupMode === "selected_pages") ? (idx + 1) : runningStt06;
           const amtStr = format06Amount(r.so_tien, unitMode);
           const progInfo = PROGRAM_PURPOSE_MAP[(r.chuong_trinh || "").toUpperCase()] || {
             purpose: "Chăn nuôi gia súc sinh sản phát triển kinh tế hộ gia đình"
           };
-          const mappedPurpose = String(r.muc_dich || r.muc_dich_vay || "").trim();
+          const mappedPurpose = String(r.muc_dich || r.muc_dich_vay || resolveLoanPurposeClient06("", r.ma_mon_vay) || "").trim();
           const finalPurpose = mappedPurpose || progInfo.purpose;
-          const sigObj = signatureBank[r.ma_mon_vay];
-          const isMismatch = sigObj && sigObj.status === "mismatch";
-          const sigSrc = sigObj
-            ? (sigObj.wrongSigDataUrl || sigObj.actualSigDataUrl || sigObj.refSigDataUrl)
-            : generateHandwrittenSigDataUrl(r.ten_kh, "ref");
 
-          const sigImgHtml = showSig
-            ? `<div class="flex flex-col items-center justify-center p-0.5 ${isMismatch ? 'bg-rose-50 ring-1 ring-rose-500 rounded' : ''}">
-                 <img src="${sigSrc}" alt="Chữ ký" class="max-h-10 max-w-full object-contain" />
-                 <div class="no-print flex items-center gap-1 mt-0.5">
-                   <label class="text-[7.5pt] text-blue-700 underline cursor-pointer" title="Up chữ ký riêng của hộ vay này">
-                     Up
-                     <input type="file" accept=".pdf,image/*" onchange="uploadDirectBorrowerSig(event, '${r.ma_mon_vay}', 'actual')" class="hidden" />
-                   </label>
-                   <button onclick="quickSetSigVerdict('${r.ma_mon_vay}', '${isMismatch ? 'matched' : 'mismatch'}')" class="text-[7.5pt] font-bold px-1 rounded ${isMismatch ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700 hover:bg-rose-100 hover:text-rose-800'}" title="Đánh dấu mục chữ ký này là Sai chữ ký">
-                     ${isMismatch ? '✗ SAI CK' : 'Đánh dấu Sai'}
-                   </button>
-                 </div>
-               </div>`
-            : `<div class="h-11"></div>`;
+          // Cột Ký xác nhận của người vay: luôn để TRẮNG hoàn toàn khi in giấy (bỏ ảnh chữ ký mẫu)
+          const blankSigCellHtml = `<div style="height:34px;"></div>`;
 
           if (fillMode === "dotted") {
             const dossierPurposeHtml = mappedPurpose
               ? escapeHtml(mappedPurpose)
-              : `..................................<br/>
-                ..................................<br/>
-                ..................................<br/>
-                ....................`;
+              : `<span class="dot-line-06"></span><span class="dot-line-06"></span>`;
             tableRowsHtml += `
             <tr>
-              <td class="text-center" contenteditable="true">${idx + 1}</td>
+              <td class="text-center" contenteditable="true">${displayStt}</td>
               <td contenteditable="true">${escapeHtml(r.ten_kh)}</td>
               <td class="text-center" contenteditable="true">${splitSokuTwoLines(r.ma_mon_vay)}</td>
               <td class="text-center" contenteditable="true">${splitProgTwoLines(r.chuong_trinh)}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
               <td class="text-right" contenteditable="true">${amtStr}</td>
-              <td contenteditable="true" class="text-[10pt] leading-snug">
-                ${dossierPurposeHtml}
-              </td>
-              <td class="text-center" contenteditable="true">..............</td>
-              <td class="text-center" contenteditable="true">..............</td>
-              <td contenteditable="true" class="text-[10pt] leading-snug">
-                ......................................<br/>
-                ......................................<br/>
-                ......................................
-              </td>
-              <td class="text-center" contenteditable="true">..............</td>
-              <td class="text-center" contenteditable="true">..............</td>
-              <td class="text-center" contenteditable="true">
-                .............<br/>
-                .............
-              </td>
+              <td contenteditable="true" class="text-[10pt] leading-snug">${dossierPurposeHtml}</td>
+              <td class="text-center" contenteditable="true"><span class="dot-line-06"></span></td>
+              <td class="text-center" contenteditable="true"><span class="dot-line-06"></span></td>
+              <td contenteditable="true" class="text-[10pt]"><span class="dot-line-06"></span><span class="dot-line-06"></span></td>
+              <td class="text-center" contenteditable="true"><span class="dot-line-06"></span></td>
+              <td class="text-center" contenteditable="true"><span class="dot-line-06"></span></td>
+              <td class="text-center" contenteditable="true"><span class="dot-line-06"></span></td>
               <td class="text-right" contenteditable="true">0</td>
-              <td class="text-center">${sigImgHtml}</td>
+              <td class="text-center">${blankSigCellHtml}</td>
             </tr>`;
           } else {
             tableRowsHtml += `
             <tr>
-              <td class="text-center" contenteditable="true">${idx + 1}</td>
+              <td class="text-center" contenteditable="true">${displayStt}</td>
               <td contenteditable="true">${escapeHtml(r.ten_kh)}</td>
               <td class="text-center" contenteditable="true">${splitSokuTwoLines(r.ma_mon_vay)}</td>
               <td class="text-center" contenteditable="true">${splitProgTwoLines(r.chuong_trinh)}</td>
@@ -13048,7 +13113,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <td class="text-right" contenteditable="true">0</td>
               <td class="text-center" contenteditable="true">Phát triển tốt</td>
               <td class="text-right" contenteditable="true">0</td>
-              <td class="text-center">${sigImgHtml}</td>
+              <td class="text-center">${blankSigCellHtml}</td>
             </tr>`;
           }
         });
@@ -13162,11 +13227,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                   <td class="text-right" contenteditable="true">${totalFormatted}</td>
                   <td class="text-right" contenteditable="true">${totalFormatted}</td>
                   <td contenteditable="true"></td>
-                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '...............' : totalFormatted}</td>
-                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '...............' : totalFormatted}</td>
+                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '<span class="dot-line-06"></span>' : totalFormatted}</td>
+                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '<span class="dot-line-06"></span>' : totalFormatted}</td>
                   <td contenteditable="true"></td>
-                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '...............' : totalFormatted}</td>
-                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '...............' : '0'}</td>
+                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '<span class="dot-line-06"></span>' : totalFormatted}</td>
+                  <td class="text-center font-normal" contenteditable="true">${fillMode === 'dotted' ? '<span class="dot-line-06"></span>' : '0'}</td>
                   <td contenteditable="true"></td>
                   <td class="text-right" contenteditable="true">0</td>
                   <td contenteditable="true"></td>
@@ -13199,33 +13264,32 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               <div contenteditable="true">
                 Số khách hàng sử dụng vốn vay sai mục đích: ${fillMode === 'dotted' ? '...................' : '0'} khách hàng, số tiền: ${fillMode === 'dotted' ? '......................................' : '0'} đồng, tỷ trọng: ${fillMode === 'dotted' ? '...........' : '0'} %.
               </div>
-              <div contenteditable="true">
-                <strong>Biện pháp xử lý:</strong> ${fillMode === 'dotted' ? '................................................................................................................................................................................................................................................................' : (first.ghi_chu ? escapeHtml(first.ghi_chu) : 'Đề nghị hộ vay tiếp tục chăm sóc vật nuôi/công trình và thực hiện trả lãi, gửi tiết kiệm hàng tháng theo quy ước.')}
+              <div contenteditable="true" style="display:flex;align-items:baseline;gap:6px;">
+                <strong style="white-space:nowrap;">Biện pháp xử lý:</strong>
+                ${fillMode === 'dotted'
+                  ? '<span class="dot-line-06" style="flex:1;"></span>'
+                  : `<span>${first.ghi_chu ? escapeHtml(first.ghi_chu) : 'Đề nghị hộ vay tiếp tục chăm sóc vật nuôi/công trình và thực hiện trả lãi, gửi tiết kiệm hàng tháng theo quy ước.'}</span>`}
               </div>
-              <div contenteditable="true">
-                ${fillMode === 'dotted' ? '.................................................................................................................................................................................................................................................................................................' : ''}
-              </div>
+              ${fillMode === 'dotted' ? '<div contenteditable="true"><span class="dot-line-06"></span></div>' : ''}
             </div>
 
             
-            <div class="grid grid-cols-2 mt-2 pt-1 text-center text-[11pt]">
+            <div class="grid grid-cols-2 mt-1.5 pt-0.5 text-center text-[10.5pt]">
               <div>
-                <div class="h-4"></div>
                 <div class="font-bold" contenteditable="true">CÁN BỘ CHỨNG KIẾN <span class="italic font-normal">(nếu có)</span></div>
-                <div class="italic text-[10pt]" contenteditable="true">(ký, ghi rõ họ tên)</div>
-                <div style="height: 56px;"></div>
+                <div class="italic text-[9.5pt]" contenteditable="true">(ký, ghi rõ họ tên)</div>
+                <div style="height: 44px;"></div>
               </div>
               <div>
-                <div class="h-4"></div>
                 <div class="font-bold" contenteditable="true">CÁN BỘ KIỂM TRA</div>
-                <div class="italic text-[10pt]" contenteditable="true">(ký, ghi rõ họ tên)</div>
-                <div style="height: 56px;"></div>
+                <div class="italic text-[9.5pt]" contenteditable="true">(ký, ghi rõ họ tên)</div>
+                <div style="height: 44px;"></div>
               </div>
             </div>
           </div>
 
-          <div class="text-center text-[10.5pt] mt-1" contenteditable="true">
-            Trang: ${pageIdx + 1}
+          <div class="text-center text-[10pt] font-semibold" style="margin-top: 2px;" contenteditable="true">
+            ${totalPagesCount > 1 ? `Trang ${pageIdx + 1} / ${totalPagesCount}` : `Trang ${pageIdx + 1}`}
           </div>
         </div>`;
       });
@@ -13400,15 +13464,30 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       gap: 18px;
     }
     .a4-page-06td {
-      width: 277mm;
-      min-height: 192mm;
+      width: 281mm;
+      height: 198mm;
+      max-height: 198mm;
+      overflow: hidden;
       background: #ffffff;
       color: #000000;
-      padding: 4mm 4mm;
+      padding: 5mm 7mm 4mm 7mm;
       box-shadow: 0 4px 18px rgba(0,0,0,0.2);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page-06td:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .dot-line-06 {
+      display: block;
+      width: 100%;
+      border-bottom: 1px dotted #1e293b;
+      height: 15px;
+      line-height: 15px;
     }
     h2 { margin: 4px 0 2px 0; font-size: 16pt; font-weight: bold; text-transform: uppercase; }
     .font-bold { font-weight: bold; }
@@ -13710,6 +13789,18 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       document.getElementById("sigDgdSelect").value = dgdName || "ALL";
       switchMainView("signatures", "dgd_master");
       renderSignatureComparisonView();
+      try {
+        const key = getActiveDgdKey();
+        if (key && typeof loadDgdMasterSheetFromCloudIfPresent === "function") {
+          loadDgdMasterSheetFromCloudIfPresent(key, false);
+        }
+      } catch (e) {}
+      setTimeout(() => {
+        const panel = document.getElementById("dgdMasterPanelBox");
+        if (panel && typeof panel.scrollIntoView === "function") {
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 120);
     }
 
     function openSignatureViewForCurrentFilter() {

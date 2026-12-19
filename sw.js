@@ -1,4 +1,5 @@
-const CACHE_NAME = "nhcsxh-06td-pwa-v48-passreset";
+// Service Worker v37 — Siêu tốc độ mở App Mobile 06/TD (Stale-While-Revalidate)
+const CACHE_NAME = "nhcsxh-06td-cn-dien-bien-v37";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +12,9 @@ const CORE_ASSETS = [
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(CORE_ASSETS).catch(() => {})
+    )
   );
 });
 
@@ -24,36 +27,29 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = event.request.url || "";
-  // Always bypass cache for Google Apps Script Cloud Sync, explicit .gs fetch, and non-GET requests
-  if (
-    event.request.method !== "GET" ||
-    url.includes("script.google.com") ||
-    url.includes("script.googleusercontent.com") ||
-    url.includes(".gs")
-  ) {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // Không cache API Apps Script / Google Drive để dữ liệu tích nhận luôn trực tuyến 100%
+  if (url.hostname.includes("script.google.com") || url.hostname.includes("googleusercontent.com")) {
     return;
   }
 
-  // Stale-While-Revalidate for app shell & static assets -> instant load from cache, background refresh
-  event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(event.request, { ignoreSearch: true }).then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((resp) => {
-            if (resp && resp.status === 200) {
-              cache.put(event.request, resp.clone()).catch(() => {});
+  // Với index.html, manifest.json và icons: trả NGAY TỨC THÌ từ cache (<100ms), đồng thời tải ngầm bản mới để cập nhật
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkPromise = fetch(req).then((res) => {
+            if (res && res.status === 200) {
+              cache.put(req, res.clone()).catch(() => {});
             }
-            return resp;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkFetch);
-          return cached;
-        }
-        return networkFetch.then((resp) => resp || cache.match("./index.html"));
-      });
-    })
-  );
+            return res;
+          }).catch(() => cached);
+          return cached || networkPromise;
+        })
+      )
+    );
+  }
 });
