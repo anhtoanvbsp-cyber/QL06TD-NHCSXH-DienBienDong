@@ -5422,7 +5422,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       }
 
       const isGlobalKeywordSearch = q.length >= 2;
-      return sourceRows.filter(r => {
+      const matched = sourceRows.filter(r => {
         // Khi tìm kiếm từ khóa liên sheet (>= 2 ký tự): tìm trên toàn bộ phạm vi được phép (không bị khóa bởi bộ lọc Xã/ĐGD/Tổ trưởng đang chọn trước đó)
         if (!isGlobalKeywordSearch) {
           if (fXa !== "ALL" && r.xa_code !== fXa) return false;
@@ -5447,11 +5447,22 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         }
 
         if (q) {
-          const hay = `${r.ten_kh} ${r.ma_kh} ${r.ma_mon_vay} ${r.muc_dich || ""} ${r.to_truong} ${r.dgd_name} ${r.xa_name} ${r.ghi_chu} ${r._matchedSheetName || ""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const noteSnap = r.ghi_chu || "";
+          if (!r._searchHay06 || r._searchHayNote06 !== noteSnap || r._searchHaySheet06 !== (r._matchedSheetName || "")) {
+            r._searchHay06 = `${r.ten_kh || ""} ${r.ma_kh || ""} ${r.ma_mon_vay || ""} ${r.muc_dich || ""} ${r.to_truong || ""} ${r.dgd_name || ""} ${r.xa_name || ""} ${noteSnap} ${r._matchedSheetName || ""}`.toLowerCase();
+            r._searchHayNote06 = noteSnap;
+            r._searchHaySheet06 = r._matchedSheetName || "";
+          }
+          if (!r._searchHay06.includes(q)) return false;
         }
         return true;
       });
+      window.__crossSheetTotalMatched06 = matched.length;
+      // Chống treo trình duyệt khi gõ mã món vay đầu ("66", "6600000" khớp >3000 dòng): chỉ dựng tối đa 150 dòng đầu
+      if (isGlobalKeywordSearch && matched.length > 150) {
+        return matched.slice(0, 150);
+      }
+      return matched;
     }
 
     function renderSheetTabs() {
@@ -5695,8 +5706,12 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       const rawSearchQ = ((document.getElementById("searchInput") && document.getElementById("searchInput").value) || "").trim();
       const isCrossSheetSearch = rawSearchQ.length >= 2;
       const matchedSheetSet = new Set(filteredRows.map(r => r._matchedSheetName).filter(Boolean));
+      const totalMatchedAll06 = Number(window.__crossSheetTotalMatched06) || filteredRows.length;
+      const truncatedHint06 = (isCrossSheetSearch && totalMatchedAll06 > filteredRows.length)
+        ? ` (đang hiện ${filteredRows.length}/${totalMatchedAll06} món — gõ thêm số cuối mã món vay để lọc nhanh)`
+        : "";
       const hoiScopeBannerTitle = isCrossSheetSearch
-        ? `🔎 KẾT QUẢ TÌM KIẾM LIÊN SHEET ("${escapeHtml(rawSearchQ)}") — TÌM THẤY ${filteredRows.length} MÓN TRÊN ${matchedSheetSet.size || 1} THÁNG`
+        ? `🔎 KẾT QUẢ TÌM KIẾM LIÊN SHEET ("${escapeHtml(rawSearchQ)}") — TÌM THẤY ${totalMatchedAll06} MÓN TRÊN ${matchedSheetSet.size || 1} THÁNG${truncatedHint06}`
         : isHoiScopedUser06Td()
           ? `TỔNG CỘNG PHẠM VI TỔ CHỨC HỘI (${escapeHtml(formatScopeSummary(getEffectiveSigUser()))}) — ${sheet.name}`
           : `TỔNG CỘNG TOÀN PHÒNG GIAO DỊCH (${sheet.name}) — CÔNG THỨC =SUBTOTAL(9, ...)`;
@@ -12373,9 +12388,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const batchInp = document.getElementById("batchDateBg");
         if (batchInp) batchInp.value = todayStr;
       }
-      recordAndSaveChange("ke_toan_nhan", r, `${r.ke_toan_nhan ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${r.ngay_bg_kt || "Chưa ghi"})`);
-      triggerAutoPublishGoogleSites("Cập nhật trạng thái Kế toán nhận");
+      // Cập nhật giao diện NGAY TỨC THÌ (<15ms) rồi mới lưu nền & đẩy Cloud để bấm không bị trễ
       renderCurrentSheet();
+      recordAndSaveChange("ke_toan_nhan", r, `${r.ke_toan_nhan ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${r.ngay_bg_kt || "Chưa ghi"})`);
     }
 
     function canUserToggleCbtdForRow(row) {
@@ -12437,6 +12452,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         }
         const alreadyFlagged = Boolean(r.hdt_da_giao_cbtd && r.hdt_da_giao_cbtd.trim() !== "");
         r.hdt_da_giao_cbtd = alreadyFlagged ? "" : getTodayDDMMYYYY();
+        renderCurrentSheet();
         recordAndSaveChange(
           "cbtd_nhan",
           r,
@@ -12444,8 +12460,6 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             ? `🔴 ${actor} (Hội ĐT) báo ĐÃ GIAO 06/TD ngày ${r.hdt_da_giao_cbtd} — CBTD chưa tích nhận`
             : `⚪ ${actor} (Hội ĐT) hủy báo đã giao CBTD`
         );
-        triggerAutoPublishGoogleSites("Hội ĐT cập nhật bàn giao CBTD");
-        renderCurrentSheet();
         showToast(r.hdt_da_giao_cbtd
           ? `🔴 Đã báo đỏ: Hội đã giao 06/TD (${r.ten_kh}) ngày ${r.hdt_da_giao_cbtd} để CBTD kiểm tra & tích nhận!`
           : `⚪ Đã bỏ đánh dấu Hội đã giao (${r.ten_kh})`);
@@ -12462,13 +12476,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       r._userEditedTick06 = true;
       r._baselineSeeded06 = true;
+      renderCurrentSheet();
       recordAndSaveChange(
         "cbtd_nhan",
         r,
         r.cbtd_nhan_ngay ? `☑ ${actor} tích CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : `☐ ${actor} bỏ tích CBTD nhận`
       );
-      triggerAutoPublishGoogleSites("Cập nhật ngày CBTD nhận");
-      renderCurrentSheet();
 
       if (r.cbtd_nhan_ngay) {
         const hasDgdOrKhSig = hasSignatureForRowOrDgd06(r);
@@ -16612,6 +16625,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       banner.innerHTML = `<span class="font-extrabold text-amber-950">🔎 Sheet đang mở: <span class="text-teal-800">${escapeHtml(curName)}</span> | Tìm thấy ở:</span> ${pills}`;
     }
 
+    let __searchDebounceTimer06 = null;
     function handleSearchInputWithAutoSheetJump(val) {
       const sMain = document.getElementById("searchInput");
       if (sMain && sMain.value !== val) sMain.value = val;
@@ -16621,8 +16635,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       if (mSearch && mSearch.value !== val) mSearch.value = val;
 
       const q = String(val || "").trim().toLowerCase();
-      updateCrossSheetSearchBanner(q);
-      renderCurrentSheet();
+      if (__searchDebounceTimer06) clearTimeout(__searchDebounceTimer06);
+      const delayMs = q.length === 0 ? 0 : 180;
+      __searchDebounceTimer06 = setTimeout(() => {
+        __searchDebounceTimer06 = null;
+        updateCrossSheetSearchBanner(q);
+        renderCurrentSheet();
+      }, delayMs);
     }
 
     function syncCompactSearch(val) {
@@ -17049,6 +17068,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       });
     }
 
+    let __autoPubSitesTimer06 = null;
     function triggerAutoPublishGoogleSites(reason) {
       if (!autoPublishSitesEnabled) return;
       try {
@@ -17068,22 +17088,27 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const urlEl = document.getElementById("cloudSyncWebhookUrl");
         const webhook = urlEl ? urlEl.value.trim() : "";
         if (webhook && webhook.startsWith("https://") && !(typeof google !== "undefined" && google.script && google.script.run)) {
-          fetch(webhook, {
-            method: "POST",
-            mode: "no-cors",
-            keepalive: true,
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              linkedGoogleAccount: savedAdminGoogleEmail,
-              officer: currentOfficer,
-              savedAt: snapshot.publishedAt,
-              currentSheetIdx: currentSheetIdx,
-              sheets: buildCompactRowDeltas(),
-              signatureBank: signatureBank,
-              detailedChangeHistory: detailedChangeHistory.slice(0, 100),
-              officerActivityLogs: officerActivityLogs.slice(0, 60)
-            })
-          }).catch(() => {});
+          if (__autoPubSitesTimer06) clearTimeout(__autoPubSitesTimer06);
+          __autoPubSitesTimer06 = setTimeout(() => {
+            __autoPubSitesTimer06 = null;
+            try {
+              fetch(webhook, {
+                method: "POST",
+                mode: "no-cors",
+                keepalive: true,
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  linkedGoogleAccount: savedAdminGoogleEmail,
+                  officer: currentOfficer,
+                  savedAt: snapshot.publishedAt,
+                  currentSheetIdx: currentSheetIdx,
+                  sheets: buildCompactRowDeltas(),
+                  detailedChangeHistory: detailedChangeHistory.slice(0, 60),
+                  officerActivityLogs: officerActivityLogs.slice(0, 40)
+                })
+              }).catch(() => {});
+            } catch (eFetch) {}
+          }, 1200);
         }
       } catch (e) {}
     }
@@ -17304,7 +17329,30 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         localStorage.setItem(unitScopedKey("nhcsxh_06td_tiny_ticks_v1"), JSON.stringify(mergedTiny));
       } catch (e) {}
 
-      // 1b. Save lightweight 2-latest-months fastboot snapshot FIRST (~50KB) for 0ms startup
+      // 1b. Cập nhật thanh trạng thái lịch sử nhẹ nhàng ngay lập tức (<1ms)
+      updateLiveHistoryStripUI(shortTime, latestEntry);
+      renderOfficerActivityLogs();
+
+      // 1c. Đẩy các thao tác lưu nặng (localStorage full delta + IndexedDB ảnh base64 + GAS) ra chạy nền (debounce 700ms)
+      // để khi cán bộ tích Kế toán Đã nhận liên tiếp KHÔNG BAO GIỜ bị khựng/đơ màn hình!
+      scheduleHeavyStatePersist06(shortTime);
+      triggerAutoPublishGoogleSites(latestEntry ? latestEntry.description : "Tự động lưu thay đổi");
+    }
+
+    let __heavyPersistTimer06 = null;
+    let __heavyPersistShortTime06 = "";
+    function scheduleHeavyStatePersist06(shortTime) {
+      __heavyPersistShortTime06 = shortTime || "";
+      if (__heavyPersistTimer06) clearTimeout(__heavyPersistTimer06);
+      __heavyPersistTimer06 = setTimeout(() => {
+        __heavyPersistTimer06 = null;
+        runHeavyStatePersistNow06(__heavyPersistShortTime06);
+      }, 700);
+    }
+
+    function runHeavyStatePersistNow06(shortTime) {
+      const now = new Date();
+      // 1b. Save lightweight 2-latest-months fastboot snapshot (~50KB) for 0ms startup
       saveFastBootRecentSheetsSync06();
 
       // Save compact history WITHOUT base64 thumbImgUrl bloat (thumbImgUrl stays in IndexedDB)
@@ -17334,8 +17382,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       } catch (e) {}
 
       // Save compact sheets to localStorage if space permits (IndexedDB below always stores 100% of all sheets)
+      let compactSheetsState = null;
       try {
-        const compactSheetsState = buildCompactRowDeltas();
+        compactSheetsState = buildCompactRowDeltas();
         const deltaStr = JSON.stringify({
           savedAt: now.toISOString(),
           unitCode: activePgdUnitCode,
@@ -17366,7 +17415,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         savedAt: now.toISOString(),
         unitCode: activePgdUnitCode,
         currentSheetIdx: currentSheetIdx,
-        sheets: buildCompactRowDeltas(),
+        sheets: compactSheetsState || buildCompactRowDeltas(),
         signatureBank: signatureBank,
         masterCustomMap: masterCustomMap,
         detailedChangeHistory: detailedChangeHistory,
@@ -17379,7 +17428,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           const gasPayload = JSON.stringify({
             savedAt: now.toISOString(),
             currentSheetIdx: currentSheetIdx,
-            sheets: buildCompactRowDeltas(),
+            sheets: compactSheetsState || buildCompactRowDeltas(),
             signatureBank: signatureBank,
             detailedChangeHistory: detailedChangeHistory.slice(0, 100),
             officerActivityLogs: officerActivityLogs.slice(0, 60)
@@ -17394,7 +17443,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           google.script.run
             .withSuccessHandler(function() {
               const syncLbl = document.getElementById("lblLastSyncTime");
-              if (syncLbl) syncLbl.textContent = "🟢 Đã đồng bộ lên Google Apps Script lúc " + shortTime;
+              if (syncLbl) syncLbl.textContent = "🟢 Đã đồng bộ lên Google Apps Script lúc " + (shortTime || "");
             })
             .withFailureHandler(function(err) {
               console.warn("saveStateFromClient:", err);
@@ -17402,11 +17451,6 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             .saveStateFromClient(gasPayload);
         }
       } catch (e) {}
-
-      // 4. Update live UI history strip & badges
-      updateLiveHistoryStripUI(shortTime, latestEntry);
-      renderOfficerActivityLogs();
-      triggerAutoPublishGoogleSites(latestEntry ? latestEntry.description : "Tự động lưu thay đổi");
     }
 
     function updateLiveHistoryStripUI(shortTime, latestEntry) {
