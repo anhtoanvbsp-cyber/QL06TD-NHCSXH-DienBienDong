@@ -5860,12 +5860,15 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
                     <input type="text" value="${escapeHtml(formatHdtDisplay(r.hdt))}" ${roAttr} onchange="updateCell('${r.id}', 'hdt', formatHdtDisplay(this.value))" class="cell-input text-center text-[11px] font-bold" />
                   </td>
                   <td>
-                    <input type="text" maxlength="10" value="${escapeHtml(r.ngay_bg_kt)}" ${roAttr} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_bg_kt', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono text-blue-800" />
+                    <input type="text" maxlength="10" value="${escapeHtml(r.ngay_bg_kt)}" ${(!canUserToggleKtForRow(r).ok) ? 'readonly' : ''} oninput="autoSlashDateInput(this)" onchange="updateCell('${r.id}', 'ngay_bg_kt', this.value)" placeholder="dd/mm/yyyy" class="cell-input text-center font-mono text-blue-800" />
                   </td>
                   <td class="text-center ${r.ke_toan_nhan && isWrongSigRow ? 'bg-rose-200/80' : ''}">
-                    <button onclick="toggleKeToanNhan('${r.id}')" class="px-2 py-0.5 rounded text-[11.5px] font-bold border whitespace-nowrap transition ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-800 shadow-sm' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'} ${!isAdminMode ? 'opacity-80 cursor-not-allowed' : ''}" title="${r.ke_toan_nhan && isWrongSigRow ? '⚠️ Đã nhận nhưng KH đang bị đánh dấu SAI CHỮ KÝ — Cần hoàn thiện lại!' : (isAdminMode ? 'Bấm để tích Đã nhận / Chưa nhận' : '🔒 Chỉ Người Quản Trị mới được phép tích chọn Đã nhận')}">
-                      ${!isAdminMode ? '🔒 ' : ''}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ Đã nhận (Sai CK)' : '☑ Đã nhận') : '☐ Chưa nhận'}
-                    </button>
+                    ${(() => {
+                      const canTickKt = canUserToggleKtForRow(r).ok;
+                      return `<button onclick="toggleKeToanNhan('${r.id}')" class="px-2 py-0.5 rounded text-[11.5px] font-bold border whitespace-nowrap transition ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-800 shadow-sm' : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700') : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'} ${canTickKt ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'}" title="${r.ke_toan_nhan && isWrongSigRow ? '⚠️ Đã nhận nhưng KH đang bị đánh dấu SAI CHỮ KÝ — Cần hoàn thiện lại!' : (canTickKt ? '🔓 Bấm để tích Đã nhận / Chưa nhận' : '🔒 Chỉ Kế toán được phân quyền mới được phép tích chọn Đã nhận')}">
+                      ${canTickKt ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ Đã nhận (Sai CK)' : '☑ Đã nhận') : '☐ Chưa nhận'}
+                    </button>`;
+                    })()}
                   </td>
                   <td>
                     ${ghiChuCellHtml}
@@ -11857,8 +11860,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                     ${(!r.cbtd_nhan_ngay && r.hdt_da_giao_cbtd) ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] font-extrabold text-rose-700">🔴 Hội ĐT đã giao ngày ${escapeHtml(r.hdt_da_giao_cbtd)} — CBTD chưa tích nhận!</div>` : ""}
 
                     <div class="grid grid-cols-2 gap-1.5 mt-2.5">
-                      <button type="button" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${!canUserToggleKtForRow(r).ok ? '🔒 ' : ''}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}
+                      <button type="button" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${canUserToggleKtForRow(r).ok ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
+                        ${canUserToggleKtForRow(r).ok ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}
                       </button>
                       <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
                         ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? `⚠️ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)} (Sai CK)` : `☑ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)}`) : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}
@@ -12388,9 +12391,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const batchInp = document.getElementById("batchDateBg");
         if (batchInp) batchInp.value = todayStr;
       }
-      // Cập nhật giao diện NGAY TỨC THÌ (<15ms) rồi mới lưu nền & đẩy Cloud để bấm không bị trễ
+      // Cập nhật giao diện NGAY TỨC THÌ (<10ms) rồi nhường 1 frame cho trình duyệt vẽ xong mới lưu nền & đẩy Cloud!
+      const nextChecked = r.ke_toan_nhan;
+      const nextDate = r.ngay_bg_kt || "Chưa ghi";
       renderCurrentSheet();
-      recordAndSaveChange("ke_toan_nhan", r, `${r.ke_toan_nhan ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${r.ngay_bg_kt || "Chưa ghi"})`);
+      setTimeout(() => {
+        recordAndSaveChange("ke_toan_nhan", r, `${nextChecked ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${nextDate})`);
+      }, 0);
     }
 
     function canUserToggleCbtdForRow(row) {
@@ -12476,12 +12483,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       }
       r._userEditedTick06 = true;
       r._baselineSeeded06 = true;
+      const cbtdMsg = r.cbtd_nhan_ngay ? `☑ ${actor} tích CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : `☐ ${actor} bỏ tích CBTD nhận`;
       renderCurrentSheet();
-      recordAndSaveChange(
-        "cbtd_nhan",
-        r,
-        r.cbtd_nhan_ngay ? `☑ ${actor} tích CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : `☐ ${actor} bỏ tích CBTD nhận`
-      );
+      setTimeout(() => {
+        recordAndSaveChange("cbtd_nhan", r, cbtdMsg);
+      }, 0);
 
       if (r.cbtd_nhan_ngay) {
         const hasDgdOrKhSig = hasSignatureForRowOrDgd06(r);
