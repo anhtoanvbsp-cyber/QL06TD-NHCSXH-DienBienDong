@@ -1040,6 +1040,9 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" onclick="openCbtdHandoverSlipModal06()" class="px-2.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] shadow-sm flex items-center gap-1 cursor-pointer" title="Mở & in Bảng giao nhận các mẫu 06/TD do bạn tích nhận trong ngày hôm nay">
+          📋 Phiếu giao nhận CBTD (<span id="badgeCbtdHandoverToday">0</span>)
+        </button>
         <button onclick="openHistoryReviewModal()" class="px-2.5 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] shadow-sm flex items-center gap-1">
           📜 Xem lại Lịch sử đã lưu (<span id="badgeHistoryCount">0</span>)
         </button>
@@ -1064,6 +1067,7 @@
       <div class="bg-white rounded-2xl border-2 border-teal-600/40 shadow-sm p-2 flex items-center gap-1.5">
         <span class="text-sm pl-1">🔍</span>
         <input id="mobileQuickSearchInput" type="text" oninput="handleSearchInputWithAutoSheetJump(this.value)" placeholder="Tìm Mã món vay, Tên KH, Mã KH (tất cả sheet)..." class="flex-1 min-w-0 bg-transparent text-xs font-semibold text-slate-900 focus:outline-none" />
+        <button type="button" onclick="openCbtdHandoverSlipModal06()" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm" title="Phiếu giao nhận CBTD hôm nay">📋 GN (<span id="badgeCbtdHandoverTodayMob">0</span>)</button>
         <button type="button" onclick="handleSearchInputWithAutoSheetJump('')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
     </div>
@@ -1090,7 +1094,7 @@
             <th style="width: 92px;">Ngày BG Kế Toán<br><span class="text-[10px] font-normal text-slate-600">(L - dd/mm/yyyy)</span></th>
             <th style="width: 110px;">Kế Toán đã nhận<br><span class="text-[10px] font-normal text-slate-600">(M - Tích chọn)</span></th>
             <th style="width: 82px;" title="Ghi chú kèm ảnh chữ ký sai — Di chuột vào (có ghi chú) để xem nội dung">GHI CHÚ<br><span class="text-[9.5px] font-normal text-rose-700">(N - Di chuột)</span></th>
-            <th style="width: 104px;">CBTD nhận ngày<br><span class="text-[10px] font-normal text-slate-600">(O - dd/mm/yyyy)</span></th>
+            <th style="width: 108px;">CBTD nhận ngày<br><span class="text-[10px] font-normal text-slate-600">(O - dd/mm/yyyy)</span><br><button type="button" onclick="openCbtdHandoverSlipModal06()" class="mt-0.5 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9.5px] font-extrabold cursor-pointer shadow-sm" title="In bảng giao nhận các món CBTD đã tích trong ngày">📋 Phiếu GN</button></th>
             <th style="width: 114px;">Thao tác<br><span class="text-[10px] font-normal text-slate-600">06/TD &amp; Chữ ký</span></th>
           </tr>
         </thead>
@@ -5658,6 +5662,7 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
       document.getElementById("kpiPendingCount").textContent = `${pendCount} món`;
       document.getElementById("kpiErrorCount").textContent = `${errCount} món`;
       renderWrongSigAreaAlertBanner06();
+      if (typeof updateCbtdHandoverButtonBadge06 === "function") updateCbtdHandoverButtonBadge06();
 
       const xaMap = new Map();
       getScopedHierarchyForCurrentUser(activePgdUnitCode).forEach(x => {
@@ -11830,7 +11835,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                   : (r.ghi_chu ? `<div class="mt-1.5 px-2 py-1 rounded bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">📝 Ghi chú: ${escapeHtml(r.ghi_chu)}</div>` : "");
 
                 mHtml += `
-                  <div class="m-card-loan ${statusCls}">
+                  <div class="m-card-loan ${statusCls}" data-mobile-row-id="${r.id}">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
@@ -11850,7 +11855,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
                     <div class="text-xs text-slate-600 mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200/80 pt-1.5">
                       <span>👤 Tổ trưởng: <strong class="text-slate-800">${escapeHtml(r.to_truong || '-')}</strong></span>
-                      <span>📅 BG KT: <strong class="font-mono text-blue-800">${escapeHtml(r.ngay_bg_kt || 'Chưa có')}</strong></span>
+                      <span>📅 BG KT: <strong data-role="bg-kt-lbl" class="font-mono text-blue-800">${escapeHtml(r.ngay_bg_kt || 'Chưa có')}</strong></span>
                     </div>
 
                     ${wrongSigBlock}
@@ -11860,10 +11865,10 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                     ${(!r.cbtd_nhan_ngay && r.hdt_da_giao_cbtd) ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] font-extrabold text-rose-700">🔴 Hội ĐT đã giao ngày ${escapeHtml(r.hdt_da_giao_cbtd)} — CBTD chưa tích nhận!</div>` : ""}
 
                     <div class="grid grid-cols-2 gap-1.5 mt-2.5">
-                      <button type="button" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${canUserToggleKtForRow(r).ok ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
+                      <button type="button" data-role="kt-btn" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${canUserToggleKtForRow(r).ok ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
                         ${canUserToggleKtForRow(r).ok ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}
                       </button>
-                      <button type="button" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
+                      <button type="button" data-role="cbtd-btn" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
                         ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? `⚠️ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)} (Sai CK)` : `☑ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)}`) : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}
                       </button>
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
@@ -12370,12 +12375,525 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       return canUserUploadSigForRow(row);
     }
 
+    // =========================================================================
+    // TỐI ƯU TÍCH TỨC THÌ (<2ms KHÔNG TRỄ) + PHIẾU GIAO NHẬN CBTD TRONG NGÀY
+    // =========================================================================
+    function getCurrentCbtdActorIdentity06() {
+      const u = (typeof getEffectiveSigUser === "function") ? getEffectiveSigUser() : null;
+      if (u && !u.isAdmin) {
+        const key = String(u.username || u.email || "").trim().toLowerCase();
+        const name = String(u.fullName || u.username || u.email || "Cán bộ tín dụng").trim();
+        return { key, name, role: String(u.role || ""), isAdmin: false };
+      }
+      if (typeof isAdminMode !== "undefined" && isAdminMode) {
+        const adm = String(savedAdminGoogleEmail || "anhtoanvbsp@gmail.com").trim().toLowerCase();
+        return { key: adm, name: `Quản trị viên (${adm})`, role: "admin", isAdmin: true };
+      }
+      const fallbackKey = String((currentOfficer && currentOfficer.username) || "").trim().toLowerCase();
+      const fallbackName = String((currentOfficer && currentOfficer.fullname) || "Cán bộ tín dụng").trim();
+      return { key: fallbackKey, name: fallbackName, role: String((currentOfficer && currentOfficer.role) || ""), isAdmin: false };
+    }
+
+    function patchSingleRowTickDom06(r) {
+      if (!r) return;
+      const sigInfo = signatureBank[r.ma_mon_vay];
+      const isWrongSigRow = Boolean(
+        (sigInfo && sigInfo.status === "mismatch") ||
+        (r.ghi_chu && (r.ghi_chu.toLowerCase().includes("sai chữ ký") || r.ghi_chu.toLowerCase().includes("ký sai")))
+      );
+      const hasErr = Boolean((r.ghi_chu && r.ghi_chu.trim() !== "") || isWrongSigRow);
+      const hasCbtdDate = Boolean(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "");
+
+      // 1. Cập nhật trực tiếp dòng <tr> trên bảng Desktop (<1ms)
+      const tr = document.querySelector(`tr.row-loan[data-row-id="${r.id}"]`);
+      if (tr) {
+        tr.classList.remove("row-received", "row-error");
+        if (hasErr) tr.classList.add("row-error");
+        else if (r.ke_toan_nhan) tr.classList.add("row-received");
+
+        const tds = tr.children;
+        // Cột 11 (index 11): Ngày BG Kế Toán
+        if (tds[11]) {
+          const inpBg = tds[11].querySelector("input");
+          if (inpBg) inpBg.value = r.ngay_bg_kt || "";
+        }
+        // Cột 12 (index 12): Kế Toán đã nhận
+        if (tds[12]) {
+          tds[12].className = `text-center ${r.ke_toan_nhan && isWrongSigRow ? 'bg-rose-200/80' : ''}`;
+          const btnKt = tds[12].querySelector("button");
+          if (btnKt) {
+            const canTickKt = canUserToggleKtForRow(r).ok;
+            btnKt.className = `px-2 py-0.5 rounded text-[11.5px] font-bold border whitespace-nowrap transition ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-800 shadow-sm' : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700') : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'} ${canTickKt ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'}`;
+            btnKt.textContent = `${canTickKt ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ Đã nhận (Sai CK)' : '☑ Đã nhận') : '☐ Chưa nhận'}`;
+          }
+        }
+        // Cột 14 (index 14): CBTD nhận ngày
+        if (tds[14]) {
+          tds[14].className = hasCbtdDate
+            ? (isWrongSigRow ? 'bg-rose-200/95 border-rose-500' : 'bg-emerald-50/70')
+            : (r.hdt_da_giao_cbtd ? 'bg-rose-100 border-rose-400' : '');
+          const cbInp = tds[14].querySelector('input[type="checkbox"]');
+          if (cbInp) cbInp.checked = hasCbtdDate;
+          const dateInp = tds[14].querySelector('input[type="text"]');
+          if (dateInp) {
+            dateInp.value = r.cbtd_nhan_ngay || "";
+            dateInp.className = `cell-input text-center font-mono ${hasCbtdDate ? (isWrongSigRow ? 'text-rose-900 font-extrabold' : 'text-emerald-800 font-bold') : ''}`;
+          }
+        }
+      }
+
+      // 2. Cập nhật trực tiếp thẻ Mobile (<1ms)
+      const card = document.querySelector(`.m-card-loan[data-mobile-row-id="${r.id}"]`);
+      if (card) {
+        card.classList.remove("status-error", "status-received", "status-overdue");
+        card.classList.add(hasErr ? "status-error" : (r.ke_toan_nhan ? "status-received" : "status-overdue"));
+        const bgLbl = card.querySelector('[data-role="bg-kt-lbl"]');
+        if (bgLbl) bgLbl.textContent = r.ngay_bg_kt || "Chưa có";
+        const ktBtn = card.querySelector('[data-role="kt-btn"]');
+        if (ktBtn) {
+          const canTickKt = canUserToggleKtForRow(r).ok;
+          ktBtn.className = `py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${canTickKt ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}`;
+          ktBtn.textContent = `${canTickKt ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}`;
+        }
+        const cbtdBtn = card.querySelector('[data-role="cbtd-btn"]');
+        if (cbtdBtn) {
+          const canTickCbtd = canUserToggleCbtdForRow(r).ok;
+          cbtdBtn.className = `py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${hasCbtdDate ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}`;
+          cbtdBtn.textContent = `${!canTickCbtd ? '🔒 ' : ''}${hasCbtdDate ? (isWrongSigRow ? `⚠️ CBTD: ${r.cbtd_nhan_ngay} (Sai CK)` : `☑ CBTD: ${r.cbtd_nhan_ngay}`) : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}`;
+        }
+      }
+
+      // 3. Cập nhật nhanh KPI nhận 06/TD & huy hiệu Phiếu giao nhận CBTD (<1ms)
+      try {
+        const sheet = appSheets[currentSheetIdx];
+        if (sheet) {
+          const allRows = getVisibleRowsForSheet(sheet);
+          const recCount = allRows.filter(x => x.ke_toan_nhan).length;
+          const pendCount = allRows.length - recCount;
+          const pct = allRows.length > 0 ? Math.round((recCount * 100) / allRows.length) : 0;
+          const elRec = document.getElementById("kpiReceivedCount");
+          const elPct = document.getElementById("kpiReceivedPct");
+          const elPend = document.getElementById("kpiPendingCount");
+          if (elRec) elRec.textContent = `${recCount} / ${allRows.length} món`;
+          if (elPct) elPct.textContent = `Tỷ lệ hoàn thành: ${pct}%`;
+          if (elPend) elPend.textContent = `${pendCount} món`;
+        }
+      } catch (e) {}
+      updateCbtdHandoverButtonBadge06();
+    }
+
+    function resolveCbtdTickActorFromHistory06(soku, dateStr) {
+      if (!soku || !Array.isArray(detailedChangeHistory)) return null;
+      const targetDate = String(dateStr || "").trim();
+      for (let i = 0; i < detailedChangeHistory.length; i++) {
+        const h = detailedChangeHistory[i];
+        if (!h || h.category !== "cbtd_nhan") continue;
+        if (String(h.soku || "").trim() !== soku) continue;
+        const desc = String(h.description || "");
+        if (!desc.includes("tích CBTD đã nhận")) continue;
+        if (targetDate && !desc.includes(targetDate)) continue;
+        return {
+          key: String(h.officerUser || "").trim().toLowerCase(),
+          name: String(h.officerName || h.officerUser || "").trim()
+        };
+      }
+      return null;
+    }
+
+    function getCbtdHandoverRows06(targetDateStr, actorKeyFilter) {
+      const targetDate = String(targetDateStr || getTodayDDMMYYYY()).trim();
+      const filterKey = String(actorKeyFilter || "").trim().toLowerCase();
+      const seenSoku = new Set();
+      const results = [];
+      const actorMap = {};
+
+      (appSheets || []).forEach(sh => {
+        if (!sh || !Array.isArray(sh.rows) || String(sh.name || "").toLowerCase().includes("sai sót")) return;
+        sh.rows.forEach(r => {
+          if (!r || !r.cbtd_nhan_ngay) return;
+          if (String(r.cbtd_nhan_ngay).trim() !== targetDate) return;
+          const soku = String(r.ma_mon_vay || r.id || "").trim();
+          if (!soku || seenSoku.has(soku)) return;
+          seenSoku.add(soku);
+
+          let byKey = String(r.cbtd_nhan_by || "").trim().toLowerCase();
+          let byName = String(r.cbtd_nhan_name || "").trim();
+          if (!byKey) {
+            const hist = resolveCbtdTickActorFromHistory06(soku, targetDate);
+            if (hist && hist.key) {
+              byKey = hist.key;
+              byName = hist.name || hist.key;
+              r.cbtd_nhan_by = byKey;
+              r.cbtd_nhan_name = byName;
+            }
+          }
+          if (byKey) {
+            actorMap[byKey] = byName || byKey;
+          }
+          if (filterKey && filterKey !== "__all__") {
+            if (byKey !== filterKey) return;
+          }
+          results.push({
+            sheetName: sh.name || "",
+            row: r,
+            byKey: byKey || "",
+            byName: byName || "Chưa rõ CBTD"
+          });
+        });
+      });
+
+      results.sort((a, b) => {
+        const cmpDgd = String(a.row.dgd_name || "").localeCompare(String(b.row.dgd_name || ""), "vi");
+        if (cmpDgd !== 0) return cmpDgd;
+        const cmpTo = String(a.row.to_truong || "").localeCompare(String(b.row.to_truong || ""), "vi");
+        if (cmpTo !== 0) return cmpTo;
+        return String(a.row.ten_kh || "").localeCompare(String(b.row.ten_kh || ""), "vi");
+      });
+
+      return { items: results, actors: actorMap, targetDate };
+    }
+
+    function updateCbtdHandoverButtonBadge06() {
+      try {
+        const me = getCurrentCbtdActorIdentity06();
+        const today = getTodayDDMMYYYY();
+        const data = getCbtdHandoverRows06(today, me.key || "__all__");
+        const cnt = data.items.length;
+        const b1 = document.getElementById("badgeCbtdHandoverToday");
+        const b2 = document.getElementById("badgeCbtdHandoverTodayMob");
+        if (b1) b1.textContent = String(cnt);
+        if (b2) b2.textContent = String(cnt);
+      } catch (e) {}
+    }
+
+    function openCbtdHandoverSlipModal06(initialDateStr) {
+      const me = getCurrentCbtdActorIdentity06();
+      if (!isUserAuthenticated06Td()) {
+        openSigAuthGateModal("", "login");
+        showToast("🔒 Vui lòng đăng nhập tài khoản để lập Phiếu giao nhận 06/TD!");
+        return;
+      }
+      const targetDate = String(initialDateStr || getTodayDDMMYYYY()).trim();
+      let modal = document.getElementById("cbtdHandoverSlipModal06");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "cbtdHandoverSlipModal06";
+        modal.className = "fixed inset-0 z-[9995] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 no-print";
+        modal.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-700 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">📋 BẢNG GIAO NHẬN HỒ SƠ MẪU 06/TD TRONG NGÀY (CBTD → KẾ TOÁN)</div>
+                <div id="cbtdHandoverSubTitle" class="text-[11px] text-emerald-100 mt-0.5"></div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <label class="text-[11px] font-bold text-emerald-100">Ngày nhận:</label>
+                <input id="cbtdHandoverDateInput" type="text" maxlength="10" placeholder="dd/mm/yyyy" oninput="autoSlashDateInput(this)" onchange="renderCbtdHandoverSlipModal06()" class="w-28 px-2 py-1 rounded-lg bg-white text-slate-900 text-xs font-mono font-bold text-center" />
+                <select id="cbtdHandoverActorSelect" onchange="renderCbtdHandoverSlipModal06()" class="hidden px-2 py-1 rounded-lg bg-white text-slate-900 text-xs font-bold max-w-[210px]"></select>
+                <button type="button" onclick="printCbtdHandoverSlip06()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer">🖨️ In / Lưu PDF</button>
+                <button type="button" onclick="closeCbtdHandoverSlipModal06()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer">✕ Đóng</button>
+              </div>
+            </div>
+            <div id="cbtdHandoverBody" class="flex-1 overflow-y-auto p-3 sm:p-4 bg-slate-50"></div>
+          </div>`;
+        modal.addEventListener("click", (ev) => {
+          if (ev.target === modal) closeCbtdHandoverSlipModal06();
+        });
+        document.body.appendChild(modal);
+      }
+      const dateInp = document.getElementById("cbtdHandoverDateInput");
+      if (dateInp) dateInp.value = targetDate;
+
+      const actorSel = document.getElementById("cbtdHandoverActorSelect");
+      const canViewOthers = Boolean(isAdminMode || me.role === "admin_pgd" || me.role === "lanhdao" || me.role === "kt");
+      if (actorSel) {
+        if (canViewOthers) {
+          actorSel.classList.remove("hidden");
+          actorSel.dataset.preferredActor = me.key || "__all__";
+        } else {
+          actorSel.classList.add("hidden");
+          actorSel.dataset.preferredActor = me.key || "";
+        }
+      }
+      modal.classList.remove("hidden");
+      renderCbtdHandoverSlipModal06();
+    }
+
+    function closeCbtdHandoverSlipModal06() {
+      const modal = document.getElementById("cbtdHandoverSlipModal06");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderCbtdHandoverSlipModal06() {
+      const me = getCurrentCbtdActorIdentity06();
+      const dateInp = document.getElementById("cbtdHandoverDateInput");
+      const targetDate = (dateInp && dateInp.value.trim()) ? dateInp.value.trim() : getTodayDDMMYYYY();
+      const actorSel = document.getElementById("cbtdHandoverActorSelect");
+      const canViewOthers = Boolean(isAdminMode || me.role === "admin_pgd" || me.role === "lanhdao" || me.role === "kt");
+
+      // Lấy danh sách tất cả CBTD đã tích trong ngày để điền vào dropdown cho Lãnh đạo/KT/Admin
+      const allDayData = getCbtdHandoverRows06(targetDate, "__all__");
+      let selectedActorKey = me.key;
+      if (canViewOthers && actorSel) {
+        const prevVal = actorSel.value || actorSel.dataset.preferredActor || me.key || "__all__";
+        const actorKeys = Object.keys(allDayData.actors);
+        let optHtml = `<option value="${escapeHtml(me.key)}">👤 Của tôi: ${escapeHtml(me.name)}</option>`;
+        optHtml += `<option value="__all__">👥 Tất cả CBTD trong ngày (${allDayData.items.length} món)</option>`;
+        actorKeys.forEach(k => {
+          if (k === me.key) return;
+          optHtml += `<option value="${escapeHtml(k)}">👤 ${escapeHtml(allDayData.actors[k])}</option>`;
+        });
+        actorSel.innerHTML = optHtml;
+        if ([...actorSel.options].some(o => o.value === prevVal)) {
+          actorSel.value = prevVal;
+        } else {
+          actorSel.value = me.key;
+        }
+        selectedActorKey = actorSel.value;
+      }
+
+      const data = getCbtdHandoverRows06(targetDate, selectedActorKey);
+      const items = data.items;
+      const totalAmt = items.reduce((s, it) => s + (Number(it.row.so_tien) || 0), 0);
+      const actorDisplayName = selectedActorKey === "__all__"
+        ? "Tất cả Cán bộ tín dụng trong ngày"
+        : (allDayData.actors[selectedActorKey] || (selectedActorKey === me.key ? me.name : selectedActorKey));
+
+      const subEl = document.getElementById("cbtdHandoverSubTitle");
+      if (subEl) {
+        subEl.textContent = `Cán bộ bàn giao: ${actorDisplayName} · Ngày: ${targetDate} · Tổng cộng: ${items.length} món · ${formatCurrencyVND(totalAmt)} đ`;
+      }
+
+      const bodyEl = document.getElementById("cbtdHandoverBody");
+      if (!bodyEl) return;
+
+      if (items.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-2">
+            <div class="text-3xl">📭</div>
+            <div class="text-sm font-extrabold text-slate-800">Chưa có món 06/TD nào do <strong>${escapeHtml(actorDisplayName)}</strong> tích nhận trong ngày ${escapeHtml(targetDate)}</div>
+            <div class="text-xs text-slate-500">Khi cán bộ tín dụng tích chọn ô <strong>CBTD nhận ngày</strong>, các món đã tích của chính cán bộ đó sẽ tự động hiện ngay tại bảng giao nhận này.</div>
+          </div>`;
+        return;
+      }
+
+      const pgdInfo = getActivePgdInfo();
+      const rowsHtml = items.map((it, idx) => {
+        const r = it.row;
+        const ktStatus = r.ke_toan_nhan
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10.5px]">☑ Đã nhận (${escapeHtml(r.ngay_bg_kt || '')})</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10.5px]">☐ Chưa nhận</span>`;
+        return `
+          <tr class="border-b border-slate-200 hover:bg-emerald-50/40">
+            <td class="px-2 py-1.5 text-center font-mono text-xs">${idx + 1}</td>
+            <td class="px-2 py-1.5 text-xs">${escapeHtml(r.dgd_name || r.xa_name || '')}</td>
+            <td class="px-2 py-1.5 text-xs">${escapeHtml(r.to_truong || '')}</td>
+            <td class="px-2 py-1.5 text-center font-mono text-xs">${escapeHtml(r.ma_kh || '')}</td>
+            <td class="px-2 py-1.5 text-xs font-bold text-slate-900">${escapeHtml(r.ten_kh || '')}</td>
+            <td class="px-2 py-1.5 text-center font-mono text-xs">${escapeHtml(r.ma_mon_vay || '')}</td>
+            <td class="px-2 py-1.5 text-center text-xs font-semibold text-teal-800">${escapeHtml(r.chuong_trinh || '')}</td>
+            <td class="px-2 py-1.5 text-right font-mono text-xs font-bold">${formatCurrencyVND(r.so_tien)}</td>
+            <td class="px-2 py-1.5 text-center font-mono text-xs">${escapeHtml(formatNgayGnDisplay(r.ngay_gn))}</td>
+            <td class="px-2 py-1.5 text-center text-xs font-bold">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+            <td class="px-2 py-1.5 text-center">${ktStatus}</td>
+            <td class="px-2 py-1.5 text-xs text-slate-600">${escapeHtml(r.ghi_chu || '')}</td>
+          </tr>`;
+      }).join("");
+
+      bodyEl.innerHTML = `
+        <div id="cbtdHandoverPrintableArea" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-300">
+            <div>
+              <div class="text-xs font-bold text-slate-700 uppercase">CHI NHÁNH NHCSXH TỈNH ĐIỆN BIÊN</div>
+              <div class="text-xs font-extrabold text-teal-900 uppercase">${escapeHtml(pgdInfo.name || 'PGD ĐIỆN BIÊN ĐÔNG')}</div>
+            </div>
+            <div class="text-right text-xs text-slate-600">
+              <div class="font-bold">PHIẾU GIAO NHẬN MẪU 06/TD</div>
+              <div>Ngày lập: <strong>${escapeHtml(targetDate)}</strong></div>
+            </div>
+          </div>
+          <div class="text-center my-3">
+            <div class="text-base font-extrabold text-slate-900 uppercase">BẢNG GIAO NHẬN HỒ SƠ MẪU 06/TD TRONG NGÀY</div>
+            <div class="text-xs text-slate-600 mt-1">
+              Cán bộ tín dụng bàn giao: <strong class="text-teal-900">${escapeHtml(actorDisplayName)}</strong>
+              &nbsp;·&nbsp; Ngày tích nhận: <strong>${escapeHtml(targetDate)}</strong>
+              &nbsp;·&nbsp; Số lượng: <strong class="text-emerald-700">${items.length} món</strong>
+              &nbsp;·&nbsp; Tổng số tiền GN: <strong class="text-blue-800">${formatCurrencyVND(totalAmt)} đ</strong>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-left">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800 text-[11px] font-extrabold border-b border-slate-300">
+                  <th class="px-2 py-2 border border-slate-300 text-center w-9">STT</th>
+                  <th class="px-2 py-2 border border-slate-300">Điểm GD</th>
+                  <th class="px-2 py-2 border border-slate-300">Tổ trưởng</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">Mã KH</th>
+                  <th class="px-2 py-2 border border-slate-300">Tên khách hàng</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">Mã món vay</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">CT vay</th>
+                  <th class="px-2 py-2 border border-slate-300 text-right">Số tiền GN</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">Ngày GN</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">HĐT</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center">Kế toán nhận</th>
+                  <th class="px-2 py-2 border border-slate-300">Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="bg-emerald-50 font-extrabold text-slate-900 border-t-2 border-slate-400">
+                  <td colspan="7" class="px-2 py-2 border border-slate-300 text-right text-xs">TỔNG CỘNG (${items.length} MÓN 06/TD):</td>
+                  <td class="px-2 py-2 border border-slate-300 text-right font-mono text-xs text-blue-900">${formatCurrencyVND(totalAmt)}</td>
+                  <td colspan="4" class="px-2 py-2 border border-slate-300 text-xs text-slate-600">Đơn vị tính: Đồng</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-2 gap-6 mt-6 pt-2 text-center text-xs">
+            <div>
+              <div class="font-extrabold uppercase text-slate-900">CÁN BỘ TÍN DỤNG BÀN GIAO</div>
+              <div class="italic text-slate-500 text-[11px]">(Ký, ghi rõ họ tên)</div>
+              <div class="h-14"></div>
+              <div class="font-bold text-slate-800">${selectedActorKey === "__all__" ? "" : escapeHtml(actorDisplayName)}</div>
+            </div>
+            <div>
+              <div class="font-extrabold uppercase text-slate-900">CÁN BỘ KẾ TOÁN NHẬN</div>
+              <div class="italic text-slate-500 text-[11px]">(Ký, ghi rõ họ tên)</div>
+              <div class="h-14"></div>
+              <div class="font-bold text-slate-800">&nbsp;</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function printCbtdHandoverSlip06() {
+      const me = getCurrentCbtdActorIdentity06();
+      const dateInp = document.getElementById("cbtdHandoverDateInput");
+      const targetDate = (dateInp && dateInp.value.trim()) ? dateInp.value.trim() : getTodayDDMMYYYY();
+      const actorSel = document.getElementById("cbtdHandoverActorSelect");
+      const canViewOthers = Boolean(isAdminMode || me.role === "admin_pgd" || me.role === "lanhdao" || me.role === "kt");
+      const selectedActorKey = (canViewOthers && actorSel && actorSel.value) ? actorSel.value : me.key;
+      const data = getCbtdHandoverRows06(targetDate, selectedActorKey);
+      if (!data.items.length) {
+        showToast("⚠️ Chưa có món 06/TD nào để in Phiếu giao nhận!");
+        return;
+      }
+      const items = data.items;
+      const totalAmt = items.reduce((s, it) => s + (Number(it.row.so_tien) || 0), 0);
+      const actorDisplayName = selectedActorKey === "__all__"
+        ? "Tất cả Cán bộ tín dụng"
+        : (data.actors[selectedActorKey] || (selectedActorKey === me.key ? me.name : selectedActorKey));
+      const pgdInfo = getActivePgdInfo();
+      const rowsHtml = items.map((it, idx) => {
+        const r = it.row;
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${escapeHtml(r.dgd_name || r.xa_name || '')}</td>
+          <td>${escapeHtml(r.to_truong || '')}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ma_kh || '')}</td>
+          <td style="font-weight:bold;">${escapeHtml(r.ten_kh || '')}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(r.ma_mon_vay || '')}</td>
+          <td style="text-align:center;">${escapeHtml(r.chuong_trinh || '')}</td>
+          <td style="text-align:right;font-family:monospace;font-weight:bold;">${formatCurrencyVND(r.so_tien)}</td>
+          <td style="text-align:center;font-family:monospace;">${escapeHtml(formatNgayGnDisplay(r.ngay_gn))}</td>
+          <td style="text-align:center;">${escapeHtml(formatHdtDisplay(r.hdt))}</td>
+          <td>${escapeHtml(r.ghi_chu || '')}</td>
+        </tr>`;
+      }).join("");
+
+      const printHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<title>Phiếu giao nhận 06TD - ${escapeHtml(actorDisplayName)} - ${escapeHtml(targetDate)}</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: "Times New Roman", serif; font-size: 12pt; color: #000; margin: 0; padding: 0; }
+  .hdr { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .title { text-align: center; font-weight: bold; font-size: 14pt; margin: 6px 0 4px; text-transform: uppercase; }
+  .sub { text-align: center; font-style: italic; font-size: 11pt; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  th, td { border: 1px solid #000; padding: 4px 6px; }
+  th { background: #e8f1f8; text-align: center; font-weight: bold; }
+  .sig { display: flex; justify-content: space-around; margin-top: 22px; text-align: center; }
+  .sig-box { width: 42%; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <div style="font-weight:bold;">CHI NHÁNH NHCSXH TỈNH ĐIỆN BIÊN</div>
+      <div style="font-weight:bold;text-transform:uppercase;">${escapeHtml(pgdInfo.name || 'PGD ĐIỆN BIÊN ĐÔNG')}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-weight:bold;">PHIẾU GIAO NHẬN MẪU 06/TD</div>
+      <div>Ngày lập: <b>${escapeHtml(targetDate)}</b></div>
+    </div>
+  </div>
+  <div class="title">BẢNG GIAO NHẬN HỒ SƠ MẪU 06/TD TRONG NGÀY</div>
+  <div class="sub">Cán bộ tín dụng bàn giao: <b>${escapeHtml(actorDisplayName)}</b> &nbsp;|&nbsp; Ngày: <b>${escapeHtml(targetDate)}</b> &nbsp;|&nbsp; Tổng số: <b>${items.length} món</b> &nbsp;|&nbsp; Tổng số tiền GN: <b>${formatCurrencyVND(totalAmt)} đ</b></div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:32px;">STT</th>
+        <th>Điểm GD</th>
+        <th>Tổ trưởng</th>
+        <th>Mã KH</th>
+        <th>Tên khách hàng</th>
+        <th>Mã món vay</th>
+        <th>CT vay</th>
+        <th>Số tiền GN</th>
+        <th>Ngày GN</th>
+        <th>HĐT</th>
+        <th>Ghi chú</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+      <tr style="font-weight:bold;background:#f4f8fb;">
+        <td colspan="7" style="text-align:right;">TỔNG CỘNG (${items.length} món):</td>
+        <td style="text-align:right;font-family:monospace;">${formatCurrencyVND(totalAmt)}</td>
+        <td colspan="3">Đơn vị tính: Đồng</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="sig">
+    <div class="sig-box">
+      <div style="font-weight:bold;">CÁN BỘ TÍN DỤNG BÀN GIAO</div>
+      <div style="font-style:italic;font-size:10.5pt;">(Ký, ghi rõ họ tên)</div>
+      <div style="height:68px;"></div>
+      <div style="font-weight:bold;">${selectedActorKey === "__all__" ? "" : escapeHtml(actorDisplayName)}</div>
+    </div>
+    <div class="sig-box">
+      <div style="font-weight:bold;">CÁN BỘ KẾ TOÁN NHẬN</div>
+      <div style="font-style:italic;font-size:10.5pt;">(Ký, ghi rõ họ tên)</div>
+      <div style="height:68px;"></div>
+      <div>&nbsp;</div>
+    </div>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.printHtml === "function") {
+        window.AndroidBridge.printHtml(printHtml, `Phieu_Giao_Nhan_06TD_${targetDate.replace(/\//g, "-")}`);
+        return;
+      }
+      const win = window.open("", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+      } else {
+        window.print();
+      }
+    }
+
     function toggleKeToanNhan(rowId) {
       const r = findRowById(rowId);
       if (!r) return;
       const perm = canUserToggleKtForRow(r);
       if (!perm.ok) {
-        renderCurrentSheet();
         if (perm.reason === "not_logged_in") {
           openSigAuthGateModal("", "login");
         }
@@ -12391,12 +12909,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         const batchInp = document.getElementById("batchDateBg");
         if (batchInp) batchInp.value = todayStr;
       }
-      // Cập nhật giao diện NGAY TỨC THÌ (<10ms) rồi nhường 1 frame cho trình duyệt vẽ xong mới lưu nền & đẩy Cloud!
+      // Cập nhật trực tiếp đúng 1 dòng trên DOM (<2ms, KHÔNG render lại cả bảng!) -> tích liên tiếp 0 độ trễ!
       const nextChecked = r.ke_toan_nhan;
       const nextDate = r.ngay_bg_kt || "Chưa ghi";
-      renderCurrentSheet();
+      patchSingleRowTickDom06(r);
       setTimeout(() => {
-        recordAndSaveChange("ke_toan_nhan", r, `${nextChecked ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${nextDate})`);
+        recordAndSaveChange("ke_toan_nhan", r, `${nextChecked ? "☑ Tích Kế toán Đã nhận" : "☐ Bỏ tích Kế toán Đã nhận"} (Ngày nhận: ${nextDate})`, "", { fastSingleTick: true });
       }, 0);
     }
 
@@ -12473,20 +12991,25 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         return;
       }
 
-      // Nếu là CBTD hoặc Admin: tích nhận -> xanh lá & tự xóa cờ đỏ chờ tích
+      // Nếu là CBTD hoặc Admin: tích nhận -> xanh lá & tự xóa cờ đỏ chờ tích + lưu danh tính CBTD để lập Phiếu giao nhận riêng!
+      const meActor = getCurrentCbtdActorIdentity06();
       const hasDate = Boolean(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== "");
       if (hasDate) {
         r.cbtd_nhan_ngay = "";
+        r.cbtd_nhan_by = "";
+        r.cbtd_nhan_name = "";
       } else {
         r.cbtd_nhan_ngay = getTodayDDMMYYYY();
         r.hdt_da_giao_cbtd = "";
+        r.cbtd_nhan_by = meActor.key;
+        r.cbtd_nhan_name = meActor.name;
       }
       r._userEditedTick06 = true;
       r._baselineSeeded06 = true;
       const cbtdMsg = r.cbtd_nhan_ngay ? `☑ ${actor} tích CBTD đã nhận ngày ${r.cbtd_nhan_ngay}` : `☐ ${actor} bỏ tích CBTD nhận`;
-      renderCurrentSheet();
+      patchSingleRowTickDom06(r);
       setTimeout(() => {
-        recordAndSaveChange("cbtd_nhan", r, cbtdMsg);
+        recordAndSaveChange("cbtd_nhan", r, cbtdMsg, "", { fastSingleTick: true });
       }, 0);
 
       if (r.cbtd_nhan_ngay) {
@@ -12495,7 +13018,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           showToast(`⚠️ Đã lưu CBTD nhận (${r.cbtd_nhan_ngay}). ${r.dgd_name || 'ĐGD'} đã có chữ ký — Vui lòng kiểm tra chữ ký KH ${r.ten_kh}!`);
           openQuickRowSigReviewModal(r.ma_mon_vay, { forceLeftMode: "dgd", alertCheck: true });
         } else {
-          showToast(`☑ Đã lưu CBTD nhận ngày ${r.cbtd_nhan_ngay} (${r.ten_kh})`);
+          showToast(`☑ Đã lưu CBTD nhận ngày ${r.cbtd_nhan_ngay} (${r.ten_kh}) — Đã cộng vào Phiếu giao nhận hôm nay!`);
         }
       } else {
         showToast(`☐ Đã bỏ tích CBTD nhận (${r.ten_kh})`);
@@ -16893,22 +17416,50 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
 
     window.__pendingLocalTickTs06 = window.__pendingLocalTickTs06 || {};
 
+    let __flushTinyTicksTimer06 = null;
+    function flushTinyTicksToLocalStorageNow06() {
+      if (__flushTinyTicksTimer06) {
+        clearTimeout(__flushTinyTicksTimer06);
+        __flushTinyTicksTimer06 = null;
+      }
+      try {
+        const uc = (typeof activePgdUnitCode !== "undefined" && activePgdUnitCode) ? activePgdUnitCode : "006310";
+        const mem = window.__lastCloudTinyTicksMap06 && window.__lastCloudTinyTicksMap06[uc];
+        if (mem) {
+          localStorage.setItem(unitScopedKey("nhcsxh_06td_tiny_ticks_v1"), JSON.stringify(mem));
+        }
+      } catch (e) {}
+    }
+    window.addEventListener("pagehide", flushTinyTicksToLocalStorageNow06);
+    window.addEventListener("beforeunload", flushTinyTicksToLocalStorageNow06);
+
     function saveLocalTinyTickImmediate06(key, soku, valArr) {
       try {
         const uc = (typeof activePgdUnitCode !== "undefined" && activePgdUnitCode) ? activePgdUnitCode : "006310";
         window.__lastCloudTinyTicksMap06 = window.__lastCloudTinyTicksMap06 || {};
         const mem = window.__lastCloudTinyTicksMap06[uc] || {};
-        // Xoá các key trùng soku có prefix sheetIdx cũ để không bao giờ xung đột
-        Object.keys(mem).forEach(existingK => {
-          if (existingK !== key && String(existingK).replace(/^\d+_/, "").trim() === soku) {
-            delete mem[existingK];
-          }
-        });
+        window.__tinyTickKeyBySoku06 = window.__tinyTickKeyBySoku06 || {};
+        let sokuIdx = window.__tinyTickKeyBySoku06[uc];
+        if (!sokuIdx) {
+          sokuIdx = {};
+          Object.keys(mem).forEach(existingK => {
+            const st = String(existingK).replace(/^\d+_/, "").trim();
+            if (st) sokuIdx[st] = existingK;
+          });
+          window.__tinyTickKeyBySoku06[uc] = sokuIdx;
+        }
+        const prevK = sokuIdx[soku];
+        if (prevK && prevK !== key) {
+          delete mem[prevK];
+        }
         mem[key] = valArr;
+        sokuIdx[soku] = key;
         window.__lastCloudTinyTicksMap06[uc] = mem;
         window.__cachedLocalTinyParse06 = mem;
         window.__cachedLocalTinyUnit06 = uc;
-        localStorage.setItem(unitScopedKey("nhcsxh_06td_tiny_ticks_v1"), JSON.stringify(mem));
+        // Ghi localStorage nền sau 120ms để KHÔNG chặn cú tích tiếp theo (RAM & Cloud đã nhận tức thì!)
+        if (__flushTinyTicksTimer06) clearTimeout(__flushTinyTicksTimer06);
+        __flushTinyTicksTimer06 = setTimeout(flushTinyTicksToLocalStorageNow06, 120);
       } catch (e) {}
     }
 
@@ -16931,7 +17482,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         rowObj.cbtd_nhan_ngay || "",
         rowObj.hdt_da_giao_cbtd || "",
         svCode,
-        tsNow
+        tsNow,
+        rowObj.cbtd_nhan_by || "",
+        rowObj.cbtd_nhan_name || ""
       ];
       window.__pendingLocalTickTs06[soku] = tsNow;
       saveLocalTinyTickImmediate06(key, soku, localArr);
@@ -17243,7 +17796,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       } catch (e) {}
     }
 
-    function recordAndSaveChange(category, rowObj, description, thumbImgUrl) {
+    function recordAndSaveChange(category, rowObj, description, thumbImgUrl, opts) {
       const now = new Date();
       const pad2 = n => String(n).padStart(2, "0");
       const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
@@ -17281,7 +17834,7 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       officerActivityLogs.unshift(logLine);
       if (officerActivityLogs.length > 100) officerActivityLogs.pop();
 
-      persistAllStateNow(entry);
+      persistAllStateNow(entry, opts);
       pushAuditLogEntryToCloud(entry);
       if (rowObj) {
         syncSingleRowTickViaGet(rowObj, category);
@@ -17313,34 +17866,37 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       } catch (e) {}
     }
 
-    function persistAllStateNow(latestEntry) {
+    function persistAllStateNow(latestEntry, opts) {
       const now = new Date();
       const shortTime = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const isFastTick = Boolean(opts && opts.fastSingleTick);
 
-      // Dọn các key ảnh base64 nặng cũ trong localStorage nếu có để giải phóng quota cho cache bảng dữ liệu
-      try {
-        const oldSigRaw = localStorage.getItem(unitScopedKey(LS_SIG_KEY));
-        if (oldSigRaw && oldSigRaw.length > 150000) localStorage.removeItem(unitScopedKey(LS_SIG_KEY));
-      } catch (e) {}
+      if (!isFastTick) {
+        // Dọn các key ảnh base64 nặng cũ trong localStorage nếu có để giải phóng quota cho cache bảng dữ liệu
+        try {
+          const oldSigRaw = localStorage.getItem(unitScopedKey(LS_SIG_KEY));
+          if (oldSigRaw && oldSigRaw.length > 150000) localStorage.removeItem(unitScopedKey(LS_SIG_KEY));
+        } catch (e) {}
 
-      // 1. Save ultra-lightweight tick/note delta (~5-15KB) to localStorage + RAM FIRST so it NEVER hits quota!
-      try {
-        const currentTiny = buildTinyTicksObject();
-        const prevMem = (window.__lastCloudTinyTicksMap06 && window.__lastCloudTinyTicksMap06[activePgdUnitCode]) || null;
-        const mergedTiny = mergeTinyTickMapsPreferNewest06(prevMem, currentTiny);
-    window.__lastCloudTinyTicksMap06 = window.__lastCloudTinyTicksMap06 || {};
-        window.__lastCloudTinyTicksMap06[activePgdUnitCode] = mergedTiny;
-        window.__cachedLocalTinyParse06 = mergedTiny;
-        window.__cachedLocalTinyUnit06 = activePgdUnitCode;
-        localStorage.setItem(unitScopedKey("nhcsxh_06td_tiny_ticks_v1"), JSON.stringify(mergedTiny));
-      } catch (e) {}
+        // 1. Save ultra-lightweight tick/note delta (~5-15KB) to localStorage + RAM FIRST so it NEVER hits quota!
+        try {
+          const currentTiny = buildTinyTicksObject();
+          const prevMem = (window.__lastCloudTinyTicksMap06 && window.__lastCloudTinyTicksMap06[activePgdUnitCode]) || null;
+          const mergedTiny = mergeTinyTickMapsPreferNewest06(prevMem, currentTiny);
+          window.__lastCloudTinyTicksMap06 = window.__lastCloudTinyTicksMap06 || {};
+          window.__lastCloudTinyTicksMap06[activePgdUnitCode] = mergedTiny;
+          window.__cachedLocalTinyParse06 = mergedTiny;
+          window.__cachedLocalTinyUnit06 = activePgdUnitCode;
+          localStorage.setItem(unitScopedKey("nhcsxh_06td_tiny_ticks_v1"), JSON.stringify(mergedTiny));
+        } catch (e) {}
+      }
 
       // 1b. Cập nhật thanh trạng thái lịch sử nhẹ nhàng ngay lập tức (<1ms)
       updateLiveHistoryStripUI(shortTime, latestEntry);
-      renderOfficerActivityLogs();
+      if (!isFastTick) renderOfficerActivityLogs();
 
       // 1c. Đẩy các thao tác lưu nặng (localStorage full delta + IndexedDB ảnh base64 + GAS) ra chạy nền (debounce 700ms)
-      // để khi cán bộ tích Kế toán Đã nhận liên tiếp KHÔNG BAO GIỜ bị khựng/đơ màn hình!
+      // để khi cán bộ tích Kế toán Đã nhận / CBTD nhận liên tiếp KHÔNG BAO GIỜ bị khựng/đơ màn hình!
       scheduleHeavyStatePersist06(shortTime);
       triggerAutoPublishGoogleSites(latestEntry ? latestEntry.description : "Tự động lưu thay đổi");
     }
@@ -17503,7 +18059,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               r.cbtd_nhan_ngay || "",
               r.hdt_da_giao_cbtd || "",
               svCode,
-              ts
+              ts,
+              r.cbtd_nhan_by || "",
+              r.cbtd_nhan_name || ""
             ];
           }
         });
@@ -17591,6 +18149,8 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
             }
             if (hit[3] !== undefined) r.cbtd_nhan_ngay = hit[3];
             if (hit[4] !== undefined) r.hdt_da_giao_cbtd = hit[4];
+            if (hit[7] !== undefined && hit[7] !== "") r.cbtd_nhan_by = hit[7];
+            if (hit[8] !== undefined && hit[8] !== "") r.cbtd_nhan_name = hit[8];
             applied = true;
           }
         });

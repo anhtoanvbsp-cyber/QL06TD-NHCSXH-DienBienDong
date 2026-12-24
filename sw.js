@@ -1,5 +1,5 @@
-// Service Worker v37 — Siêu tốc độ mở App Mobile 06/TD (Stale-While-Revalidate)
-const CACHE_NAME = "nhcsxh-06td-cn-dien-bien-v37";
+// Service Worker v38 — Siêu tốc độ mở App Mobile 06/TD (Stale-While-Revalidate)
+const CACHE_NAME = "nhcsxh-06td-cn-dien-bien-v38";
 const CORE_ASSETS = [
   "./",
   "./index.html",
