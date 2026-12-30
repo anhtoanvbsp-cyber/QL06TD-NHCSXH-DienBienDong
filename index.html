@@ -588,6 +588,8 @@
       padding: 12px 13px;
       margin-bottom: 10px;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      content-visibility: auto;
+      contain-intrinsic-size: 185px;
     }
     .m-card-loan.status-received {
       border-left: 4px solid #059669;
@@ -4740,49 +4742,11 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
 
       currentSheetIdx = appSheets.length > 0 ? getLatestMonthlySheetIndex() : 0;
 
-      // Seed demo signatures CHỈ cho PGD Điện Biên Đông (006310) khi đã đăng nhập
+      // Không vẽ trước ảnh canvas chữ ký giả trong initAppData để tránh chặn First Paint trên Mobile
       const s4 = appSheets[currentSheetIdx];
-      if (authedOnBoot && activePgdUnitCode === DEFAULT_PGD_UNIT_CODE && s4) {
-        const lvp = s4.rows.find(r => r.ma_mon_vay === "6600000733588558") || s4.rows[0];
-        if (lvp) {
-          signatureBank[lvp.ma_mon_vay] = {
-            refSigDataUrl: generateHandwrittenSigDataUrl(lvp.ten_kh, "ref"),
-            actualSigDataUrl: generateHandwrittenSigDataUrl(lvp.ten_kh, "actual_slightly_shifted"),
-            wrongSigDataUrl: "",
-            status: "matched",
-            fileName: "Bang_Chu_Ky_DGD_Luan_Gioi.pdf"
-          };
-          selectedPrintRows = [lvp];
-        }
-        // Không tự động gắn demo "Sai chữ ký" vào dữ liệu thật (chỉ gắn khi ghi chú thật có nội dung sai chữ ký)
-        s4.rows.slice(0, 8).forEach((r) => {
-          if (!signatureBank[r.ma_mon_vay]) {
-            signatureBank[r.ma_mon_vay] = {
-              refSigDataUrl: generateHandwrittenSigDataUrl(r.ten_kh, "ref"),
-              actualSigDataUrl: generateHandwrittenSigDataUrl(r.ten_kh, "actual_slightly_shifted"),
-              wrongSigDataUrl: "",
-              status: "matched",
-              fileName: `Bang_Chu_Ky_${r.dgd_name}.pdf`
-            };
-          }
-        });
+      if (authedOnBoot && s4 && Array.isArray(s4.rows) && s4.rows.length > 0 && selectedPrintRows.length === 0) {
+        selectedPrintRows = [s4.rows[0]];
       }
-
-      // Also attach wrong signature images to any row across all sheets whose ghi_chu mentions "ký" or "sai"
-      appSheets.forEach(sh => {
-        sh.rows.forEach(r => {
-          if (r.ghi_chu && (r.ghi_chu.toLowerCase().includes("ký") || r.ghi_chu.toLowerCase().includes("sai chữ ký"))) {
-            const wImg = generateHandwrittenSigDataUrl(r.ten_kh, "mismatch");
-            signatureBank[r.ma_mon_vay] = {
-              refSigDataUrl: generateHandwrittenSigDataUrl(r.ten_kh, "ref"),
-              actualSigDataUrl: wImg,
-              wrongSigDataUrl: wImg,
-              status: "mismatch",
-              fileName: `Bang_Chu_Ky_${r.dgd_name}.pdf`
-            };
-          }
-        });
-      });
 
       updateAdminUI();
       applyActivePgdBranding();
@@ -4803,7 +4767,10 @@ ORDER BY giaodich.madgd, hsto.dvut, hscv.mato, hscv.makh;</pre>
         startGlobalChatNotifier({ skipInitialPoll: true });
         pullStateFromCloudSync(true);
         restorePersistedStateOnLoad({ skipCloudPull: true }).then(() => {
-          setTimeout(() => { restoreAllSigAssetsFromLocalCache(true); }, 600);
+          // Trên Mobile: KHÔNG đọc toàn bộ ảnh base64 từ IndexedDB vào RAM lúc mở App (gây đơ 3-8s); chỉ nạp theo nhu cầu khi bấm xem chữ ký!
+          if (!isMobileCardsModeActive06()) {
+            setTimeout(() => { restoreAllSigAssetsFromLocalCache(true); }, 1800);
+          }
         });
       } else {
         renderCurrentSheet();
@@ -11737,6 +11704,9 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
     let __sigPrefetchRunning06 = false;
     async function prefetchPrioritySigAssetsInBackground06() {
       if (__sigPrefetchRunning06) return;
+      // Trên Mobile hoặc chế độ tiết kiệm dữ liệu: KHÔNG tự tải hàng loạt ảnh chữ ký nền lúc mở App (tránh nghẽn 4G & đơ CPU điện thoại).
+      // Khi người dùng bấm Xem/Đối chiếu chữ ký cụ thể, fetchSigAssetFast06 sẽ tải đúng ảnh đó + cache IndexedDB tức thì.
+      if (isMobileCardsModeActive06() || (navigator.connection && navigator.connection.saveData)) return;
       if (!cloudSigAssetIndex || typeof cloudSigAssetIndex !== "object") return;
       const allIds = Object.keys(cloudSigAssetIndex);
       if (allIds.length === 0) return;
@@ -12203,12 +12173,22 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
       renderCurrentSheet();
     }
 
+    window.__mobDgdLimitMap06 = window.__mobDgdLimitMap06 || {};
+    function expandMobileDgdLimit06(dgdLimitKey) {
+      const cur = Number(window.__mobDgdLimitMap06[dgdLimitKey]) || 25;
+      window.__mobDgdLimitMap06[dgdLimitKey] = cur + 35;
+      renderCurrentSheet();
+    }
+    window.expandMobileDgdLimit06 = expandMobileDgdLimit06;
+
     function renderMobileCardsView(sheet, xaMap, filteredRows, filtAmt) {
       const mContainer = document.getElementById("mobileCardsContainer");
       if (!mContainer) return;
 
       const recFilt = filteredRows.filter(r => r.ke_toan_nhan).length;
       const errFilt = filteredRows.filter(r => (r.ghi_chu && r.ghi_chu.trim() !== "") || (signatureBank[r.ma_mon_vay] && signatureBank[r.ma_mon_vay].status === "mismatch")).length;
+      const archivedCntMob = (typeof getArchivedSheetsCount06 === "function") ? getArchivedSheetsCount06() : 0;
+      const isFilteringNow = isAnyGridFilterActive06();
 
       const activeMobUser = getEffectiveSigUser();
       const mobAuthBarHtml = activeMobUser
@@ -12232,12 +12212,12 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
         ${mobAuthBarHtml}
         <div class="bg-gradient-to-r from-teal-800 via-emerald-700 to-teal-800 text-white rounded-2xl p-3.5 mb-3 shadow-md border border-emerald-500/30">
           <div class="flex items-center justify-between gap-2">
-            <select onchange="selectSheet(Number(this.value))" aria-label="Chọn tháng" class="bg-white/15 text-white border border-white/30 rounded-lg px-2 py-1 text-xs font-extrabold max-w-[65%] focus:outline-none">
-              ${appSheets.map((s, idx) => `<option value="${idx}" class="text-slate-900" ${idx === currentSheetIdx ? 'selected' : ''}>📅 ${escapeHtml(s.name)} (${s.rows.length})</option>`).join("")}
+            <select onchange="selectSheet(Number(this.value))" aria-label="Chọn tháng" class="bg-white/15 text-white border border-white/30 rounded-lg px-2 py-1 text-xs font-extrabold max-w-[56%] focus:outline-none">
+              ${appSheets.map((s, idx) => (!s || s._archived) ? "" : `<option value="${idx}" class="text-slate-900" ${idx === currentSheetIdx ? 'selected' : ''}>📅 ${escapeHtml(s.name)} (${s.rows.length})</option>`).join("")}
             </select>
             <div class="flex items-center gap-1 flex-shrink-0">
-              <button type="button" onclick="jumpToLatestMonthlySheet()" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm" title="Mở tháng mới nhất đã tạo">📌 Mới nhất</button>
-              <button type="button" onclick="pullStateFromCloudSync(false)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold" title="Tải dữ liệu mới nhất từ Cloud">🔄 Cloud</button>
+              <button type="button" onclick="openArchivedSheetsModal06()" class="px-2 py-1 rounded-lg bg-indigo-500/90 text-white text-[11px] font-extrabold shadow-sm" title="Kho lưu trữ các tháng đã chấm đủ 100% 06/TD">📦${archivedCntMob > 0 ? ` ${archivedCntMob}` : ""}</button>
+              <button type="button" onclick="pullStateFromCloudSync(false)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold" title="Tải dữ liệu mới nhất từ Cloud">🔄</button>
               <button type="button" onclick="toggleMobileCardMode()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">💻 Bảng</button>
             </div>
           </div>
@@ -12293,8 +12273,14 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
               </div>`;
 
             if (!isDgdCollapsed) {
-              dObj.rows.forEach((r) => {
+              const dgdLimitKey = `${currentSheetIdx}_${xObj.xa_code}_${dObj.dgd_code}`;
+              const maxShowMob = isFilteringNow ? dObj.rows.length : (Number(window.__mobDgdLimitMap06[dgdLimitKey]) || 25);
+              const visibleDgdRows = dObj.rows.slice(0, maxShowMob);
+              const hiddenDgdCount = Math.max(0, dObj.rows.length - visibleDgdRows.length);
+              visibleDgdRows.forEach((r) => {
                 stt++;
+                const canKtMob = canUserToggleKtForRow(r).ok;
+                const canCbtdMob = canUserToggleCbtdForRow(r).ok;
                 const sigInfo = signatureBank[r.ma_mon_vay];
                 const isWrongSig = sigInfo && sigInfo.status === "mismatch";
                 const isWrongSigRow = Boolean(isWrongSig || (r.ghi_chu && (r.ghi_chu.toLowerCase().includes("sai chữ ký") || r.ghi_chu.toLowerCase().includes("ký sai"))));
@@ -12348,11 +12334,11 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                     ${(!r.cbtd_nhan_ngay && r.hdt_da_giao_cbtd) ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] font-extrabold text-rose-700">🔴 Hội ĐT đã giao ngày ${escapeHtml(r.hdt_da_giao_cbtd)} — CBTD chưa tích nhận!</div>` : ""}
 
                     <div class="grid grid-cols-2 gap-1.5 mt-2.5">
-                      <button type="button" data-role="kt-btn" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${canUserToggleKtForRow(r).ok ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
-                        ${canUserToggleKtForRow(r).ok ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}
+                      <button type="button" data-role="kt-btn" onclick="toggleKeToanNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm truncate ${canKtMob ? 'cursor-pointer' : 'opacity-75 cursor-not-allowed'} ${r.ke_toan_nhan ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : 'bg-amber-100 text-amber-950 border-amber-400'}">
+                        ${canKtMob ? '🔓 ' : '🔒 '}${r.ke_toan_nhan ? (isWrongSigRow ? '⚠️ KT nhận (Sai CK)' : '☑ KT đã nhận') : '☐ KT chưa nhận'}
                       </button>
-                      <button type="button" data-role="cbtd-btn" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm transition truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
-                        ${!canUserToggleCbtdForRow(r).ok ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? `⚠️ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)} (Sai CK)` : `☑ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)}`) : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}
+                      <button type="button" data-role="cbtd-btn" onclick="toggleCbtdNhan('${r.id}')" class="py-2 px-2 rounded-xl text-[11.5px] font-extrabold border shadow-sm truncate ${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? 'bg-rose-600 text-white border-rose-800' : 'bg-emerald-600 text-white border-emerald-700') : (r.hdt_da_giao_cbtd ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-100 text-amber-950 border-amber-400')}">
+                        ${!canCbtdMob ? '🔒 ' : ''}${(r.cbtd_nhan_ngay && r.cbtd_nhan_ngay.trim() !== '') ? (isWrongSigRow ? `⚠️ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)} (Sai CK)` : `☑ CBTD: ${escapeHtml(r.cbtd_nhan_ngay)}`) : (r.hdt_da_giao_cbtd ? '🔴 Hội giao - Chưa tích' : '☐ CBTD chưa nhận')}
                       </button>
                       <button type="button" onclick="openMobileSigCaptureModal('${r.ma_mon_vay}')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-700 shadow-sm">
                         📷 Chụp CK
@@ -12368,6 +12354,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                     </div>
                   </div>`;
               });
+              if (hiddenDgdCount > 0) {
+                stt += hiddenDgdCount;
+                mHtml += `
+                  <button type="button" onclick="expandMobileDgdLimit06('${dgdLimitKey}')" class="w-full py-2.5 px-3 mb-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border-2 border-dashed border-teal-400 text-xs font-extrabold shadow-xs cursor-pointer">
+                    ⬇️ Xem thêm ${Math.min(35, hiddenDgdCount)} hộ nữa (còn ${hiddenDgdCount} hộ trong ${escapeHtml(dObj.dgd_name)})
+                  </button>`;
+              }
             }
           });
         }
@@ -20261,11 +20254,13 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
           }
 
           // GIAI ĐOẠN 2 (CHẠY NGẦM KHÔNG CHẶN MÀN HÌNH): Tải nốt các tháng lịch sử (<= 202610 cho 006310, hoặc khi fast=1 trả hasMore=true)
+          // Trên Mobile khi đã có dữ liệu tháng mới nhất: BỎ QUA tự động kéo 14 tháng cũ lúc khởi động để App Mobile nhẹ & nhanh tối đa!
+          const isMobileFastBoot = isMobileCardsModeActive06() && silentMode && appSheets.some(s => s && !s._archived && Array.isArray(s.rows) && s.rows.length > 0);
           const hasOldNow = (activePgdUnitCode !== DEFAULT_PGD_UNIT_CODE) || (Array.isArray(appSheets) && appSheets.some(s => {
             const o = parseMonthOrderClient(s && s.name);
             return o > 0 && o <= 202610;
           }));
-          const needFullHistoryBg = (activePgdUnitCode === DEFAULT_PGD_UNIT_CODE && !hasOldNow) || Boolean(exData && exData.hasMore);
+          const needFullHistoryBg = !isMobileFastBoot && ((activePgdUnitCode === DEFAULT_PGD_UNIT_CODE && !hasOldNow) || Boolean(exData && exData.hasMore));
           if (needFullHistoryBg) {
             if (badge) {
               badge.textContent = `☁️ Đã mở nhanh • Đang nạp nền lịch sử...`;
@@ -20288,15 +20283,16 @@ Bạn có thể đăng nhập trên điện thoại để sử dụng ngay.`);
                   } else if (!userManuallySelectedSheet) {
                     currentSheetIdx = getLatestMonthlySheetIndex();
                   }
+                  await runAutoArchiveCompletedSheets06(false);
                   renderSheetTabs();
-                  renderWrongSigAreaAlertBanner06();
+                  scheduleDeferredBadgesRefresh06(200);
                   if (badge) {
                     badge.textContent = `☁️ Cloud: Đã tải đủ (${tickCount} mục + ${fullCnt} tháng)`;
                     badge.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]";
                   }
                 }
               } catch (eBgOld) {}
-            }, 80);
+            }, 600);
           }
         } else {
           // Fallback tương thích ngược với Apps Script cũ chưa có api=bootstrap
