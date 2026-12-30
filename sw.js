@@ -1,9 +1,12 @@
-// Service Worker v39 — Siêu tốc độ mở App Mobile 06/TD (Stale-While-Revalidate)
-const CACHE_NAME = "nhcsxh-06td-cn-dien-bien-v39";
+// Service Worker v40 — Siêu tốc độ mở App Mobile 06/TD (Stale-While-Revalidate + Precache full assets)
+const CACHE_NAME = "nhcsxh-06td-cn-dien-bien-v40";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./tailwind-06td.css",
+  "./online-sync.js",
+  "./navigation-recovery.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
